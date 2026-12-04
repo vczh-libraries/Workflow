@@ -34,6 +34,7 @@
 - Format nested MSBuild source items for portable vmake parsing [1]
 - Exercise retained ASTs and generated-call copies across Workflow rebuilds [1]
 - Separate Workflow AST representation changes from executable output changes [1]
+- Compare property chains and explicit observations through rebinding [1]
 
 # Refinements
 
@@ -204,3 +205,7 @@ Exercise generated-call overrides through nested foreach, switch, coroutine and 
 ## Separate Workflow AST representation changes from executable output changes
 
 When removing a parser AST field, regenerate through the prescribed parser generator and scan handwritten source, generated parser artifacts and parsing dumps for obsolete references. Expected parsing JSON changes include removal of null-valued fields on ordinary nodes. Compare logs after excluding only the intentionally removed property, and inspect assembly, generated C++ and RPC output independently; a representation change does not authorize unrelated execution changes. Preserve existing indexed results and add separate focused fixtures for newly covered paths.
+
+## Compare property chains and explicit observations through rebinding
+
+In a Codegen sample, apply the same changes to an ordinary property chain and to chained `observe as` expressions. Replace, clear and restore the intermediate receiver. Fire events on the former and current receivers and after closing the subscription. Assert the exact traces in the VM and generated C++. Only the current explicit observation should publish for an extra event named in its event list.

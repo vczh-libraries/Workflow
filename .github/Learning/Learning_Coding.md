@@ -69,6 +69,7 @@
 - Document RPC JSON setup in the Workflow JSON request routing KB document [1]
 - Own generated-call result overrides in `WfLexicalScopeManager` [1]
 - Regenerate virtual expansions when rebuilding retained Workflow modules [1]
+- Reuse an observed receiver’s dependencies when resolving its alias [1]
 
 # Refinements
 
@@ -405,3 +406,7 @@ When lowering copies analyzed generated code, pass the current manager through t
 Clear generated-call result overrides alongside the other semantic tables in `WfLexicalScopeManager::Clear`, defined in `<Workflow repo>/Source/Analyzer/WfAnalyzer.cpp`. Retained modules must discard both context-free and context-sensitive virtual expansions before rebuilding scopes and analysis: context-free expansions can contain copied context-sensitive descendants whose resolved types were cleared. Rebuild from original syntax instead of retaining stale semantic entries.
 
 Backend collection must visit the analyzed expanded context-free declarations, including copied property-initializer lambdas, rather than unscoped originals. Keep scope ownership, regenerated expansions and backend traversal aligned. See `<Workflow repo>/.github/KnowledgeBase/KB_Workflow_Design_CompilerRebuildAndDesugaring.md`.
+
+## Reuse an observed receiver’s dependencies when resolving its alias
+
+`CreateBindContextVisitor` in `<Workflow repo>/Source/Analyzer/WfAnalyzer_ExpandBindExpression.cpp` visits an observation’s receiver before its value and event list. An alias reference can copy the receiver’s dependency edges with `DirectDepend(node, observeExpr->parent.Obj(), false)`, as a `let` reference does. Traversing the receiver again registers inner aliases twice. Keeping the edges lets an upstream change move the downstream event handlers to the new receiver.

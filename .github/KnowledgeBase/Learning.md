@@ -11,7 +11,7 @@
 - Verify and localize portability on every target OS [22]
 - Fix behavior at the owning state instead of patching symptoms [18]
 - Crash early instead of adding error-tolerance fallbacks [16]
-- Validate expectations against implementation and existing tests [15]
+- Validate expectations against implementation and existing tests [16]
 - Make `Stop()` drain asynchronous work before returning [8]
 - Do not assume async callback owners are heap allocated [5]
 - Treat environment correlation as evidence, not a cause [5]
@@ -205,6 +205,8 @@ For regression tests, verify that the proposed case actually distinguishes broke
 For performance regressions, establish a same-machine baseline and instrument construction, connection, exchange, draining, and shutdown separately. Before diagnosing a deadlock, identify the exact test that appears stuck and measure how long it runs. Rule out each plausible hypothesis with direct state and timing evidence before changing production code; a plausible platform theory or a nearby commit is not a substitute for measuring the actual slow boundary.
 
 Before porting a reported fix into a downstream sample, inspect its authored handler, generated handler and the exact imported library linked by its project. The shared repair may already be packaged; rebuild and exercise the real consumer before deciding that another source or resource change is necessary.
+
+When a compiler crashes on a composition of documented expressions, check the language manual and use an equivalent simpler expression as a control. Compare the observable results through each supported execution backend, including cases where the language specifies different behavior for the two forms.
 
 ## Prefer `operator<=> = default` for lexicographic key structs
 
