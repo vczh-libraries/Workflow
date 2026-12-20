@@ -2552,12 +2552,6 @@ ArrayBase
 				return *this;
 			}
 		public:
-			~ArrayBase()
-			{
-				memory_management::CallDtors(buffer, count);
-				memory_management::DeallocateBuffer(buffer);
-			}
-
 			EnumerableSource<T> GetEnumerableSource() const override
 			{
 				return { this, {}, true };
@@ -2629,6 +2623,12 @@ Array
 				this->buffer = memory_management::AllocateBuffer<T>(size);
 				memory_management::CallCopyCtors(this->buffer, _buffer, size);
 				this->count = size;
+			}
+
+			~Array()
+			{
+				memory_management::CallDtors(this->buffer, this->count);
+				memory_management::DeallocateBuffer(this->buffer);
 			}
 
 			Array(Array<T>&& source) : ArrayBase<T>(std::move(source)) {}
@@ -2770,6 +2770,14 @@ ListBase
 				return *this;
 			}
 		public:
+			// Destroy elements here. Deferring to ~ArrayBase adds one active stack
+			// frame per list while releasing deep trees of reference-counted objects.
+			~ListBase()
+			{
+				memory_management::CallDtors(this->buffer, this->count);
+				memory_management::DeallocateBuffer(this->buffer);
+			}
+
 			/// <summary>Remove an element at a specified position.</summary>
 			/// <returns>Returns true if the element is removed. It will crash when the index is out of range.</returns>
 			/// <param name="index">The index of the element to remove.</param>
