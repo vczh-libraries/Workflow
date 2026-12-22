@@ -529,7 +529,7 @@ WorkflowAstInsReceiver : public vl::glr::AstInsReceiverBase
 		case WorkflowFields::ForEachStatement_name:
 			return vl::glr::AssemblerSetTokenField(&vl::workflow::WfForEachStatement::name, object, field, token, tokenIndex, cppFieldName);
 		case WorkflowFields::FormatExpression_value:
-			return vl::glr::AssemblerSetTokenField(&vl::workflow::WfFormatExpression::value, object, field, token, tokenIndex, cppFieldName);
+			return vl::glr::AssemblerSetTokenField(&vl::workflow::WfFormatExpression::valueRaw, object, field, token, tokenIndex, cppFieldName);
 		case WorkflowFields::FunctionArgument_name:
 			return vl::glr::AssemblerSetTokenField(&vl::workflow::WfFunctionArgument::name, object, field, token, tokenIndex, cppFieldName);
 		case WorkflowFields::GotoStatement_label:
@@ -573,7 +573,7 @@ WorkflowAstInsReceiver : public vl::glr::AstInsReceiverBase
 		case WorkflowFields::StateSwitchCase_name:
 			return vl::glr::AssemblerSetTokenField(&vl::workflow::WfStateSwitchCase::name, object, field, token, tokenIndex, cppFieldName);
 		case WorkflowFields::StringExpression_value:
-			return vl::glr::AssemblerSetTokenField(&vl::workflow::WfStringExpression::value, object, field, token, tokenIndex, cppFieldName);
+			return vl::glr::AssemblerSetTokenField(&vl::workflow::WfStringExpression::valueRaw, object, field, token, tokenIndex, cppFieldName);
 		case WorkflowFields::StructMember_name:
 			return vl::glr::AssemblerSetTokenField(&vl::workflow::WfStructMember::name, object, field, token, tokenIndex, cppFieldName);
 		case WorkflowFields::TopQualifiedExpression_name:
@@ -1165,7 +1165,7 @@ WorkflowAstInsReceiver : public vl::glr::AstInsReceiverBase
 			L"vl::workflow::WfForEachStatement::direction",
 			L"vl::workflow::WfForEachStatement::name",
 			L"vl::workflow::WfForEachStatement::statement",
-			L"vl::workflow::WfFormatExpression::value",
+			L"vl::workflow::WfFormatExpression::valueRaw",
 			L"vl::workflow::WfFunctionArgument::attributes",
 			L"vl::workflow::WfFunctionArgument::name",
 			L"vl::workflow::WfFunctionArgument::type",
@@ -1259,7 +1259,7 @@ WorkflowAstInsReceiver : public vl::glr::AstInsReceiverBase
 			L"vl::workflow::WfStateSwitchStatement::caseBranches",
 			L"vl::workflow::WfStateSwitchStatement::type",
 			L"vl::workflow::WfStaticInitDeclaration::statement",
-			L"vl::workflow::WfStringExpression::value",
+			L"vl::workflow::WfStringExpression::valueRaw",
 			L"vl::workflow::WfStructDeclaration::members",
 			L"vl::workflow::WfStructMember::attributes",
 			L"vl::workflow::WfStructMember::name",

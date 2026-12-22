@@ -294,6 +294,7 @@ namespace vl::workflow::copy_visitor
 	void AstVisitor::CopyFields(WfFormatExpression* from, WfFormatExpression* to)
 	{
 		CopyFields(static_cast<WfVirtualCfeExpression*>(from), static_cast<WfVirtualCfeExpression*>(to));
+		to->valueRaw = from->valueRaw;
 		to->value = from->value;
 	}
 
@@ -689,6 +690,7 @@ namespace vl::workflow::copy_visitor
 	void AstVisitor::CopyFields(WfStringExpression* from, WfStringExpression* to)
 	{
 		CopyFields(static_cast<WfExpression*>(from), static_cast<WfExpression*>(to));
+		to->valueRaw = from->valueRaw;
 		to->value = from->value;
 	}
 

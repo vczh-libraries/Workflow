@@ -604,6 +604,9 @@ namespace vl::workflow
 			BeginField(vl::WString::Unmanaged(L"value"));
 			WriteToken(node->value);
 			EndField();
+			BeginField(vl::WString::Unmanaged(L"valueRaw"));
+			WriteToken(node->valueRaw);
+			EndField();
 		}
 		void AstVisitor::PrintFields(WfFunctionArgument* node)
 		{
@@ -1330,6 +1333,9 @@ namespace vl::workflow
 		{
 			BeginField(vl::WString::Unmanaged(L"value"));
 			WriteToken(node->value);
+			EndField();
+			BeginField(vl::WString::Unmanaged(L"valueRaw"));
+			WriteToken(node->valueRaw);
 			EndField();
 		}
 		void AstVisitor::PrintFields(WfStructDeclaration* node)
@@ -3497,6 +3503,7 @@ namespace vl::workflow
 				else if (typeName == L"StringExpression")
 				{
 					fieldFound = fieldFound || name == L"value";
+					fieldFound = fieldFound || name == L"valueRaw";
 				}
 				else if (typeName == L"UnaryExpression")
 				{
@@ -3613,6 +3620,7 @@ namespace vl::workflow
 				{
 					fieldFound = fieldFound || name == L"expandedExpression";
 					fieldFound = fieldFound || name == L"value";
+					fieldFound = fieldFound || name == L"valueRaw";
 				}
 				else if (typeName == L"BindExpression")
 				{
@@ -4719,6 +4727,12 @@ namespace vl::workflow
 				auto jsonString = dynamic_cast<vl::glr::json::JsonString*>(value);
 				if (!jsonString) throw vl::Exception(L"AST JSON field \"value\" must be a string.");
 				node->value.value = jsonString->content.value;
+			}
+			if (auto value = FindField(vl::WString::Unmanaged(L"valueRaw")))
+			{
+				auto jsonString = dynamic_cast<vl::glr::json::JsonString*>(value);
+				if (!jsonString) throw vl::Exception(L"AST JSON field \"valueRaw\" must be a string.");
+				node->valueRaw.value = jsonString->content.value;
 			}
 		}
 
@@ -6151,6 +6165,12 @@ namespace vl::workflow
 				auto jsonString = dynamic_cast<vl::glr::json::JsonString*>(value);
 				if (!jsonString) throw vl::Exception(L"AST JSON field \"value\" must be a string.");
 				node->value.value = jsonString->content.value;
+			}
+			if (auto value = FindField(vl::WString::Unmanaged(L"valueRaw")))
+			{
+				auto jsonString = dynamic_cast<vl::glr::json::JsonString*>(value);
+				if (!jsonString) throw vl::Exception(L"AST JSON field \"valueRaw\" must be a string.");
+				node->valueRaw.value = jsonString->content.value;
 			}
 		}
 
