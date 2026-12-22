@@ -1,7 +1,54 @@
 #include "../../Source/Helper.h"
+#include "../../../Source/Parser/Generated/WorkflowAst_Json.h"
 
 TEST_FILE
 {
+	TEST_CASE(L"Workflow string expressions preserve their source spelling")
+	{
+		auto&& parser = GetWorkflowParser();
+		auto verify = [&]<typename T>(Ptr<T> node, const WString& spelling, const WString& decoded, WorkflowTokens token, const WString& expected)
+		{
+			TEST_ASSERT(node && node->valueRaw.value == spelling && node->value.value == decoded);
+			for (auto value : { &node->valueRaw, &node->value })
+			{
+				TEST_ASSERT(value->codeRange.start.index == 0 && value->codeRange.end.index == spelling.Length() - 1);
+				TEST_ASSERT(value->codeRange.codeIndex == 17 && value->index == 0 && value->token == (vint)token);
+			}
+			auto print = [&]()
+			{
+				return GenerateToStream([&](TextWriter& writer)
+				{
+					WfPrint(node, L"", writer);
+				});
+			};
+			TEST_ASSERT(print() == expected);
+
+			auto compact = GenerateToStream([&](StreamWriter& writer)
+			{
+				json_visitor::AstVisitor visitor(writer);
+				visitor.printAstCodeRange = false;
+				visitor.printTokenCodeRange = false;
+				visitor.Print(node.Obj());
+			});
+			glr::json::Parser jsonParser;
+			auto json = glr::json::JsonParse(compact, jsonParser).Cast<glr::json::JsonObject>();
+			auto restored = json_reader::AstVisitor().ReadJson(json.Obj()).Cast<WfExpression>();
+			TEST_ASSERT(restored);
+			auto clone = CopyExpression(node, false);
+			for (auto expression : { restored, clone })
+			{
+				auto copy = expression.template Cast<T>();
+				TEST_ASSERT(copy && copy->valueRaw.value == spelling && copy->value.value == decoded);
+			}
+
+			node->value.value = L"";
+			TEST_ASSERT(print() == (token == WorkflowTokens::STRING ? L"\"\"" : L"$\"\""));
+			TEST_ASSERT(node->valueRaw.value == spelling);
+		};
+		verify(ParseExpression(L"'a\\nb'", parser, 17).Cast<WfStringExpression>(), L"'a\\nb'", L"a\nb", WorkflowTokens::STRING, L"\"a\\nb\"");
+		verify(ParseExpression(L"$\"x\\ty\"", parser, 17).Cast<WfFormatExpression>(), L"$\"x\\ty\"", L"x\ty", WorkflowTokens::FORMATSTRING, L"$\"x\\ty\"");
+	});
+
 	TEST_CASE(L"Indexed variant syntax survives copying and printed round trips")
 	{
 		auto&& parser = GetWorkflowParser();

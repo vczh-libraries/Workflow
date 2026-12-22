@@ -97,11 +97,13 @@ WorkflowUnescapeVisitor
 
 			void Traverse(WfStringExpression* node) override
 			{
+				node->value = node->valueRaw;
 				UnescapeString(node->value, tokens);
 			}
 
 			void Traverse(WfFormatExpression* node) override
 			{
+				node->value = node->valueRaw;
 				UnescapeFormatString(node->value, tokens);
 			}
 		public:
