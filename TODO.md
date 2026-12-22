@@ -2,6 +2,12 @@
 
 ## Known Issues
 
+- Ambiguous `in` expressions can cause `vl::workflow::ParseExpression` and `vl::workflow::ParseModule` in `<Workflow repo>/Source/Parser/WfExpression.cpp` to propagate `vl::glr::automaton::TraceException`.
+  - Pass either expression below to `ParseExpression` or use it as the initializer in `module M; var x = ...;` for `ParseModule`.
+  - `a in b * c + d * e` triggers `Execution range starts past its end.`
+  - `a in (b in c in d) * e` triggers `Missing ambiguity branches.`
+  - Reproduced on x64 Debug and Release with a fresh parser at `e973db3cc`. Even with `vl::glr::InstallDefaultErrorMessageGenerator` installed, `OnError` receives no diagnostic before the exception escapes.
+  - Both failures occur in `ResolveAmbiguity/BuildExecutionOrder` in `<VlppParser2 repo>/Source/TraceManager/TmRa_BuildExecutionOrder.cpp`. Ambiguous input should produce a parsing diagnostic without exposing an internal exception to the caller.
 - `let X = Y in (F(X.a.b.c))` reports `X does not exist in the current scope` in binding property value
   - while `F((let X = Y.a.b).c)` works
 - Compiler complexity could be O(n2) which makes big single GacXML compilation slow.
