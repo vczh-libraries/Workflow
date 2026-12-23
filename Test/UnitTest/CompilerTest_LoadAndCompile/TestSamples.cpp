@@ -3,7 +3,7 @@
 #include "../../../Source/Parser/Generated/WorkflowAst_Json.h"
 
 template<typename TParse>
-static auto ParseMembershipSample(const WString& input, TParse parse, bool valid = true)
+static auto ParseSyntaxSample(const WString& input, TParse parse, bool valid = true)
 {
 	auto&& parser = GetWorkflowParser();
 	List<glr::ParsingError> errors;
@@ -25,7 +25,15 @@ static auto ParseMembershipSample(const WString& input, TParse parse, bool valid
 	return node;
 }
 
-static WString CompactExpression(Ptr<WfExpression> node)
+static WString PrintSyntaxSample(auto node)
+{
+	return stream::GenerateToStream([&](TextWriter& writer)
+	{
+		WfPrint(node, L"", writer);
+	});
+}
+
+static WString CompactAst(auto node)
 {
 	return GenerateToStream([&](StreamWriter& writer)
 	{
@@ -57,7 +65,7 @@ TEST_FILE
 					WfPrint(node, L"", writer);
 				});
 			};
-			auto compact = CompactExpression(node);
+			auto compact = CompactAst(node);
 			glr::json::Parser jsonParser;
 			auto json = glr::json::JsonParse(compact, jsonParser).Cast<glr::json::JsonObject>();
 			auto restored = json_reader::AstVisitor().ReadJson(json.Obj()).Cast<WfExpression>();
@@ -82,26 +90,19 @@ TEST_FILE
 	TEST_CASE(L"Indexed variant syntax survives copying and printed round trips")
 	{
 		auto&& parser = GetWorkflowParser();
-		auto print = [](auto node)
-		{
-			return stream::GenerateToStream([&](TextWriter& writer)
-			{
-				WfPrint(node, L"", writer);
-			});
-		};
 		List<glr::ParsingError> errors;
 		auto handler = glr::InstallDefaultErrorMessageGenerator(parser, errors);
 		auto declaration = ParseDeclaration(LoadSample(L"Declaration", L"VariantTypes"), parser);
 		auto copiedDeclaration = CopyDeclaration(declaration, false);
-		auto declarationText = print(copiedDeclaration);
-		TEST_ASSERT(declarationText == print(declaration));
-		TEST_ASSERT(declarationText == print(ParseDeclaration(declarationText, parser)));
+		auto declarationText = PrintSyntaxSample(copiedDeclaration);
+		TEST_ASSERT(declarationText == PrintSyntaxSample(declaration));
+		TEST_ASSERT(declarationText == PrintSyntaxSample(ParseDeclaration(declarationText, parser)));
 
 		auto expression = ParseExpression(LoadSample(L"Expression", L"VariantType"), parser);
 		auto copiedExpression = CopyExpression(expression, false);
-		auto expressionText = print(copiedExpression);
-		TEST_ASSERT(expressionText == print(expression));
-		TEST_ASSERT(expressionText == print(ParseExpression(expressionText, parser)));
+		auto expressionText = PrintSyntaxSample(copiedExpression);
+		TEST_ASSERT(expressionText == PrintSyntaxSample(expression));
+		TEST_ASSERT(expressionText == PrintSyntaxSample(ParseExpression(expressionText, parser)));
 		parser.OnError.Remove(handler);
 		TEST_ASSERT(errors.Count() == 0);
 	});
@@ -136,7 +137,7 @@ TEST_FILE
 		verify(expression);
 		auto copied = CopyExpression(expression, false);
 		verify(copied);
-		auto printed = stream::GenerateToStream([&](TextWriter& writer) { WfPrint(copied, L"", writer); });
+		auto printed = PrintSyntaxSample(copied);
 		verify(ParseExpression(printed, parser));
 		auto chain = ParseExpression(LoadSample(L"Expression", L"VariantExtractChain"), parser).Cast<WfUnaryExpression>();
 		TEST_ASSERT(chain && chain->op == WfUnaryOperator::VariantExtract);
@@ -167,15 +168,15 @@ TEST_FILE
 		auto check = [](const WString& input, Expr expected)
 		{
 			TEST_PRINT(input);
-			auto tree = CompactExpression(expected);
-			auto expression = ParseMembershipSample(input, ParseExpression);
-			TEST_ASSERT(CompactExpression(expression) == tree);
+			auto tree = CompactAst(expected);
+			auto expression = ParseSyntaxSample(input, ParseExpression);
+			TEST_ASSERT(CompactAst(expression) == tree);
 
-			auto module = ParseMembershipSample(L"module M; var x = " + input + L";", ParseModule);
+			auto module = ParseSyntaxSample(L"module M; var x = " + input + L";", ParseModule);
 			TEST_ASSERT(module->declarations.Count() == 1);
 			auto variable = module->declarations[0].Cast<WfVariableDeclaration>();
 			TEST_ASSERT(variable && variable->name.value == L"x");
-			TEST_ASSERT(CompactExpression(variable->expression) == tree);
+			TEST_ASSERT(CompactAst(variable->expression) == tree);
 		};
 
 		auto a = reference(L"a");
@@ -233,14 +234,14 @@ TEST_FILE
 
 	TEST_CASE(L"Let and foreach keep their in delimiters")
 	{
-		auto let = ParseMembershipSample(L"let x = a in (x)", ParseExpression).Cast<WfLetExpression>();
+		auto let = ParseSyntaxSample(L"let x = a in (x)", ParseExpression).Cast<WfLetExpression>();
 		TEST_ASSERT(let && let->variables.Count() == 1 && let->variables[0]->name.value == L"x");
 		auto initializer = let->variables[0]->value.Cast<WfReferenceExpression>();
 		TEST_ASSERT(initializer && initializer->name.value == L"a");
 		auto body = let->expression.Cast<WfReferenceExpression>();
 		TEST_ASSERT(body && body->name.value == L"x");
 
-		auto loop = ParseMembershipSample(L"for (x in xs) {}", ParseStatement).Cast<WfForEachStatement>();
+		auto loop = ParseSyntaxSample(L"for (x in xs) {}", ParseStatement).Cast<WfForEachStatement>();
 		TEST_ASSERT(loop && loop->direction == WfForEachDirection::Normal && loop->name.value == L"x");
 		auto collection = loop->collection.Cast<WfReferenceExpression>();
 		TEST_ASSERT(collection && collection->name.value == L"xs");
@@ -260,16 +261,20 @@ TEST_FILE
 		{
 			TEST_CASE(input)
 			{
-				ParseMembershipSample(input, ParseExpression, false);
-				ParseMembershipSample(L"module M; var x = " + input + L";", ParseModule, false);
+				ParseSyntaxSample(input, ParseExpression, false);
+				ParseSyntaxSample(L"module M; var x = " + input + L";", ParseModule, false);
 			});
 		}
 	});
 
-	TEST_CATEGORY(L"Membership and conditional printing preserves grouping and spans")
+	TEST_CATEGORY(L"Expression printing preserves grouping and spans")
 	{
 		Pair<WString, WString> cases[] =
 		{
+			{ L"not a", L"(not a)" },
+			{ L"not not a", L"(not (not a))" },
+			{ L"not a in b", L"(not (a in b))" },
+			{ L"a not in b", L"(a not in b)" },
 			{ L"x in xs", L"(x in xs)" },
 			{ L"x not in xs", L"(x not in xs)" },
 			{ L"ok ? xs : ys", L"(ok ? xs : ys)" },
@@ -283,10 +288,10 @@ TEST_FILE
 		{
 			TEST_CASE(input)
 			{
-				auto expression = ParseMembershipSample(input, ParseExpression);
-				auto tree = CompactExpression(expression);
+				auto expression = ParseSyntaxSample(input, ParseExpression);
+				auto tree = CompactAst(expression);
 				auto copy = CopyExpression(expression, false);
-				TEST_ASSERT(CompactExpression(copy) == tree);
+				TEST_ASSERT(CompactAst(copy) == tree);
 
 				Dictionary<glr::ParsingAstBase*, glr::ParsingTextRange> ranges;
 				auto print = [&](Ptr<WfExpression> node, bool record)
@@ -310,8 +315,8 @@ TEST_FILE
 				{
 					auto text = print(copy, record);
 					TEST_ASSERT(text == expected);
-					auto reparsed = ParseMembershipSample(text, ParseExpression);
-					TEST_ASSERT(CompactExpression(reparsed) == tree);
+					auto reparsed = ParseSyntaxSample(text, ParseExpression);
+					TEST_ASSERT(CompactAst(reparsed) == tree);
 					TEST_ASSERT(print(reparsed, record) == expected);
 					if (record)
 					{
@@ -321,6 +326,11 @@ TEST_FILE
 							return text.Sub(range.start.index, range.end.index - range.start.index + 1);
 						};
 						TEST_ASSERT(span(reparsed) == expected);
+						if (input == L"not a")
+						{
+							auto unary = reparsed.Cast<WfUnaryExpression>();
+							TEST_ASSERT(unary && unary->op == WfUnaryOperator::Not && span(unary->operand) == L"a");
+						}
 						if (input == L"x in (ok ? xs : ys)")
 						{
 							auto test = reparsed.Cast<WfSetTestingExpression>();
@@ -334,6 +344,53 @@ TEST_FILE
 					}
 				}
 			});
+		}
+	});
+
+	TEST_CATEGORY(L"Class and interface base lists")
+	{
+		Pair<WString, vint> valid[] =
+		{
+			{ L"{}", 0 },
+			{ L": B {}", 1 },
+			{ L": B, C {}", 2 },
+		};
+		for (WString prefix : { L"class A ", L"interface A ", L"interface A* " })
+		{
+			for (auto [suffix, count] : valid)
+			{
+				auto input = prefix + suffix;
+				TEST_CASE(input)
+				{
+					auto declaration = ParseSyntaxSample(input, ParseDeclaration);
+					auto classDecl = declaration.Cast<WfClassDeclaration>();
+					TEST_ASSERT(classDecl && classDecl->name.value == L"A" && classDecl->baseTypes.Count() == count);
+					for (auto [base, index] : indexed(classDecl->baseTypes))
+					{
+						auto reference = base.Cast<WfReferenceType>();
+						TEST_ASSERT(reference && reference->name.value == (index == 0 ? L"B" : L"C"));
+					}
+
+					auto module = ParseSyntaxSample(L"module M; " + input, ParseModule);
+					TEST_ASSERT(module->declarations.Count() == 1);
+					auto tree = CompactAst(declaration);
+					TEST_ASSERT(CompactAst(module->declarations[0]) == tree);
+					auto moduleTree = CompactAst(module);
+					auto printedDeclaration = PrintSyntaxSample(declaration);
+					auto printedModule = PrintSyntaxSample(module);
+					TEST_ASSERT(CompactAst(ParseSyntaxSample(printedDeclaration, ParseDeclaration)) == tree);
+					TEST_ASSERT(CompactAst(ParseSyntaxSample(printedModule, ParseModule)) == moduleTree);
+				});
+			}
+			for (auto suffix : { L": {}", L": , B {}", L": B, {}", L": B,, C {}", L": B; C {}" })
+			{
+				auto input = prefix + suffix;
+				TEST_CASE(input)
+				{
+					ParseSyntaxSample(input, ParseDeclaration, false);
+					ParseSyntaxSample(L"module M; " + input, ParseModule, false);
+				});
+			}
 		}
 	});
 
