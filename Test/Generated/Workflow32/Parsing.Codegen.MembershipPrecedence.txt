@@ -83,7 +83,7 @@ var missCalls = 0;
 
 func Check(value : bool) : (void)
 {
-    if ((!value))
+    if ((not value))
     {
         raise "Membership precedence check failed.";
     }
@@ -129,9 +129,9 @@ func main() : (string)
 {
     var xs : int[] = {7;};
     Check(Guarded(true, 7, xs, true));
-    Check((!Guarded(true, 8, xs, true)));
-    Check((!Guarded(false, 7, xs, true)));
-    Check((!Guarded(true, 7, xs, false)));
+    Check((not Guarded(true, 8, xs, true)));
+    Check((not Guarded(false, 7, xs, true)));
+    Check((not Guarded(true, 7, xs, false)));
     var lo = 2;
     var hi = 5;
     Check((lo in range [lo, hi]));

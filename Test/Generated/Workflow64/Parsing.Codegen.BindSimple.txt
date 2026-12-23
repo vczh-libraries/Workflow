@@ -118,7 +118,7 @@ class OuterClass
 
                 override func Open() : (::system::Boolean)
                 {
-                    if ((!<bind-opened>))
+                    if ((not <bind-opened>))
                     {
                         (<bind-opened> = true);
                         (<bind-cache>0 = (derived.x ?? null of (::test::ObservableValue^)));
@@ -134,7 +134,7 @@ class OuterClass
 
                 override func Update() : (::system::Boolean)
                 {
-                    if ((<bind-opened> and (!<bind-closed>)))
+                    if ((<bind-opened> and (not <bind-closed>)))
                     {
                         <bind-activator>();
                         return true;
@@ -144,7 +144,7 @@ class OuterClass
 
                 override func Close() : (::system::Boolean)
                 {
-                    if ((!<bind-closed>))
+                    if ((not <bind-closed>))
                     {
                         (<bind-closed> = true);
                         if (<bind-handler>0_0 is not null)

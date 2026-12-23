@@ -41,17 +41,17 @@ Instructions:
 3    :     Return        
 //  value
 4    :     LoadLocalVar  : var = 0(value)
-//  (!value)
+//  (not value)
 5    :     OpNot         : type = Bool
-//  if ((!value))
+//  if ((not value))
 6    :     OpNot         : type = Bool
-//  if ((!value))
+//  if ((not value))
 7    :     JumpIf        : label = 11
 //  "Variant comparison assertion failed."
 8    :     LoadValue     : value = <String, Variant comparison assertion failed.>
 //  raise "Variant comparison assertion failed.";
 9    :     RaiseException
-//  if ((!value))
+//  if ((not value))
 10   :     Jump          : label = 11
 //  checks
 11   :     LoadGlobalVar : var = 0(checks)
@@ -107,11 +107,11 @@ Instructions:
 36   :     CompareValue  
 //  (a != b)
 37   :     OpNot         : type = Bool
-//  (!(a != b))
+//  (not (a != b))
 38   :     OpNot         : type = Bool
-//  Check((!(a != b)))
+//  Check((not (a != b)))
 39   :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(a != b)));
+//  Check((not (a != b)));
 40   :     Pop           
 //  a
 41   :     LoadLocalVar  : var = 0(a)
@@ -151,11 +151,11 @@ Instructions:
 58   :     VUnbox        
 //  (a < b)
 59   :     CompareValueLT
-//  (!(a < b))
+//  (not (a < b))
 60   :     OpNot         : type = Bool
-//  Check((!(a < b)))
+//  Check((not (a < b)))
 61   :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(a < b)));
+//  Check((not (a < b)));
 62   :     Pop           
 //  a
 63   :     LoadLocalVar  : var = 0(a)
@@ -167,11 +167,11 @@ Instructions:
 66   :     VUnbox        
 //  (a > b)
 67   :     CompareValueGT
-//  (!(a > b))
+//  (not (a > b))
 68   :     OpNot         : type = Bool
-//  Check((!(a > b)))
+//  Check((not (a > b)))
 69   :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(a > b)));
+//  Check((not (a > b)));
 70   :     Pop           
 //  a
 71   :     LoadLocalVar  : var = 0(a)
@@ -315,11 +315,11 @@ Instructions:
 140  :     VUnbox        
 //  (a < text)
 141  :     CompareValueLT
-//  (!(a < text))
+//  (not (a < text))
 142  :     OpNot         : type = Bool
-//  Check((!(a < text)))
+//  Check((not (a < text)))
 143  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(a < text)));
+//  Check((not (a < text)));
 144  :     Pop           
 //  a
 145  :     LoadLocalVar  : var = 0(a)
@@ -331,11 +331,11 @@ Instructions:
 148  :     VUnbox        
 //  (a > text)
 149  :     CompareValueGT
-//  (!(a > text))
+//  (not (a > text))
 150  :     OpNot         : type = Bool
-//  Check((!(a > text)))
+//  Check((not (a > text)))
 151  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(a > text)));
+//  Check((not (a > text)));
 152  :     Pop           
 //  a
 153  :     LoadLocalVar  : var = 0(a)
@@ -347,11 +347,11 @@ Instructions:
 156  :     VUnbox        
 //  (a <= text)
 157  :     CompareValueLE
-//  (!(a <= text))
+//  (not (a <= text))
 158  :     OpNot         : type = Bool
-//  Check((!(a <= text)))
+//  Check((not (a <= text)))
 159  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(a <= text)));
+//  Check((not (a <= text)));
 160  :     Pop           
 //  a
 161  :     LoadLocalVar  : var = 0(a)
@@ -363,11 +363,11 @@ Instructions:
 164  :     VUnbox        
 //  (a >= text)
 165  :     CompareValueGE
-//  (!(a >= text))
+//  (not (a >= text))
 166  :     OpNot         : type = Bool
-//  Check((!(a >= text)))
+//  Check((not (a >= text)))
 167  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(a >= text)));
+//  Check((not (a >= text)));
 168  :     Pop           
 //  null
 169  :     LoadValue     : value = <null>
@@ -479,11 +479,11 @@ Instructions:
 222  :     VUnbox        
 //  (nan == nan)
 223  :     CompareValue  
-//  (!(nan == nan))
+//  (not (nan == nan))
 224  :     OpNot         : type = Bool
-//  Check((!(nan == nan)))
+//  Check((not (nan == nan)))
 225  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(nan == nan)));
+//  Check((not (nan == nan)));
 226  :     Pop           
 //  nan
 227  :     LoadLocalVar  : var = 7(nan)
@@ -511,11 +511,11 @@ Instructions:
 238  :     VUnbox        
 //  (nan < nan)
 239  :     CompareValueLT
-//  (!(nan < nan))
+//  (not (nan < nan))
 240  :     OpNot         : type = Bool
-//  Check((!(nan < nan)))
+//  Check((not (nan < nan)))
 241  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(nan < nan)));
+//  Check((not (nan < nan)));
 242  :     Pop           
 //  nan
 243  :     LoadLocalVar  : var = 7(nan)
@@ -527,11 +527,11 @@ Instructions:
 246  :     VUnbox        
 //  (nan > nan)
 247  :     CompareValueGT
-//  (!(nan > nan))
+//  (not (nan > nan))
 248  :     OpNot         : type = Bool
-//  Check((!(nan > nan)))
+//  Check((not (nan > nan)))
 249  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(nan > nan)));
+//  Check((not (nan > nan)));
 250  :     Pop           
 //  nan
 251  :     LoadLocalVar  : var = 7(nan)
@@ -543,11 +543,11 @@ Instructions:
 254  :     VUnbox        
 //  (nan <= nan)
 255  :     CompareValueLE
-//  (!(nan <= nan))
+//  (not (nan <= nan))
 256  :     OpNot         : type = Bool
-//  Check((!(nan <= nan)))
+//  Check((not (nan <= nan)))
 257  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(nan <= nan)));
+//  Check((not (nan <= nan)));
 258  :     Pop           
 //  nan
 259  :     LoadLocalVar  : var = 7(nan)
@@ -559,11 +559,11 @@ Instructions:
 262  :     VUnbox        
 //  (nan >= nan)
 263  :     CompareValueGE
-//  (!(nan >= nan))
+//  (not (nan >= nan))
 264  :     OpNot         : type = Bool
-//  Check((!(nan >= nan)))
+//  Check((not (nan >= nan)))
 265  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(nan >= nan)));
+//  Check((not (nan >= nan)));
 266  :     Pop           
 //  checks
 267  :     LoadGlobalVar : var = 0(checks)

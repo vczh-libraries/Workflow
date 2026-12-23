@@ -203,11 +203,11 @@ Instructions:
 44   :     Return        
 //  <bind-opened>
 45   :     LoadCapturedVar: var = 2(<captured><bind-opened>)
-//  (!<bind-opened>)
+//  (not <bind-opened>)
 46   :     OpNot         : type = Bool
-//  if ((!<bind-opened>))
+//  if ((not <bind-opened>))
 47   :     OpNot         : type = Bool
-//  if ((!<bind-opened>))
+//  if ((not <bind-opened>))
 48   :     JumpIf        : label = 76
 //  true
 49   :     LoadValue     : value = <Bool, true>
@@ -261,7 +261,7 @@ Instructions:
 73   :     LoadValue     : value = <Bool, true>
 //  return true;
 74   :     Return        
-//  if ((!<bind-opened>))
+//  if ((not <bind-opened>))
 75   :     Jump          : label = 76
 //  false
 76   :     LoadValue     : value = <Bool, false>
@@ -275,13 +275,13 @@ Instructions:
 80   :     LoadCapturedVar: var = 2(<captured><bind-opened>)
 //  <bind-closed>
 81   :     LoadCapturedVar: var = 3(<captured><bind-closed>)
-//  (!<bind-closed>)
+//  (not <bind-closed>)
 82   :     OpNot         : type = Bool
-//  (<bind-opened> and (!<bind-closed>))
+//  (<bind-opened> and (not <bind-closed>))
 83   :     OpAnd         : type = Bool
-//  if ((<bind-opened> and (!<bind-closed>)))
+//  if ((<bind-opened> and (not <bind-closed>)))
 84   :     OpNot         : type = Bool
-//  if ((<bind-opened> and (!<bind-closed>)))
+//  if ((<bind-opened> and (not <bind-closed>)))
 85   :     JumpIf        : label = 91
 //  <bind-activator>()
 86   :     InvokeWithContext: func = 4(<method:<bind-activator><system::Subscription>(4)> in Bind), stackPatternCount = 0
@@ -291,7 +291,7 @@ Instructions:
 88   :     LoadValue     : value = <Bool, true>
 //  return true;
 89   :     Return        
-//  if ((<bind-opened> and (!<bind-closed>)))
+//  if ((<bind-opened> and (not <bind-closed>)))
 90   :     Jump          : label = 91
 //  false
 91   :     LoadValue     : value = <Bool, false>
@@ -303,11 +303,11 @@ Instructions:
 94   :     Return        
 //  <bind-closed>
 95   :     LoadCapturedVar: var = 3(<captured><bind-closed>)
-//  (!<bind-closed>)
+//  (not <bind-closed>)
 96   :     OpNot         : type = Bool
-//  if ((!<bind-closed>))
+//  if ((not <bind-closed>))
 97   :     OpNot         : type = Bool
-//  if ((!<bind-closed>))
+//  if ((not <bind-closed>))
 98   :     JumpIf        : label = 129
 //  true
 99   :     LoadValue     : value = <Bool, true>
@@ -367,7 +367,7 @@ Instructions:
 126  :     LoadValue     : value = <Bool, true>
 //  return true;
 127  :     Return        
-//  if ((!<bind-closed>))
+//  if ((not <bind-closed>))
 128  :     Jump          : label = 129
 //  false
 129  :     LoadValue     : value = <Bool, false>

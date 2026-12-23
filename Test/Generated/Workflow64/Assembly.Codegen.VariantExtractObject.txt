@@ -78,17 +78,17 @@ Instructions:
 5    :     Return        
 //  value
 6    :     LoadLocalVar  : var = 0(value)
-//  (!value)
+//  (not value)
 7    :     OpNot         : type = Bool
-//  if ((!value))
+//  if ((not value))
 8    :     OpNot         : type = Bool
-//  if ((!value))
+//  if ((not value))
 9    :     JumpIf        : label = 13
 //  "Variant payload extraction assertion failed."
 10   :     LoadValue     : value = <String, Variant payload extraction assertion failed.>
 //  raise "Variant payload extraction assertion failed.";
 11   :     RaiseException
-//  if ((!value))
+//  if ((not value))
 12   :     Jump          : label = 13
 //  checks
 13   :     LoadGlobalVar : var = 0(checks)
@@ -296,11 +296,11 @@ Instructions:
 114  :     VUnbox        
 //  (variant in false of (variant<bool, int>))
 115  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::Boolean
-//  (!(cast (bool) (variant in false of (variant<bool, int>))))
+//  (not (cast (bool) (variant in false of (variant<bool, int>))))
 116  :     OpNot         : type = Bool
-//  Check((!(cast (bool) (variant in false of (variant<bool, int>)))))
+//  Check((not (cast (bool) (variant in false of (variant<bool, int>)))))
 117  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(cast (bool) (variant in false of (variant<bool, int>)))));
+//  Check((not (cast (bool) (variant in false of (variant<bool, int>)))));
 118  :     Pop           
 //  5
 119  :     LoadValue     : value = <I8, 5>
@@ -802,7 +802,7 @@ Instructions:
 367  :     LoadLocalVar  : var = 25(<catch>ex)
 //  ex.Fatal
 368  :     InvokeMethod  : methodInfo = GetFatal<system::Exception>, stackPatternCount = 0
-//  (!ex.Fatal)
+//  (not ex.Fatal)
 369  :     OpNot         : type = Bool
 //  ex
 370  :     LoadLocalVar  : var = 25(<catch>ex)
@@ -822,13 +822,13 @@ Instructions:
 377  :     CompareValue  
 //  (Sys::Find(ex.Message, "variant option") != (-1))
 378  :     OpNot         : type = Bool
-//  ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1)))
+//  ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1)))
 379  :     OpAnd         : type = Bool
-//  (failed = ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))))
+//  (failed = ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))))
 380  :     Duplicate     : stackPatternCount = 0
-//  (failed = ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))))
+//  (failed = ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))))
 381  :     StoreLocalVar : var = 23(failed)
-//  (failed = ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
+//  (failed = ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
 382  :     Pop           
 //  failed
 383  :     LoadLocalVar  : var = 23(failed)
@@ -890,11 +890,11 @@ Instructions:
 411  :     LoadLocalVar  : var = 29(inner)
 //  inner is (int)
 412  :     TestType      : flag = BoxedValue, typeDescriptor = system::Int64
-//  (!inner is (int))
+//  (not inner is (int))
 413  :     OpNot         : type = Bool
-//  Check((!inner is (int)))
+//  Check((not inner is (int)))
 414  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!inner is (int)));
+//  Check((not inner is (int)));
 415  :     Pop           
 //  inner
 416  :     LoadLocalVar  : var = 29(inner)

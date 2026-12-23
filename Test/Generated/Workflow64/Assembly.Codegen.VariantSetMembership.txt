@@ -127,17 +127,17 @@ Instructions:
 7    :     Return        
 //  value
 8    :     LoadLocalVar  : var = 0(value)
-//  (!value)
+//  (not value)
 9    :     OpNot         : type = Bool
-//  if ((!value))
+//  if ((not value))
 10   :     OpNot         : type = Bool
-//  if ((!value))
+//  if ((not value))
 11   :     JumpIf        : label = 15
 //  "Variant set membership assertion failed."
 12   :     LoadValue     : value = <String, Variant set membership assertion failed.>
 //  raise "Variant set membership assertion failed.";
 13   :     RaiseException
-//  if ((!value))
+//  if ((not value))
 14   :     Jump          : label = 15
 //  checks
 15   :     LoadGlobalVar : var = 0(checks)
@@ -293,11 +293,11 @@ Instructions:
 90   :     InvokeMethod  : methodInfo = Contains<system::ReadonlyList>, stackPatternCount = 1
 //  (number not in values)
 91   :     OpNot         : type = Bool
-//  (!(number not in values))
+//  (not (number not in values))
 92   :     OpNot         : type = Bool
-//  Check((!(number not in values)))
+//  Check((not (number not in values)))
 93   :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(number not in values)));
+//  Check((not (number not in values)));
 94   :     Pop           
 //  missing
 95   :     LoadLocalVar  : var = 2(missing)
@@ -305,11 +305,11 @@ Instructions:
 96   :     LoadLocalVar  : var = 3(values)
 //  (missing in values)
 97   :     InvokeMethod  : methodInfo = Contains<system::ReadonlyList>, stackPatternCount = 1
-//  (!(missing in values))
+//  (not (missing in values))
 98   :     OpNot         : type = Bool
-//  Check((!(missing in values)))
+//  Check((not (missing in values)))
 99   :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(missing in values)));
+//  Check((not (missing in values)));
 100  :     Pop           
 //  "missing"
 101  :     LoadValue     : value = <String, missing>
@@ -553,11 +553,11 @@ Instructions:
 220  :     LoadLocalVar  : var = 10(empty)
 //  (number in empty)
 221  :     InvokeMethod  : methodInfo = Contains<system::ReadonlyList>, stackPatternCount = 1
-//  (!(number in empty))
+//  (not (number in empty))
 222  :     OpNot         : type = Bool
-//  Check((!(number in empty)))
+//  Check((not (number in empty)))
 223  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(number in empty)));
+//  Check((not (number in empty)));
 224  :     Pop           
 //  empty
 225  :     LoadLocalVar  : var = 10(empty)
@@ -635,11 +635,11 @@ Instructions:
 261  :     InvokeMethod  : methodInfo = Contains<system::ReadonlyList>, stackPatternCount = 1
 //  (real not in numericValues)
 262  :     OpNot         : type = Bool
-//  (!(real not in numericValues))
+//  (not (real not in numericValues))
 263  :     OpNot         : type = Bool
-//  Check((!(real not in numericValues)))
+//  Check((not (real not in numericValues)))
 264  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(real not in numericValues)));
+//  Check((not (real not in numericValues)));
 265  :     Pop           
 //  0
 266  :     LoadValue     : value = <I8, 0>
@@ -727,11 +727,11 @@ Instructions:
 307  :     LoadLocalVar  : var = 15(numericValues)
 //  (nan in numericValues)
 308  :     InvokeMethod  : methodInfo = Contains<system::ReadonlyList>, stackPatternCount = 1
-//  (!(nan in numericValues))
+//  (not (nan in numericValues))
 309  :     OpNot         : type = Bool
-//  Check((!(nan in numericValues)))
+//  Check((not (nan in numericValues)))
 310  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(nan in numericValues)));
+//  Check((not (nan in numericValues)));
 311  :     Pop           
 //  integer
 312  :     LoadLocalVar  : var = 13(integer)
@@ -1433,11 +1433,11 @@ Instructions:
 660  :     InvokeMethod  : methodInfo = Contains<system::ReadonlyList>, stackPatternCount = 1
 //  (NextElement() not in NextCollection())
 661  :     OpNot         : type = Bool
-//  (!(NextElement() not in NextCollection()))
+//  (not (NextElement() not in NextCollection()))
 662  :     OpNot         : type = Bool
-//  Check((!(NextElement() not in NextCollection())))
+//  Check((not (NextElement() not in NextCollection())))
 663  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!(NextElement() not in NextCollection())));
+//  Check((not (NextElement() not in NextCollection())));
 664  :     Pop           
 //  elementEvaluations
 665  :     LoadGlobalVar : var = 1(elementEvaluations)

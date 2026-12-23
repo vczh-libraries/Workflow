@@ -114,17 +114,17 @@ Instructions:
 1    :     Return        
 //  condition
 2    :     LoadLocalVar  : var = 0(condition)
-//  (!condition)
+//  (not condition)
 3    :     OpNot         : type = Bool
-//  if ((!condition))
+//  if ((not condition))
 4    :     OpNot         : type = Bool
-//  if ((!condition))
+//  if ((not condition))
 5    :     JumpIf        : label = 9
 //  "Wrong!"
 6    :     LoadValue     : value = <String, Wrong!>
 //  raise "Wrong!";
 7    :     RaiseException
-//  if ((!condition))
+//  if ((not condition))
 8    :     Jump          : label = 9
 //  func Ensure(condition : bool) : (void)
 9    :     LoadValue     : value = <null>
@@ -516,11 +516,11 @@ Instructions:
 202  :     TestType      : flag = SharedPtr, typeDescriptor = workflow::hints::Derived
 //  sDerived is not (Derived^)
 203  :     OpNot         : type = Bool
-//  (!sDerived is not (Derived^))
+//  (not sDerived is not (Derived^))
 204  :     OpNot         : type = Bool
-//  Ensure((!sDerived is not (Derived^)))
+//  Ensure((not sDerived is not (Derived^)))
 205  :     Invoke        : func = 0(Ensure), stackPatternCount = 1
-//  Ensure((!sDerived is not (Derived^)));
+//  Ensure((not sDerived is not (Derived^)));
 206  :     Pop           
 //  rDerived
 207  :     LoadLocalVar  : var = 5(rDerived)
@@ -546,11 +546,11 @@ Instructions:
 217  :     TestType      : flag = RawPtr, typeDescriptor = workflow::hints::Derived
 //  rDerived is not (Derived*)
 218  :     OpNot         : type = Bool
-//  (!rDerived is not (Derived*))
+//  (not rDerived is not (Derived*))
 219  :     OpNot         : type = Bool
-//  Ensure((!rDerived is not (Derived*)))
+//  Ensure((not rDerived is not (Derived*)))
 220  :     Invoke        : func = 0(Ensure), stackPatternCount = 1
-//  Ensure((!rDerived is not (Derived*)));
+//  Ensure((not rDerived is not (Derived*)));
 221  :     Pop           
 //  rDerived
 222  :     LoadLocalVar  : var = 5(rDerived)
@@ -774,11 +774,11 @@ Instructions:
 331  :     LoadLocalVar  : var = 8(iNull)
 //  iNull is (int)
 332  :     TestType      : flag = BoxedValue, typeDescriptor = system::Int32
-//  (!iNull is (int))
+//  (not iNull is (int))
 333  :     OpNot         : type = Bool
-//  Ensure((!iNull is (int)))
+//  Ensure((not iNull is (int)))
 334  :     Invoke        : func = 0(Ensure), stackPatternCount = 1
-//  Ensure((!iNull is (int)));
+//  Ensure((not iNull is (int)));
 335  :     Pop           
 //  iValue
 336  :     LoadLocalVar  : var = 9(iValue)
@@ -792,11 +792,11 @@ Instructions:
 340  :     LoadLocalVar  : var = 10(sNull)
 //  sNull is (string)
 341  :     TestType      : flag = BoxedValue, typeDescriptor = system::String
-//  (!sNull is (string))
+//  (not sNull is (string))
 342  :     OpNot         : type = Bool
-//  Ensure((!sNull is (string)))
+//  Ensure((not sNull is (string)))
 343  :     Invoke        : func = 0(Ensure), stackPatternCount = 1
-//  Ensure((!sNull is (string)));
+//  Ensure((not sNull is (string)));
 344  :     Pop           
 //  sValue
 345  :     LoadLocalVar  : var = 11(sValue)

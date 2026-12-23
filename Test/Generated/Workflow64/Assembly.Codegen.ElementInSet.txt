@@ -80,13 +80,13 @@ Instructions:
 27   :     TestElementInSet
 //  (3 not in xs)
 28   :     OpNot         : type = Bool
-//  (!(3 not in xs))
+//  (not (3 not in xs))
 29   :     OpNot         : type = Bool
-//  (!(3 not in xs))
+//  (not (3 not in xs))
 30   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
 //  ", "
 31   :     LoadValue     : value = <String, , >
-//  ((!(3 not in xs)) & ", ")
+//  ((not (3 not in xs)) & ", ")
 32   :     OpConcat      
 //  0
 33   :     LoadValue     : value = <I8, 0>
@@ -96,11 +96,11 @@ Instructions:
 35   :     TestElementInSet
 //  (0 in xs)
 36   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  (((!(3 not in xs)) & ", ") & (0 in xs))
+//  (((not (3 not in xs)) & ", ") & (0 in xs))
 37   :     OpConcat      
 //  ", "
 38   :     LoadValue     : value = <String, , >
-//  ((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ")
+//  ((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ")
 39   :     OpConcat      
 //  3
 40   :     LoadValue     : value = <I8, 3>
@@ -110,15 +110,15 @@ Instructions:
 42   :     InvokeMethod  : methodInfo = Contains<system::ReadonlyList>, stackPatternCount = 1
 //  (3 not in ys)
 43   :     OpNot         : type = Bool
-//  (!(3 not in ys))
+//  (not (3 not in ys))
 44   :     OpNot         : type = Bool
-//  (!(3 not in ys))
+//  (not (3 not in ys))
 45   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  (((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys)))
+//  (((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys)))
 46   :     OpConcat      
 //  ", "
 47   :     LoadValue     : value = <String, , >
-//  ((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ")
+//  ((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ")
 48   :     OpConcat      
 //  0
 49   :     LoadValue     : value = <I8, 0>
@@ -128,11 +128,11 @@ Instructions:
 51   :     InvokeMethod  : methodInfo = Contains<system::ReadonlyList>, stackPatternCount = 1
 //  (0 in ys)
 52   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  (((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys))
+//  (((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys))
 53   :     OpConcat      
 //  ", "
 54   :     LoadValue     : value = <String, , >
-//  ((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ")
+//  ((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ")
 55   :     OpConcat      
 //  3
 56   :     LoadValue     : value = <I8, 3>
@@ -142,15 +142,15 @@ Instructions:
 58   :     TestElementInSet
 //  (3 not in zs)
 59   :     OpNot         : type = Bool
-//  (!(3 not in zs))
+//  (not (3 not in zs))
 60   :     OpNot         : type = Bool
-//  (!(3 not in zs))
+//  (not (3 not in zs))
 61   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  (((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs)))
+//  (((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs)))
 62   :     OpConcat      
 //  ", "
 63   :     LoadValue     : value = <String, , >
-//  ((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ")
+//  ((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ")
 64   :     OpConcat      
 //  1
 65   :     LoadValue     : value = <I8, 1>
@@ -160,11 +160,11 @@ Instructions:
 67   :     TestElementInSet
 //  (1 in zs)
 68   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  (((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ") & (1 in zs))
+//  (((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ") & (1 in zs))
 69   :     OpConcat      
 //  ", "
 70   :     LoadValue     : value = <String, , >
-//  ((((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ") & (1 in zs)) & ", ")
+//  ((((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ") & (1 in zs)) & ", ")
 71   :     OpConcat      
 //  5
 72   :     LoadValue     : value = <I8, 5>
@@ -174,11 +174,11 @@ Instructions:
 74   :     TestElementInSet
 //  (5 in zs)
 75   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  (((((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs))
+//  (((((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs))
 76   :     OpConcat      
 //  ", "
 77   :     LoadValue     : value = <String, , >
-//  ((((((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ")
+//  ((((((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ")
 78   :     OpConcat      
 //  3
 79   :     LoadValue     : value = <I8, 3>
@@ -210,15 +210,15 @@ Instructions:
 92   :     LoadValue     : value = <null>
 //  (3 not in range (1.0, 5))
 93   :     StoreLocalVar : var = 3(<anonymous-range-test>)
-//  (!(3 not in range (1.0, 5)))
+//  (not (3 not in range (1.0, 5)))
 94   :     OpNot         : type = Bool
-//  (!(3 not in range (1.0, 5)))
+//  (not (3 not in range (1.0, 5)))
 95   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  (((((((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (!(3 not in range (1.0, 5))))
+//  (((((((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (not (3 not in range (1.0, 5))))
 96   :     OpConcat      
 //  ", "
 97   :     LoadValue     : value = <String, , >
-//  ((((((((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (!(3 not in range (1.0, 5)))) & ", ")
+//  ((((((((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (not (3 not in range (1.0, 5)))) & ", ")
 98   :     OpConcat      
 //  1
 99   :     LoadValue     : value = <I8, 1>
@@ -248,11 +248,11 @@ Instructions:
 111  :     StoreLocalVar : var = 4(<anonymous-range-test>)
 //  (1 in range [1, 5])
 112  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  (((((((((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (!(3 not in range (1.0, 5)))) & ", ") & (1 in range [1, 5]))
+//  (((((((((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (not (3 not in range (1.0, 5)))) & ", ") & (1 in range [1, 5]))
 113  :     OpConcat      
 //  ", "
 114  :     LoadValue     : value = <String, , >
-//  ((((((((((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (!(3 not in range (1.0, 5)))) & ", ") & (1 in range [1, 5])) & ", ")
+//  ((((((((((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (not (3 not in range (1.0, 5)))) & ", ") & (1 in range [1, 5])) & ", ")
 115  :     OpConcat      
 //  0
 116  :     LoadValue     : value = <I8, 0>
@@ -282,9 +282,9 @@ Instructions:
 128  :     StoreLocalVar : var = 5(<anonymous-range-test>)
 //  (0 in range [1, 5])
 129  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  (((((((((((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (!(3 not in range (1.0, 5)))) & ", ") & (1 in range [1, 5])) & ", ") & (0 in range [1, 5]))
+//  (((((((((((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (not (3 not in range (1.0, 5)))) & ", ") & (1 in range [1, 5])) & ", ") & (0 in range [1, 5]))
 130  :     OpConcat      
-//  return (((((((((((((((((((!(3 not in xs)) & ", ") & (0 in xs)) & ", ") & (!(3 not in ys))) & ", ") & (0 in ys)) & ", ") & (!(3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (!(3 not in range (1.0, 5)))) & ", ") & (1 in range [1, 5])) & ", ") & (0 in range [1, 5]));
+//  return (((((((((((((((((((not (3 not in xs)) & ", ") & (0 in xs)) & ", ") & (not (3 not in ys))) & ", ") & (0 in ys)) & ", ") & (not (3 not in zs))) & ", ") & (1 in zs)) & ", ") & (5 in zs)) & ", ") & (not (3 not in range (1.0, 5)))) & ", ") & (1 in range [1, 5])) & ", ") & (0 in range [1, 5]));
 131  :     Return        
 //  func main() : (string)
 132  :     LoadValue     : value = <null>

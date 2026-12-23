@@ -189,7 +189,7 @@ var collectionEvaluations : int = 0;
 
 func Check(value : bool) : (void)
 {
-    if ((!value))
+    if ((not value))
     {
         raise "Variant set membership assertion failed.";
     }
@@ -224,8 +224,8 @@ func main() : (string)
     Check((number in values));
     Check((text in values));
     Check((missing not in values));
-    Check((!(number not in values)));
-    Check((!(missing in values)));
+    Check((not (number not in values)));
+    Check((not (missing in values)));
     Check(("missing" of (variant<int, string>) not in values));
     var readonlyValues : const variant<int, string>[] = values;
     Check((number in readonlyValues));
@@ -250,7 +250,7 @@ func main() : (string)
     Check((missing not in array));
     var empty : variant<int, string>[] = {};
     Check((number not in empty));
-    Check((!(number in empty)));
+    Check((not (number in empty)));
     var emptyEnumerable : variant<int, string>{} = empty;
     Check((number not in emptyEnumerable));
     var emptyArray = provider.ArrayItems(empty);
@@ -259,7 +259,7 @@ func main() : (string)
     var real = 7.0 of (variant<int, double>);
     var numericValues : variant<int, double>[] = {integer;};
     Check((real in numericValues));
-    Check((!(real not in numericValues)));
+    Check((not (real not in numericValues)));
     (numericValues[0] = real);
     Check((integer in numericValues));
     var numericEnumerable : variant<int, double>{} = numericValues;
@@ -268,7 +268,7 @@ func main() : (string)
     var nan = (zero / zero) of (variant<int, double>);
     (numericValues[0] = nan);
     Check((nan not in numericValues));
-    Check((!(nan in numericValues)));
+    Check((not (nan in numericValues)));
     Check((integer not in numericValues));
     Check((nan not in numericEnumerable));
     var nullNumber : int? = null;
@@ -336,7 +336,7 @@ func main() : (string)
     Check((NextElement() in NextCollection()));
     Check((elementEvaluations == 1));
     Check((collectionEvaluations == 1));
-    Check((!(NextElement() not in NextCollection())));
+    Check((not (NextElement() not in NextCollection())));
     Check((elementEvaluations == 2));
     Check((collectionEvaluations == 2));
     return checks;

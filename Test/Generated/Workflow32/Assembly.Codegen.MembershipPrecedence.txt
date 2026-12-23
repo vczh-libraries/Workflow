@@ -84,17 +84,17 @@ Instructions:
 9    :     Return        
 //  value
 10   :     LoadLocalVar  : var = 0(value)
-//  (!value)
+//  (not value)
 11   :     OpNot         : type = Bool
-//  if ((!value))
+//  if ((not value))
 12   :     OpNot         : type = Bool
-//  if ((!value))
+//  if ((not value))
 13   :     JumpIf        : label = 17
 //  "Membership precedence check failed."
 14   :     LoadValue     : value = <String, Membership precedence check failed.>
 //  raise "Membership precedence check failed.";
 15   :     RaiseException
-//  if ((!value))
+//  if ((not value))
 16   :     Jump          : label = 17
 //  checks
 17   :     LoadGlobalVar : var = 0(checks)
@@ -326,11 +326,11 @@ Instructions:
 130  :     LoadValue     : value = <Bool, true>
 //  Guarded(true, 8, xs, true)
 131  :     Invoke        : func = 1(Guarded), stackPatternCount = 4
-//  (!Guarded(true, 8, xs, true))
+//  (not Guarded(true, 8, xs, true))
 132  :     OpNot         : type = Bool
-//  Check((!Guarded(true, 8, xs, true)))
+//  Check((not Guarded(true, 8, xs, true)))
 133  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!Guarded(true, 8, xs, true)));
+//  Check((not Guarded(true, 8, xs, true)));
 134  :     Pop           
 //  false
 135  :     LoadValue     : value = <Bool, false>
@@ -342,11 +342,11 @@ Instructions:
 138  :     LoadValue     : value = <Bool, true>
 //  Guarded(false, 7, xs, true)
 139  :     Invoke        : func = 1(Guarded), stackPatternCount = 4
-//  (!Guarded(false, 7, xs, true))
+//  (not Guarded(false, 7, xs, true))
 140  :     OpNot         : type = Bool
-//  Check((!Guarded(false, 7, xs, true)))
+//  Check((not Guarded(false, 7, xs, true)))
 141  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!Guarded(false, 7, xs, true)));
+//  Check((not Guarded(false, 7, xs, true)));
 142  :     Pop           
 //  true
 143  :     LoadValue     : value = <Bool, true>
@@ -358,11 +358,11 @@ Instructions:
 146  :     LoadValue     : value = <Bool, false>
 //  Guarded(true, 7, xs, false)
 147  :     Invoke        : func = 1(Guarded), stackPatternCount = 4
-//  (!Guarded(true, 7, xs, false))
+//  (not Guarded(true, 7, xs, false))
 148  :     OpNot         : type = Bool
-//  Check((!Guarded(true, 7, xs, false)))
+//  Check((not Guarded(true, 7, xs, false)))
 149  :     Invoke        : func = 0(Check), stackPatternCount = 1
-//  Check((!Guarded(true, 7, xs, false)));
+//  Check((not Guarded(true, 7, xs, false)));
 150  :     Pop           
 //  2
 151  :     LoadValue     : value = <I4, 2>

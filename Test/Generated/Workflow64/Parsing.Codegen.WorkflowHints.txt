@@ -184,7 +184,7 @@ using workflow::hints::*;
 
 func Ensure(condition : bool) : (void)
 {
-    if ((!condition))
+    if ((not condition))
     {
         raise "Wrong!";
     }
@@ -267,10 +267,10 @@ func ExtraTests() : (void)
     Ensure(sDerived is not (Base*));
     Ensure(sDerived is (Base^));
     Ensure(sDerived is not (Derived*));
-    Ensure((!sDerived is not (Derived^)));
+    Ensure((not sDerived is not (Derived^)));
     Ensure(rDerived is (Base*));
     Ensure(rDerived is not (Base^));
-    Ensure((!rDerived is not (Derived*)));
+    Ensure((not rDerived is not (Derived*)));
     Ensure(rDerived is not (Derived^));
     var iNull : int? = null;
     var iValue : int? = 1;
@@ -286,9 +286,9 @@ func ExtraTests() : (void)
     Ensure((sNull as (int?)) is null);
     Ensure(((sValue as (int?)) == 2));
     Ensure(((cast (int) sValue) == 2));
-    Ensure((!iNull is (int)));
+    Ensure((not iNull is (int)));
     Ensure(iValue is (int));
-    Ensure((!sNull is (string)));
+    Ensure((not sNull is (string)));
     Ensure(sValue is (string));
     var x : object = null;
     var y : object = 2;

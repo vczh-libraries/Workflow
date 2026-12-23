@@ -236,17 +236,17 @@ Instructions:
 10   :     Return        
 //  value
 11   :     LoadLocalVar  : var = 0(value)
-//  (!value)
+//  (not value)
 12   :     OpNot         : type = Bool
-//  if ((!value))
+//  if ((not value))
 13   :     OpNot         : type = Bool
-//  if ((!value))
+//  if ((not value))
 14   :     JumpIf        : label = 18
 //  "Variant cast assertion failed."
 15   :     LoadValue     : value = <String, Variant cast assertion failed.>
 //  raise "Variant cast assertion failed.";
 16   :     RaiseException
-//  if ((!value))
+//  if ((not value))
 17   :     Jump          : label = 18
 //  checks
 18   :     LoadGlobalVar : var = 0(checks)
@@ -288,7 +288,7 @@ Instructions:
 36   :     LoadLocalVar  : var = 2(<catch>ex)
 //  ex.Fatal
 37   :     InvokeMethod  : methodInfo = GetFatal<system::Exception>, stackPatternCount = 0
-//  (!ex.Fatal)
+//  (not ex.Fatal)
 38   :     OpNot         : type = Bool
 //  ex
 39   :     LoadLocalVar  : var = 2(<catch>ex)
@@ -308,13 +308,13 @@ Instructions:
 46   :     CompareValue  
 //  (Sys::Find(ex.Message, "variant option") != (-1))
 47   :     OpNot         : type = Bool
-//  ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1)))
+//  ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1)))
 48   :     OpAnd         : type = Bool
-//  (failed = ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))))
+//  (failed = ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))))
 49   :     Duplicate     : stackPatternCount = 0
-//  (failed = ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))))
+//  (failed = ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))))
 50   :     StoreLocalVar : var = 1(failed)
-//  (failed = ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
+//  (failed = ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
 51   :     Pop           
 //  failed
 52   :     LoadLocalVar  : var = 1(failed)

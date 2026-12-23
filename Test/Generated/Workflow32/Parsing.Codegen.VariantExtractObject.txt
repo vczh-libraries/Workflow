@@ -121,7 +121,7 @@ var evaluations : int = 0;
 
 func Check(value : bool) : (void)
 {
-    if ((!value))
+    if ((not value))
     {
         raise "Variant payload extraction assertion failed.";
     }
@@ -152,7 +152,7 @@ func main() : (string)
     Check((((cast (int) (variant in (cast (variant<int, string>) (-5)))) + 8) == 3));
     Check(((+(cast (int) (variant in number))) == 42));
     Check(((-(cast (int) (variant in number))) == (-42)));
-    Check((!(cast (bool) (variant in false of (variant<bool, int>)))));
+    Check((not (cast (bool) (variant in false of (variant<bool, int>)))));
     var present : int? = 5;
     var empty : int? = null;
     Check(((cast (int) (variant in present of (variant<int?, string>))) == 5));
@@ -211,7 +211,7 @@ func main() : (string)
     }
     catch (ex)
     {
-        (failed = ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
+        (failed = ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
     }
     Check(failed);
     var objectNull : object = null;
@@ -220,7 +220,7 @@ func main() : (string)
     var outer = boxed of (variant<object, string>);
     var inner : object = (variant in outer);
     Check(inner is not null);
-    Check((!inner is (int)));
+    Check((not inner is (int)));
     Check((inner != (variant in copy)));
     return checks;
 }

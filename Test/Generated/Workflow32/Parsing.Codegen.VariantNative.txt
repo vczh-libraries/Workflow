@@ -86,7 +86,7 @@ var observed = 0 of (variant<int, string>);
 
 func Check(value : bool) : (void)
 {
-    if ((!value))
+    if ((not value))
     {
         raise "Native variant assertion failed.";
     }
@@ -135,7 +135,7 @@ func main() : (string)
     }
     catch (ex)
     {
-        (failed = ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
+        (failed = ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
     }
     Check(failed);
     var empty = VariantProvider::EmptyNullable();
@@ -168,7 +168,7 @@ func main() : (string)
     }
     catch (ex)
     {
-        (failed = ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
+        (failed = ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
     }
     Check(failed);
     var first = func (value : int) : (int)

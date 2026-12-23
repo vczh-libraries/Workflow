@@ -198,7 +198,7 @@ var checks : int = 0;
 
 func Check(value : bool) : (void)
 {
-    if ((!value))
+    if ((not value))
     {
         raise "Variant cast assertion failed.";
     }
@@ -214,7 +214,7 @@ func ExpectFailure(action : (func () : (void))) : (void)
     }
     catch (ex)
     {
-        (failed = ((!ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
+        (failed = ((not ex.Fatal) and (Sys::Find(ex.Message, "variant option") != (-1))));
     }
     Check(failed);
 }
