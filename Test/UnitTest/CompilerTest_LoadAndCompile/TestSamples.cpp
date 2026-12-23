@@ -3,7 +3,7 @@
 
 TEST_FILE
 {
-	TEST_CASE(L"Workflow string expressions preserve their source spelling")
+	TEST_CASE(L"Printing updates Workflow string spellings in place")
 	{
 		auto&& parser = GetWorkflowParser();
 		auto verify = [&]<typename T>(Ptr<T> node, const WString& spelling, const WString& decoded, WorkflowTokens token, const WString& expected)
@@ -21,8 +21,6 @@ TEST_FILE
 					WfPrint(node, L"", writer);
 				});
 			};
-			TEST_ASSERT(print() == expected);
-
 			auto compact = GenerateToStream([&](StreamWriter& writer)
 			{
 				json_visitor::AstVisitor visitor(writer);
@@ -34,16 +32,18 @@ TEST_FILE
 			auto json = glr::json::JsonParse(compact, jsonParser).Cast<glr::json::JsonObject>();
 			auto restored = json_reader::AstVisitor().ReadJson(json.Obj()).Cast<WfExpression>();
 			TEST_ASSERT(restored);
-			auto clone = CopyExpression(node, false);
-			for (auto expression : { restored, clone })
-			{
-				auto copy = expression.template Cast<T>();
-				TEST_ASSERT(copy && copy->valueRaw.value == spelling && copy->value.value == decoded);
-			}
+			auto restoredString = restored.template Cast<T>();
+			TEST_ASSERT(restoredString && restoredString->valueRaw.value == spelling && restoredString->value.value == decoded);
 
+			auto clone = CopyExpression(node, false).template Cast<T>();
+			TEST_ASSERT(print() == expected);
+			TEST_ASSERT(node->valueRaw.value == expected && node->value.value == decoded);
 			node->value.value = L"";
-			TEST_ASSERT(print() == (token == WorkflowTokens::STRING ? L"\"\"" : L"$\"\""));
-			TEST_ASSERT(node->valueRaw.value == spelling);
+			auto empty = token == WorkflowTokens::STRING ? L"\"\"" : L"$\"\"";
+			TEST_ASSERT(print() == empty);
+			TEST_ASSERT(node->valueRaw.value == empty && node->value.value == L"");
+			TEST_ASSERT(node->valueRaw.codeRange == node->value.codeRange && node->valueRaw.codeRange.codeIndex == 17);
+			TEST_ASSERT(clone && clone->valueRaw.value == spelling && clone->value.value == decoded);
 		};
 		verify(ParseExpression(L"'a\\nb'", parser, 17).Cast<WfStringExpression>(), L"'a\\nb'", L"a\nb", WorkflowTokens::STRING, L"\"a\\nb\"");
 		verify(ParseExpression(L"$\"x\\ty\"", parser, 17).Cast<WfFormatExpression>(), L"$\"x\\ty\"", L"x\ty", WorkflowTokens::FORMATSTRING, L"$\"x\\ty\"");
