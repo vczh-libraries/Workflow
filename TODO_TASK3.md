@@ -27,6 +27,15 @@ _Exp0
 
 Both changes matter. Restricting `collection` stops it from taking a following binary operator. Moving the result out of `_ExpPrimitive` prevents a second bare membership test or postfix call from taking the result as its receiver. In `x in f(y)` the call belongs to the collection. A call on the test itself requires `(x in f)(y)`.
 
+### DETAILS
+
+Postfix operators bind more tightly than membership. Membership binds more tightly than prefix operators because each prefix consumes another `_Exp0`. Parentheses admit a full expression in either operand without adding a node to the tree.
+
+### VERIFICATION
+
+- [ ] Check that `in` and `not in` share a single production for `SetTestingExpression`. Expect the parser tables in `<Workflow repo>/Source/Parser/Generated/WorkflowParser.cpp` to change. The lexer, public parser signatures and AST fields should stay unchanged.
+- [ ] Check that the final Workflow build regenerates the same parser from the edited grammar. Leave dependency refresh to the build script. Verify that the separate built-in Workflow fixtures retain their original grammar.
+
 ## 2. Check the parse tree and diagnostics
 
 - [ ] Add focused tests in `<Workflow repo>/Test/UnitTest/CompilerTest_LoadAndCompile/TestSamples.cpp`. Follow the variant extraction tests for `ParseExpression`, `glr::InstallDefaultErrorMessageGenerator` and handler removal. Compare concrete node kinds, operator enums, child order and names. Require no diagnostics on accepted input. Exercise representative cases inside a module initializer as well.
@@ -50,6 +59,17 @@ Both changes matter. Restricting `collection` stops it from taking a following b
 - [ ] Require a normal syntax diagnostic and no escaping exception for `a in b in c`, all combinations of `in` and `not in` in that chain, `a in (b in c in d) * e`, `x in cast int[] v` and missing operands. A recovered tree with errors does not count as a successful parse.
 - [ ] Keep controls for `variant in value` (`VariantExtract`), `let x = a in (x)` and `for (x in xs) {}`. They have their own uses of `in`. This change resolves the infix chain and leaves delimiter conflicts in other productions for separate analysis.
 
+### DETAILS
+
+The loop over indexed legal samples in `TestSamples.cpp` checks only for a non-null node. In the focused tests use `GetWorkflowParser()`, a fresh diagnostic list for each parse and the public helpers in `<Workflow repo>/Source/Parser/WfExpression.cpp`. Remove the handler before checking the result. Let internal parser exceptions fail the test.
+
+### VERIFICATION
+
+- [ ] Run both inputs from `<VlppParser2 repo>/TODO_TASK.md` through `ParseExpression` and through `ParseModule` in `module M; var x = ...;`. For `a in b * c + d * e` check the tree in the table both directly and in the variable's initializer (`WfVariableDeclaration::expression`). For `a in (b in c in d) * e` require a syntax diagnostic from both entry points. As a control, `a in (b in (c in d)) * e` must parse as `Mul(In(a,In(b,In(c,d))),e)`.
+- [ ] Test missing operands separately with `in xs`, `not in xs`, `x in` and `x not in`. Reject `x in -y` and accept `x in (-y)`. For each rejection check that the parser reports invalid or incomplete input.
+- [ ] Check `variant in x in xs` as `VariantExtract(In(x,xs))` and `(variant in x) in xs` as `In(VariantExtract(x),xs)`. Verify the let variable and body separately. Use `ParseStatement` for the loop and check a forward `WfForEachStatement` over `xs` with an empty block.
+- [ ] Assert `And(And(ready,In(x,xs)),enabled)` directly. The Boolean result alone cannot distinguish the two groupings of `and`.
+
 ## 3. Preserve existing programs and printed trees
 
 - [ ] Audit membership uses in Workflow sources, samples and generated inputs. When an existing program needs a non-primitive operand, group that operand at its source. Check the intended binding before changing a baseline. Record the precedence update for the manual maintained in `<WebsiteSource repo>/packages/website-doc2/src/articles/workflow/lang/expr_precedences.xml`.
@@ -67,6 +87,21 @@ Both changes matter. Restricting `collection` stops it from taking a following b
 | `a in (b not in c)` | `(a in (b not in c))` |
 | `(a in f)(b)` | `(a in f)(b)` |
 
+### DETAILS
+
+The manual still lists both membership operators at precedence 1 and describes the collection as a full expression. In a separate WebsiteSource update, place non-associative membership between postfix and prefix operators. Both operands require precedence 1. Show explicit grouping for nested tests.
+
+Keep the printing checks scoped to the table above. Two existing behaviors in `WfExpression.cpp` affect other syntax examples. The unary visitor emits `!` for `not`, and the range visitor chooses the closing delimiter from `beginBoundary`. Check unary negation and mixed boundaries directly on the parsed nodes.
+
+### VERIFICATION
+
+- [ ] Load `SetIn` and `SetNotIn` as syntax fixtures and check the operator and both names. For each printer case compare the original, `CopyExpression(expression, false)` and both diagnostic-free reparses. Use the compact JSON visitor in `TestSamples.cpp` with node types enabled and both range flags disabled. Require the exact spelling again on a second print.
+- [ ] Give `glr::ParsingWriter` a `glr::ParsingGeneratedLocationRecorder` as in `<Workflow repo>/Source/Emitter/WfEmitter_Assembly.cpp`. In `(x in (ok ? xs : ys))` the inclusive membership span must cover the full output and the conditional span exactly `(ok ? xs : ys)`. In `(a in f)(b)` the membership span ends before the argument list.
+- [ ] Add a focused Codegen sample and register it in `<Workflow repo>/Test/Resources/IndexCodegen.txt` following `<Workflow repo>/.github/Rules/new-sample.md`. Check a hit, a miss and each disabled guard with side-effect-free Boolean operands. The VM evaluates both sides of `and` while generated C++ uses `&&`. For `lo < hi`, verify that `range [lo, hi)` includes `lo` and excludes `hi`.
+- [ ] Test `NextElement() in (ok ? HitList() : MissList())` separately. Return the same element each time and include it only in `HitList()`. For both values of `ok`, the result must equal `ok`. Check one element evaluation, one call to the selected function and zero calls to the other function per test.
+- [ ] Preserve the indexed results for `ElementInSet` and `VariantSetMembership`. The latter has 61 checks and both evaluation counters reach 1 then 2. For the `A14_SetTesting*`, `A18_SetTesting*`, `A14_VariantSet*`, `A18_VariantSet*`, `J1_VariantSetMembership` and `J1_VariantNotInRange` cases in `<Workflow repo>/Test/Resources/IndexAnalyzerError.txt`, require successful parsing followed by the indexed semantic error code.
+- [ ] Inspect `Parsing.Codegen.*.txt` and `Assembly.Codegen.*.txt` under `<Workflow repo>/Test/Generated/Workflow{32,64}`. Include the range test built by `<Workflow repo>/Source/Analyzer/WfAnalyzer_ExpandNewCoroutineExpression.cpp` in `CoRawCoroutine` and the standalone conditional in `NamedLambda`. Expect grouping changes in printed text and instruction comments. Check instructions and runtime results separately.
+
 ## Acceptance
 
 Run both stages for this task, in order, on the final implementation. Record the commands, configurations and results. If a fix changes the implementation, repeat the affected tests and the final build.
@@ -76,3 +111,5 @@ Run both stages for this task, in order, on the final implementation. Record the
    - Run `RuntimeTest`, `CppTest`, `CppTest_Metaonly` and `CppTest_Reflection`. Run the Debug x64 `RpcStdioTest_Driver` with its matching `RpcStdioTest_Service` through `<Workflow repo>/Test/StartRpcStdio.ps1` using `<Workflow repo>/Test/StartRpcStdio_SharedMemspSkipList.txt`. Run `<Workflow repo>/Test/TypeScript/prepare.ps1` followed by `npm run build` in `<Workflow repo>/Test/TypeScript`.
    - Inspect failures, diagnostics and generated differences. Regenerate artifacts through the owning tools and verify the reason for each baseline change.
 2. **Then pass `<Tools repo>/Tools/Build.ps1 -Project Workflow`** without `-Fast`. Invoke the script with `&` and its resolved absolute path. Verify the complete run succeeds, including dependency import, parser regeneration, tests and release. A passing Debug run alone leaves the task open.
+
+## REVIEW COMMENTS
