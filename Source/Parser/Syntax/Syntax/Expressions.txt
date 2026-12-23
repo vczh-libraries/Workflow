@@ -60,7 +60,6 @@ _ExpPrimitive
     ::= _ExpPrimitive : parent "." NAME : name as MemberExpression
     ::= _ExpPrimitive : parent "::" NAME : name as ChildExpression
     ::= _ExpPrimitive : first "[" _Expression : second "]" as BinaryExpression {op = Index}
-    ::= _ExpPrimitive : element _SetTestingOperator _Expression : collection as SetTestingExpression
     ::= _ExpPrimitive : expression "of" _Type : type as InferExpression
     ::= _ExpPrimitive : expression "is" _Type : type as TypeTestingExpression {test = IsType}
     ::= _ExpPrimitive : expression "is" "not" _Type : type as TypeTestingExpression {test = IsNotType}
@@ -78,6 +77,7 @@ _ExpPrimitive
 
 _Exp0
     ::= !_ExpPrimitive
+    ::= _ExpPrimitive : element _SetTestingOperator _ExpPrimitive : collection as SetTestingExpression
     ::= "+" _Exp0 : operand as UnaryExpression {op = Positive}
     ::= "-" _Exp0 : operand as UnaryExpression {op = Negative}
     ::= "not" _Exp0 : operand as UnaryExpression {op = Not}

@@ -642,11 +642,13 @@ Print (Expression)
 			void Visit(WfIfExpression* node)override
 			{
 				writer.BeforePrint(node);
+				writer.WriteString(L"(");
 				WfPrintInternal(node->condition, indent, writer);
 				writer.WriteString(L" ? ");
 				WfPrintInternal(node->trueBranch, indent, writer);
 				writer.WriteString(L" : ");
 				WfPrintInternal(node->falseBranch, indent, writer);
+				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
 
@@ -685,6 +687,7 @@ Print (Expression)
 			void Visit(WfSetTestingExpression* node)override
 			{
 				writer.BeforePrint(node);
+				writer.WriteString(L"(");
 				WfPrintInternal(node->element, indent, writer);
 				switch (node->test)
 				{
@@ -698,6 +701,7 @@ Print (Expression)
 					CHECK_FAIL(L"Internal error: Unknown value.");
 				}
 				WfPrintInternal(node->collection, indent, writer);
+				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
 
