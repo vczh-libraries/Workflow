@@ -5,6 +5,7 @@
 #include "BindCustomInterface2Reflection.h"
 #include "BindFormat.h"
 #include "BindLetReflection.h"
+#include "BindLetPropertyReflection.h"
 #include "BindNullReflection.h"
 #include "BindSimpleReflection.h"
 #include "BindSimple2Reflection.h"
@@ -81,6 +82,7 @@
 #include "OpMod.h"
 #include "OpMul.h"
 #include "OpNegative.h"
+#include "OpNegativeLiteral.h"
 #include "OpNot.h"
 #include "OpOr.h"
 #include "OpPositive.h"
@@ -127,6 +129,7 @@ void LoadTestCaseTypes()
 	 LoadBindCustomInterfaceTypes();
 	 LoadBindCustomInterface2Types();
 	 LoadBindLetTypes();
+	 LoadBindLetPropertyTypes();
 	 LoadBindNullTypes();
 	 LoadBindSimpleTypes();
 	 LoadBindSimple2Types();
@@ -242,6 +245,15 @@ TEST_CASE(L"BindLet")
 {
 	WString expected = L"[1][2][22][42][42][342][642]";
 	WString actual = ::vl_workflow_global::BindLet::Instance().main();
+	Console::WriteLine(L"    expected : " + expected);
+	Console::WriteLine(L"    actual   : " + actual);
+	TEST_ASSERT(actual == expected);
+});
+
+TEST_CASE(L"BindLetProperty")
+{
+	WString expected = L"11/[11][12][13][14]/[11][12][13][14]/[11][12][13][14]/[11][12][13][14]/11/[11][12][13][14]/[11][12][13][14]/[11][12][13][14]/[11][12][13][14]";
+	WString actual = ::vl_workflow_global::BindLetProperty::Instance().main();
 	Console::WriteLine(L"    expected : " + expected);
 	Console::WriteLine(L"    actual   : " + actual);
 	TEST_ASSERT(actual == expected);
@@ -926,6 +938,15 @@ TEST_CASE(L"OpNegative")
 {
 	WString expected = L"-1, -2, -4, -8";
 	WString actual = ::vl_workflow_global::OpNegative::Instance().main();
+	Console::WriteLine(L"    expected : " + expected);
+	Console::WriteLine(L"    actual   : " + actual);
+	TEST_ASSERT(actual == expected);
+});
+
+TEST_CASE(L"OpNegativeLiteral")
+{
+	WString expected = L"-128, -32768, -2147483648, -9223372036854775808, -2147483648, -7, -128";
+	WString actual = ::vl_workflow_global::OpNegativeLiteral::Instance().main();
 	Console::WriteLine(L"    expected : " + expected);
 	Console::WriteLine(L"    actual   : " + actual);
 	TEST_ASSERT(actual == expected);

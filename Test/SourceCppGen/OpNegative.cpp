@@ -53,7 +53,7 @@ Global Functions
 		auto f32 = static_cast<float>(1.5f);
 		auto f64 = static_cast<double>(3);
 		auto s = ::vl::WString::Unmanaged(L"text");
-		return ((((((::vl::__vwsn::ToString((- i8)) + ::vl::WString::Unmanaged(L", ")) + ::vl::__vwsn::ToString((- i16))) + ::vl::WString::Unmanaged(L", ")) + ::vl::__vwsn::ToString((- i32))) + ::vl::WString::Unmanaged(L", ")) + ::vl::__vwsn::ToString((- i64)));
+		return ((((((::vl::__vwsn::ToString(static_cast<::vl::vint8_t>(- i8)) + ::vl::WString::Unmanaged(L", ")) + ::vl::__vwsn::ToString(static_cast<::vl::vint16_t>(- i16))) + ::vl::WString::Unmanaged(L", ")) + ::vl::__vwsn::ToString((- i32))) + ::vl::WString::Unmanaged(L", ")) + ::vl::__vwsn::ToString((- i64)));
 	}
 
 	OpNegative& OpNegative::Instance()

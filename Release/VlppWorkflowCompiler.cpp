@@ -3961,7 +3961,12 @@ WfErrors
 
 			glr::ParsingError WfErrors::IntegerLiteralOutOfRange(WfIntegerExpression* node)
 			{
-				return MakeParsingError(node, L"A13: Integer literal \"" + node->value.value + L"\" out of range.");
+				return IntegerLiteralOutOfRange(node, node->value.value);
+			}
+
+			glr::ParsingError WfErrors::IntegerLiteralOutOfRange(WfExpression* node, const WString& value)
+			{
+				return MakeParsingError(node, L"A13: Integer literal \"" + value + L"\" out of range.");
 			}
 
 			glr::ParsingError WfErrors::FloatingLiteralOutOfRange(WfFloatingExpression* node)
@@ -5076,8 +5081,9 @@ CreateBindContext
 			class CreateBindContextVisitor : public Object, public WfExpression::IVisitor
 			{
 			public:
-				WfLexicalScopeManager*				manager;
-				BindContext&						context;
+				WfLexicalScopeManager*							manager;
+				BindContext&									context;
+				Dictionary<WfLexicalSymbol*, WfExpression*>		letValues;
 
 				CreateBindContextVisitor(WfLexicalScopeManager* _manager, BindContext& _context)
 					:manager(_manager)
@@ -5165,22 +5171,16 @@ CreateBindContext
 
 				void Visit(WfReferenceExpression* node)override
 				{
-					auto result = manager->expressionResolvings[node];
-					if (result.symbol)
+					if (auto symbol = manager->expressionResolvings[node].symbol)
 					{
-						auto scope = result.symbol->ownerScope;
-						if (auto letExpr = dynamic_cast<WfLetExpression*>(scope->ownerNode.Obj()))
+						auto index = letValues.Keys().IndexOf(symbol.Obj());
+						if (index != -1)
 						{
-							auto letVar = From(letExpr->variables)
-								.Where([=](const Ptr<WfLetVariable>& letVar)
-								{
-									return letVar->name.value == node->name.value;
-								})
-								.First();
-							context.renames.Add(node, letVar->value.Obj());
-							DirectDepend(node, letVar->value.Obj(), false);
+							auto value = letValues.Values()[index];
+							context.renames.Add(node, value);
+							DirectDepend(node, value, false);
 						}
-						else if (auto observeExpr = dynamic_cast<WfObserveExpression*>(scope->ownerNode.Obj()))
+						else if (auto observeExpr = symbol->ownerScope->ownerNode.Cast<WfObserveExpression>())
 						{
 							context.renames.Add(node, observeExpr->parent.Obj());
 							// The observe receiver was visited before its value and event expressions.
@@ -5274,9 +5274,11 @@ CreateBindContext
 
 				void Visit(WfLetExpression* node)override
 				{
+					auto scope = manager->nodeScopes[node];
 					for (auto var : node->variables)
 					{
 						DirectDepend(node, var->value.Obj());
+						letValues.Add(scope->symbols[var->name.value][0].Obj(), var->value.Obj());
 					}
 					DirectDepend(node, node->expression.Obj());
 				}
@@ -5417,46 +5419,77 @@ ExpandObserveExpression
 			class ExpandObserveExpressionVisitor : public CopyWithExpandVirtualVisitor
 			{
 			public:
-				WfLexicalScopeManager*						manager;
-				BindContext&									context;
+				BindContext&						context;
+				SortedList<WfExpression*>			retainedLetValues;
+				List<Ptr<WfLetVariable>>			outerVariables;
 
 				ExpandObserveExpressionVisitor(WfLexicalScopeManager* _manager, BindContext& _context)
 					:CopyWithExpandVirtualVisitor(true, _manager)
-					, manager(_manager)
 					, context(_context)
 				{
 				}
 
-				vl::Ptr<WfExpression> CopyNode(WfExpression* node)override
+				Ptr<WfExpression> CopyNode(WfExpression* node)override
 				{
-					return Execute(manager, node, context);
-				}
-
-				static Ptr<WfExpression> Execute(WfLexicalScopeManager* manager, WfExpression* expression, BindContext& context, bool expandImmediately = true)
-				{
-					if (!expression)
+					if (!node)
 					{
 						return nullptr;
 					}
 
+					auto index = context.GetCachedExpressionIndexRecursively(node, false);
+					if (index != -1)
 					{
-						vint index = context.GetCachedExpressionIndexRecursively(expression, false);
-						if (index != -1)
-						{
-							if (expandImmediately)
-							{
-								return CreateReference(context.GetCacheVariableName(index));
-							}
-							else
-							{
-								expression = context.cachedExprs[index];
-							}
-						}
+						return CreateReference(context.GetCacheVariableName(index));
 					}
 
+					node->Accept(this);
+					return result.Cast<WfExpression>();
+				}
+
+				void Visit(WfReferenceExpression* node)override
+				{
+					// A cached receiver can leave its declaring let. Restore the missing
+					// declarations outside the copy so inner names cannot capture their values.
+					auto index = context.renames.Keys().IndexOf(node);
+					if (index != -1)
+					{
+						auto value = context.renames.Values()[index];
+						if (!retainedLetValues.Contains(value))
+						{
+							auto variable = Ptr(new WfLetVariable);
+							variable->name.value = node->name.value;
+							variable->value = CopyNode(value);
+							outerVariables.Add(variable);
+							retainedLetValues.Add(value);
+						}
+					}
+					copy_visitor::AstVisitor::Visit(node);
+				}
+
+				static Ptr<WfExpression> Execute(WfLexicalScopeManager* manager, WfExpression* expression, BindContext& context, bool expandImmediately = true)
+				{
 					ExpandObserveExpressionVisitor visitor(manager, context);
-					expression->Accept(&visitor);
-					return visitor.result.Cast<WfExpression>();
+					Ptr<WfExpression> copied;
+					if (expandImmediately)
+					{
+						copied = visitor.CopyNode(expression);
+					}
+					else
+					{
+						auto index = context.GetCachedExpressionIndexRecursively(expression, true);
+						context.cachedExprs[index]->Accept(&visitor);
+						copied = visitor.result.Cast<WfExpression>();
+					}
+
+					// Each initializer can refer to a previously restored variable.
+					for (vint i = visitor.outerVariables.Count() - 1; i >= 0; i--)
+					{
+						auto letExpr = Ptr(new WfLetExpression);
+						letExpr->variables.Add(visitor.outerVariables[i]);
+						letExpr->expression = copied;
+						copied = letExpr;
+					}
+					return copied;
 				}
 
 				void Visit(WfLetExpression* node)override
@@ -5468,18 +5501,23 @@ ExpandObserveExpression
 						{
 							auto letVar = Ptr(new WfLetVariable);
 							letVar->name.value = var->name.value;
-							letVar->value = Execute(manager, var->value.Obj(), context);
+							letVar->value = CopyNode(var->value.Obj());
 							letExpr->variables.Add(letVar);
+							retainedLetValues.Add(var->value.Obj());
 						}
 					}
 
 					if (letExpr->variables.Count() == 0)
 					{
-						result = Execute(manager, node->expression.Obj(), context);
+						result = CopyNode(node->expression.Obj());
 					}
 					else
 					{
-						letExpr->expression = Execute(manager, node->expression.Obj(), context);
+						letExpr->expression = CopyNode(node->expression.Obj());
+						for (auto var : node->variables)
+						{
+							retainedLetValues.Remove(var->value.Obj());
+						}
 						result = letExpr;
 					}
 				}
@@ -13010,8 +13048,45 @@ ValidateSemantic(Expression)
 
 				void Visit(WfUnaryExpression* node)override
 				{
-					Ptr<ITypeInfo> typeInfo = GetExpressionType(manager, node->operand, 0);
-					if (typeInfo)
+					Ptr<ITypeInfo> operandType;
+					if (node->op == WfUnaryOperator::Negative)
+					{
+						auto integer = node->operand.Cast<WfIntegerExpression>();
+						auto flag = expectedType && expectedType->GetDecorator() == ITypeInfo::TypeDescriptor
+							? GetTypeFlag(expectedType.Obj())
+							: TypeFlag::Unknown;
+						bool floating = flag == TypeFlag::F4 || flag == TypeFlag::F8;
+						if (integer && !floating)
+						{
+							// Only the signed value needs to fit. Keep the magnitude in the syntax tree.
+							bool signedContext = flag >= TypeFlag::I1 && flag <= TypeFlag::I8;
+							auto type = signedContext ? expectedType : manager->cputiSInt;
+							auto& magnitude = integer->value.value;
+							auto value = magnitude == L"0" ? magnitude : L"-" + magnitude;
+							Value output;
+							if (!type->GetTypeDescriptor()->GetSerializableType()->Deserialize(value, output))
+							{
+								manager->errors.Add(WfErrors::IntegerLiteralOutOfRange(node, value));
+								return;
+							}
+
+							auto result = ResolveExpressionResult::ReadonlyType(type);
+							if (signedContext)
+							{
+								result.expectedType = expectedType;
+							}
+							manager->expressionResolvings.Add(node->operand, result);
+							results.Add(ResolveExpressionResult::ReadonlyType(type));
+							return;
+						}
+						if (floating && (integer || node->operand.Cast<WfFloatingExpression>()))
+						{
+							operandType = expectedType;
+						}
+					}
+
+					auto typeInfo = GetExpressionType(manager, node->operand, operandType);
+					if (typeInfo && (!operandType || manager->expressionResolvings.Keys().Contains(node->operand.Obj())))
 					{
 						if (node->op == WfUnaryOperator::VariantExtract)
 						{
@@ -27079,9 +27154,40 @@ WfGenerateExpressionVisitor
 						writer.WriteString(L")");
 						break;
 					case WfUnaryOperator::Negative:
-						writer.WriteString(L"(- ");
-						Call(node->operand, result.type.Obj());
-						writer.WriteString(L")");
+						{
+							auto td = result.type->GetTypeDescriptor();
+							if (auto integer = node->operand.Cast<WfIntegerExpression>())
+							{
+								auto& magnitude = integer->value.value;
+								bool floating = td == description::GetTypeDescriptor<float>() || td == description::GetTypeDescriptor<double>();
+								// Spell the native 32-bit boundary identically on both targets for C++ merging.
+								if (floating || BinaryNeedConvert(td) || magnitude == L"2147483648" || magnitude == L"9223372036854775808")
+								{
+									writer.WriteString(L"static_cast<" + config->ConvertType(td) + L">(-");
+									if (floating)
+									{
+										writer.WriteString(magnitude + L".0");
+									}
+									else if (magnitude == L"9223372036854775808")
+									{
+										writer.WriteString(L"9223372036854775807LL - 1");
+									}
+									else
+									{
+										writer.WriteString(magnitude + L"LL");
+									}
+									writer.WriteString(L")");
+									break;
+								}
+							}
+							if (BinaryNeedConvert(td))
+							{
+								writer.WriteString(L"static_cast<" + config->ConvertType(td) + L">");
+							}
+							writer.WriteString(L"(- ");
+							Call(node->operand, result.type.Obj());
+							writer.WriteString(L")");
+						}
 						break;
 					case WfUnaryOperator::Not:
 						{
@@ -33187,6 +33293,28 @@ GenerateInstructions(Expression)
 
 				void Visit(WfUnaryExpression* node)override
 				{
+					if (auto integer = node->operand.Cast<WfIntegerExpression>(); integer && node->op == WfUnaryOperator::Negative)
+					{
+						// The positive magnitude of a signed minimum cannot be loaded in its operand type.
+						auto td = context.manager->expressionResolvings[node].type->GetTypeDescriptor();
+						auto loadMinimum = [&](auto minimum)
+						{
+							if (td != description::GetTypeDescriptor<decltype(minimum)>() || L"-" + integer->value.value != i64tow(minimum))
+							{
+								return false;
+							}
+							INSTRUCTION(Ins::LoadValue({ minimum }));
+							return true;
+						};
+						if (loadMinimum(TypedValueSerializerMinMax<vint8_t>::Min)
+							|| loadMinimum(TypedValueSerializerMinMax<vint16_t>::Min)
+							|| loadMinimum(TypedValueSerializerMinMax<vint32_t>::Min)
+							|| loadMinimum(TypedValueSerializerMinMax<vint64_t>::Min))
+						{
+							return;
+						}
+					}
+
 					auto type = GenerateExpressionInstructions(context, node->operand);
 					switch (node->op)
 					{
