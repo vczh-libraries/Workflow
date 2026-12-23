@@ -441,18 +441,18 @@ namespace vl
 				{
 					auto statement = Ptr(new WfIfStatement);
 					statement->expression = condition;
-					statement->trueBranch = trueBranch;
-					statement->falseBranch = falseBranch;
+					statement->trueBranch = EnsureBlock(trueBranch);
+					statement->falseBranch = falseBranch.Cast<WfIfStatement>() ? falseBranch : EnsureBlock(falseBranch);
 					return statement;
 				}
 
 				Ptr<WfStatement> CreateTry(Ptr<WfStatement> protectedStatement, const WString& name, Ptr<WfStatement> catchStatement, Ptr<WfStatement> finallyStatement)
 				{
 					auto statement = Ptr(new WfTryStatement);
-					statement->protectedStatement = protectedStatement;
+					statement->protectedStatement = EnsureBlock(protectedStatement);
 					statement->name.value = name;
-					statement->catchStatement = catchStatement;
-					statement->finallyStatement = finallyStatement;
+					statement->catchStatement = EnsureBlock(catchStatement);
+					statement->finallyStatement = EnsureBlock(finallyStatement);
 					return statement;
 				}
 
@@ -482,6 +482,16 @@ namespace vl
 				Ptr<WfBlockStatement> CreateBlock()
 				{
 					return Ptr(new WfBlockStatement);
+				}
+
+				Ptr<WfBlockStatement> EnsureBlock(Ptr<WfStatement> statement)
+				{
+					if (!statement) return nullptr;
+					if (auto block = statement.Cast<WfBlockStatement>()) return block;
+
+					auto block = CreateBlock();
+					AddStatement(block, statement);
+					return block;
 				}
 
 				void AddStatement(Ptr<WfBlockStatement> block, Ptr<WfStatement> statement)
@@ -562,7 +572,7 @@ namespace vl
 				{
 					auto switchCase = Ptr(new WfSwitchCase);
 					switchCase->expression = expression;
-					switchCase->statement = statement;
+					switchCase->statement = EnsureBlock(statement);
 					switchStat->caseBranches.Add(switchCase);
 				}
 			}

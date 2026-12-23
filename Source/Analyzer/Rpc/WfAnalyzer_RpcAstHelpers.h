@@ -65,6 +65,7 @@ namespace vl
 				extern Ptr<WfForEachStatement>									CreateForEach(const WString& name, Ptr<WfExpression> collection, Ptr<WfStatement> body);
 				extern Ptr<WfStatement>											CreateWhile(Ptr<WfExpression> condition, Ptr<WfStatement> body);
 				extern Ptr<WfBlockStatement>									CreateBlock();
+				extern Ptr<WfBlockStatement>									EnsureBlock(Ptr<WfStatement> statement);
 				extern void														AddStatement(Ptr<WfBlockStatement> block, Ptr<WfStatement> statement);
 				extern void														AddRpcMethodExceptionRaise(Ptr<WfBlockStatement> block, Ptr<WfExpression> value);
 				extern void														AddRpcEventExceptionMapSet(Ptr<WfBlockStatement> block, const WString& mapName, Ptr<WfExpression> clientId, Ptr<WfExpression> message);

@@ -366,14 +366,19 @@ static void LinkRpcSample(
 		TEST_ASSERT(node->defaultBranch ? branch.Cast<WfBlockStatement>() != nullptr : !branch);
 	}
 
-	TEST_ASSERT(visitor.jsonObjectReferences.Count() > 0);
+	bool foundJsonLocal = false;
 	for (auto reference : visitor.jsonObjectReferences)
 	{
-		auto symbol = manager.expressionResolvings[reference].symbol;
+		// Struct constructor keys are field names, not resolved expressions.
+		auto index = manager.expressionResolvings.Keys().IndexOf(reference);
+		if (index == -1) continue;
+		auto symbol = manager.expressionResolvings.Values()[index].symbol;
 		TEST_ASSERT(symbol);
 		auto variable = symbol->creatorNode.Cast<WfVariableDeclaration>();
 		TEST_ASSERT(variable && variable->name.value == L"jsonObject");
+		foundJsonLocal = true;
 	}
+	TEST_ASSERT(foundJsonLocal);
 }
 
 TEST_FILE
@@ -500,6 +505,7 @@ TEST_FILE
 						if (text == L"\"Hello\"")
 						{
 							auto&& original = before[index];
+							TEST_ASSERT(original.codeIndex == range.codeIndex);
 							TEST_ASSERT(serviceSample.Sub(original.start.index, original.end.index - original.start.index + 1) == text);
 							foundServiceLiteral = true;
 						}

@@ -660,9 +660,9 @@ namespace vl
 					auto functionDecl = CreateFunctionDeclaration(GetRpcJsonSerializeStructFunctionName(structModel.fullName), CreateTypeFromCpp<Ptr<glr::json::JsonNode>>(), WfFunctionKind::Normal);
 					functionDecl->arguments.Add(CreateFunctionArgument(L"value", CopyType(structModel.type.Obj())));
 					auto block = functionDecl->statement.Cast<WfBlockStatement>();
-					AddStatement(block, CreateInferredVariableStatement(L"object", CreateNewClass(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>())));
-					AddRpcJsonStructFields(context, block, structModel, L"object", L"value");
-					AddStatement(block, CreateReturn(CreateReference(L"object")));
+					AddStatement(block, CreateInferredVariableStatement(L"jsonObject", CreateNewClass(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>())));
+					AddRpcJsonStructFields(context, block, structModel, L"jsonObject", L"value");
+					AddStatement(block, CreateReturn(CreateReference(L"jsonObject")));
 					return functionDecl;
 				}
 
@@ -671,11 +671,11 @@ namespace vl
 					auto functionDecl = CreateFunctionDeclaration(GetRpcJsonDeserializeStructFunctionName(structModel.fullName), CopyType(structModel.type.Obj()), WfFunctionKind::Normal);
 					functionDecl->arguments.Add(CreateFunctionArgument(L"node", CreateTypeFromCpp<Ptr<glr::json::JsonNode>>()));
 					auto block = functionDecl->statement.Cast<WfBlockStatement>();
-					AddStatement(block, CreateInferredVariableStatement(L"object", CreateCast(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>(), CreateReference(L"node"))));
+					AddStatement(block, CreateInferredVariableStatement(L"jsonObject", CreateCast(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>(), CreateReference(L"node"))));
 					auto constructor = CreateConstructor();
 					for (auto&& field : *structModel.fields.Obj())
 					{
-						auto fieldNode = AddRpcJsonObjectFieldLookup(block, context, CreateReference(L"object"), field.name);
+						auto fieldNode = AddRpcJsonObjectFieldLookup(block, context, CreateReference(L"jsonObject"), field.name);
 						auto fieldValue = AddKnownRpcJsonDeserializeValue(context, block, CreateReference(fieldNode), field.type.Obj());
 						constructor->arguments.Add(CreateConstructorArgument(CreateReference(field.name), CreateReference(fieldValue)));
 					}
@@ -687,15 +687,15 @@ namespace vl
 				{
 					AddStatement(block, CreateInferredVariableStatement(varName, CreateWeakCast(CreateSharedType(typeFullName), CreateReference(L"value"))));
 					auto trueBranch = CreateBlock();
-					AddStatement(trueBranch, CreateInferredVariableStatement(L"object", CreateNewClass(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>())));
+					AddStatement(trueBranch, CreateInferredVariableStatement(L"jsonObject", CreateNewClass(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>())));
 					auto keywordNode = AddRpcJsonString(trueBranch, context, CreateString(keyword));
-					AddRpcJsonObjectField(trueBranch, context, CreateReference(L"object"), L"$", CreateReference(keywordNode));
+					AddRpcJsonObjectField(trueBranch, context, CreateReference(L"jsonObject"), L"$", CreateReference(keywordNode));
 					AddStatement(trueBranch, CreateInferredVariableStatement(L"values", CreateNewClass(CreateTypeFromCpp<Ptr<glr::json::JsonArray>>())));
 					auto forBlock = CreateBlock();
 					AddRpcJsonArrayItem(forBlock, L"values", CreateCall(CreateReference(L"rpcjson_Serialize"), CreateReference(L"item")));
 					AddStatement(trueBranch, CreateForEach(L"item", CreateReference(varName), forBlock));
-					AddRpcJsonObjectField(trueBranch, context, CreateReference(L"object"), L"values", CreateReference(L"values"));
-					AddStatement(trueBranch, CreateReturn(CreateReference(L"object")));
+					AddRpcJsonObjectField(trueBranch, context, CreateReference(L"jsonObject"), L"values", CreateReference(L"values"));
+					AddStatement(trueBranch, CreateReturn(CreateReference(L"jsonObject")));
 					AddStatement(block, CreateIf(CreateIsNotNull(CreateReference(varName)), trueBranch));
 				}
 
@@ -703,16 +703,16 @@ namespace vl
 				{
 					AddStatement(block, CreateInferredVariableStatement(varName, CreateWeakCast(CreateSharedType(typeFullName), CreateReference(L"value"))));
 					auto trueBranch = CreateBlock();
-					AddStatement(trueBranch, CreateInferredVariableStatement(L"object", CreateNewClass(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>())));
+					AddStatement(trueBranch, CreateInferredVariableStatement(L"jsonObject", CreateNewClass(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>())));
 					auto keywordNode = AddRpcJsonString(trueBranch, context, CreateString(L"map"));
-					AddRpcJsonObjectField(trueBranch, context, CreateReference(L"object"), L"$", CreateReference(keywordNode));
+					AddRpcJsonObjectField(trueBranch, context, CreateReference(L"jsonObject"), L"$", CreateReference(keywordNode));
 					AddStatement(trueBranch, CreateInferredVariableStatement(L"values", CreateNewClass(CreateTypeFromCpp<Ptr<glr::json::JsonArray>>())));
 					auto forBlock = CreateBlock();
 					AddRpcJsonArrayItem(forBlock, L"values", CreateCall(CreateReference(L"rpcjson_Serialize"), CreateReference(L"key")));
 					AddRpcJsonArrayItem(forBlock, L"values", CreateCall(CreateReference(L"rpcjson_Serialize"), CreateCall(CreateMember(CreateReference(varName), L"Get"), CreateReference(L"key"))));
 					AddStatement(trueBranch, CreateForEach(L"key", CreateMember(CreateReference(varName), L"Keys"), forBlock));
-					AddRpcJsonObjectField(trueBranch, context, CreateReference(L"object"), L"values", CreateReference(L"values"));
-					AddStatement(trueBranch, CreateReturn(CreateReference(L"object")));
+					AddRpcJsonObjectField(trueBranch, context, CreateReference(L"jsonObject"), L"values", CreateReference(L"values"));
+					AddStatement(trueBranch, CreateReturn(CreateReference(L"jsonObject")));
 					AddStatement(block, CreateIf(CreateIsNotNull(CreateReference(varName)), trueBranch));
 				}
 
@@ -764,13 +764,13 @@ namespace vl
 					nullableType->element = CopyType(structModel.type.Obj());
 					AddStatement(block, CreateInferredVariableStatement(varName, CreateWeakCast(nullableType, CreateReference(L"value"))));
 					auto trueBranch = CreateBlock();
-					AddStatement(trueBranch, CreateInferredVariableStatement(L"object", CreateNewClass(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>())));
+					AddStatement(trueBranch, CreateInferredVariableStatement(L"jsonObject", CreateNewClass(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>())));
 					auto keywordNode = AddRpcJsonString(trueBranch, context, CreateString(structModel.fullName));
-					AddRpcJsonObjectField(trueBranch, context, CreateReference(L"object"), L"$", CreateReference(keywordNode));
+					AddRpcJsonObjectField(trueBranch, context, CreateReference(L"jsonObject"), L"$", CreateReference(keywordNode));
 					auto varValueName = AllocateRpcJsonTemp(context, L"value");
 					AddStatement(trueBranch, CreateInferredVariableStatement(varValueName, CreateCast(CopyType(structModel.type.Obj()), CreateReference(varName))));
-					AddRpcJsonStructFields(context, trueBranch, structModel, L"object", varValueName);
-					AddStatement(trueBranch, CreateReturn(CreateReference(L"object")));
+					AddRpcJsonStructFields(context, trueBranch, structModel, L"jsonObject", varValueName);
+					AddStatement(trueBranch, CreateReturn(CreateReference(L"jsonObject")));
 					AddStatement(block, CreateIf(CreateIsNotNull(CreateReference(varName)), trueBranch));
 				}
 
@@ -821,14 +821,14 @@ namespace vl
 					AddSwitchCase(
 						switchStat,
 						CreateString(structModel.fullName),
-						CreateReturn(CreateCall(CreateReference(GetRpcJsonDeserializeStructFunctionName(structModel.fullName)), CreateReference(L"object"))));
+						CreateReturn(CreateCall(CreateReference(GetRpcJsonDeserializeStructFunctionName(structModel.fullName)), CreateReference(L"jsonObject"))));
 				}
 
 				Ptr<WfStatement> CreateUnknownDeserializeListCase(RpcJsonGenerationContext& context, const WString& variableType)
 				{
 					auto block = CreateBlock();
 					AddStatement(block, CreateVariableStatement(L"result", CreateSharedType(variableType), CreateConstructor()));
-					auto valuesNode = AddRpcJsonObjectFieldLookup(block, context, CreateReference(L"object"), L"values");
+					auto valuesNode = AddRpcJsonObjectFieldLookup(block, context, CreateReference(L"jsonObject"), L"values");
 					AddStatement(block, CreateInferredVariableStatement(L"values", CreateCast(CreateTypeFromCpp<Ptr<glr::json::JsonArray>>(), CreateReference(valuesNode))));
 					auto forBlock = CreateBlock();
 					AddStatement(forBlock, CreateExpressionStatement(CreateCall(CreateMember(CreateReference(L"result"), L"Add"), CreateCall(CreateReference(L"rpcjson_Deserialize"), CreateReference(L"item")))));
@@ -841,7 +841,7 @@ namespace vl
 				{
 					auto block = CreateBlock();
 					AddStatement(block, CreateVariableStatement(L"result", CreateTypeFromCpp<Ptr<IValueDictionary>>(), CreateConstructor()));
-					auto valuesNode = AddRpcJsonObjectFieldLookup(block, context, CreateReference(L"object"), L"values");
+					auto valuesNode = AddRpcJsonObjectFieldLookup(block, context, CreateReference(L"jsonObject"), L"values");
 					AddStatement(block, CreateInferredVariableStatement(L"values", CreateCast(CreateTypeFromCpp<Ptr<glr::json::JsonArray>>(), CreateReference(valuesNode))));
 					AddStatement(block, CreateInferredVariableStatement(L"index", CreateInt(0)));
 					auto whileBlock = CreateBlock();
@@ -876,10 +876,10 @@ namespace vl
 						AddStatement(block, CreateIf(CreateIsNotNull(CreateReference(L"array")), arrayBranch));
 					}
 
-					AddStatement(block, CreateInferredVariableStatement(L"object", CreateWeakCast(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>(), CreateReference(L"node"))));
+					AddStatement(block, CreateInferredVariableStatement(L"jsonObject", CreateWeakCast(CreateTypeFromCpp<Ptr<glr::json::JsonObject>>(), CreateReference(L"node"))));
 					auto objectBranch = CreateBlock();
 					{
-						auto keywordNode = AddRpcJsonObjectFieldLookup(objectBranch, context, CreateReference(L"object"), L"$", false);
+						auto keywordNode = AddRpcJsonObjectFieldLookup(objectBranch, context, CreateReference(L"jsonObject"), L"$", false);
 						auto keywordBranch = CreateBlock();
 						AddStatement(keywordBranch, CreateInferredVariableStatement(L"keyword", CreateMember(CreateMember(CreateCast(CreateTypeFromCpp<Ptr<glr::json::JsonString>>(), CreateReference(keywordNode)), L"content"), L"value")));
 						auto objectSwitch = Ptr(new WfSwitchStatement);
@@ -891,7 +891,7 @@ namespace vl
 						AddStatement(keywordBranch, objectSwitch);
 						AddStatement(objectBranch, CreateIf(CreateIsNotNull(CreateReference(keywordNode)), keywordBranch));
 					}
-					AddStatement(block, CreateIf(CreateIsNotNull(CreateReference(L"object")), objectBranch));
+					AddStatement(block, CreateIf(CreateIsNotNull(CreateReference(L"jsonObject")), objectBranch));
 					AddStatement(block, CreateReturn(CreateCall(
 						CreateQualifiedExpression(L"system::IRpcLifecycle::JsonDeserializePredefinedTypes"),
 						CreateReference(L"node"),
@@ -1118,10 +1118,10 @@ namespace vl
 				{
 					auto switchStat = Ptr(new WfSwitchStatement);
 					switchStat->expression = CreateReference(forEvent ? L"eventId" : L"methodId");
-					switchStat->defaultBranch =
+					switchStat->defaultBranch = EnsureBlock(
 						unknownIdVariable == L""
 						? CreateRaise(forEvent ? L"Unknown RPC event id." : L"Unknown RPC method id.")
-						: CreateExpressionStatement(CreateAssign(CreateReference(unknownIdVariable), CreateBool(true)));
+						: CreateExpressionStatement(CreateAssign(CreateReference(unknownIdVariable), CreateBool(true))));
 
 					for (auto&& interfaceModel : interfaces)
 					{

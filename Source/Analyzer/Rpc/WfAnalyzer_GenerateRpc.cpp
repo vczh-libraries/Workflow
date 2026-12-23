@@ -795,10 +795,10 @@ namespace vl
 				{
 					auto switchStat = Ptr(new WfSwitchStatement);
 					switchStat->expression = CreateReference(forEvent ? L"eventId" : L"methodId");
-					switchStat->defaultBranch =
+					switchStat->defaultBranch = EnsureBlock(
 						unknownIdVariable == L""
 						? CreateRaise(forEvent ? L"Unknown RPC event id." : L"Unknown RPC method id.")
-						: CreateExpressionStatement(CreateAssign(CreateReference(unknownIdVariable), CreateBool(true)));
+						: CreateExpressionStatement(CreateAssign(CreateReference(unknownIdVariable), CreateBool(true))));
 
 					for (auto&& interfaceModel : interfaces)
 					{
@@ -839,19 +839,11 @@ namespace vl
 					AddStatement(block, CreateIf(isCollectionTypeId, CreateReturn(CreateBool(true))));
 					auto switchStat = Ptr(new WfSwitchStatement);
 					switchStat->expression = CreateReference(L"typeId");
-					switchStat->defaultBranch = CreateReturn(CreateBool(false));
-
-					auto addKnownType = [&](Ptr<WfExpression> expression)
-					{
-						auto switchCase = Ptr(new WfSwitchCase);
-						switchCase->expression = expression;
-						switchCase->statement = CreateReturn(CreateBool(true));
-						switchStat->caseBranches.Add(switchCase);
-					};
+					switchStat->defaultBranch = EnsureBlock(CreateReturn(CreateBool(false)));
 
 					for (auto&& interfaceModel : interfaces)
 					{
-						addKnownType(CreateRpcConstantReference(L"rpctype_", interfaceModel.fullName));
+						AddSwitchCase(switchStat, CreateRpcConstantReference(L"rpctype_", interfaceModel.fullName), CreateReturn(CreateBool(true)));
 					}
 
 					AddStatement(block, switchStat);
@@ -864,7 +856,7 @@ namespace vl
 					functionDecl->arguments.Add(CreateFunctionArgument(L"typeId", CreatePredefinedType(WfPredefinedTypeName::Int)));
 					auto switchStat = Ptr(new WfSwitchStatement);
 					switchStat->expression = CreateReference(L"typeId");
-					switchStat->defaultBranch = CreateReturn(CreateBool(false));
+					switchStat->defaultBranch = EnsureBlock(CreateReturn(CreateBool(false)));
 
 					for (auto&& interfaceModel : interfaces)
 					{
@@ -873,10 +865,7 @@ namespace vl
 							continue;
 						}
 
-						auto switchCase = Ptr(new WfSwitchCase);
-						switchCase->expression = CreateRpcConstantReference(L"rpctype_", interfaceModel.fullName);
-						switchCase->statement = CreateReturn(CreateBool(true));
-						switchStat->caseBranches.Add(switchCase);
+						AddSwitchCase(switchStat, CreateRpcConstantReference(L"rpctype_", interfaceModel.fullName), CreateReturn(CreateBool(true)));
 					}
 
 					AddStatement(functionDecl->statement.Cast<WfBlockStatement>(), switchStat);
@@ -1281,7 +1270,7 @@ namespace vl
 
 					auto switchStat = Ptr(new WfSwitchStatement);
 					switchStat->expression = CreateReference(L"typeId");
-					switchStat->defaultBranch = CreateRaise(L"Unknown RPC type id for listener attachment.");
+					switchStat->defaultBranch = EnsureBlock(CreateRaise(L"Unknown RPC type id for listener attachment."));
 
 					for (auto&& interfaceModel : interfaces)
 					{
@@ -1707,7 +1696,7 @@ namespace vl
 
 					auto switchStat = Ptr(new WfSwitchStatement);
 					switchStat->expression = CreateMember(CreateReference(L"ref"), L"typeId");
-					switchStat->defaultBranch = CreateRaise(L"Unknown RPC type id for wrapper creation.");
+					switchStat->defaultBranch = EnsureBlock(CreateRaise(L"Unknown RPC type id for wrapper creation."));
 
 					for (auto&& interfaceModel : interfaces)
 					{
