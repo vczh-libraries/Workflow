@@ -177,7 +177,12 @@ WfErrors
 
 			glr::ParsingError WfErrors::IntegerLiteralOutOfRange(WfIntegerExpression* node)
 			{
-				return MakeParsingError(node, L"A13: Integer literal \"" + node->value.value + L"\" out of range.");
+				return IntegerLiteralOutOfRange(node, node->value.value);
+			}
+
+			glr::ParsingError WfErrors::IntegerLiteralOutOfRange(WfExpression* node, const WString& value)
+			{
+				return MakeParsingError(node, L"A13: Integer literal \"" + value + L"\" out of range.");
 			}
 
 			glr::ParsingError WfErrors::FloatingLiteralOutOfRange(WfFloatingExpression* node)

@@ -372,6 +372,28 @@ GenerateInstructions(Expression)
 
 				void Visit(WfUnaryExpression* node)override
 				{
+					if (auto integer = node->operand.Cast<WfIntegerExpression>(); integer && node->op == WfUnaryOperator::Negative)
+					{
+						// The positive magnitude of a signed minimum cannot be loaded in its operand type.
+						auto td = context.manager->expressionResolvings[node].type->GetTypeDescriptor();
+						auto loadMinimum = [&](auto minimum)
+						{
+							if (td != description::GetTypeDescriptor<decltype(minimum)>() || L"-" + integer->value.value != i64tow(minimum))
+							{
+								return false;
+							}
+							INSTRUCTION(Ins::LoadValue({ minimum }));
+							return true;
+						};
+						if (loadMinimum(TypedValueSerializerMinMax<vint8_t>::Min)
+							|| loadMinimum(TypedValueSerializerMinMax<vint16_t>::Min)
+							|| loadMinimum(TypedValueSerializerMinMax<vint32_t>::Min)
+							|| loadMinimum(TypedValueSerializerMinMax<vint64_t>::Min))
+						{
+							return;
+						}
+					}
+
 					auto type = GenerateExpressionInstructions(context, node->operand);
 					switch (node->op)
 					{

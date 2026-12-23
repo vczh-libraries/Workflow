@@ -2,16 +2,17 @@
 
 ## Known Issues
 
-The [compiler task](TODO_TASK2.md) covers unary minus and let bindings. The trace execution failures observed with ambiguous `in` expressions are tracked in `<VlppParser2 repo>/TODO_TASK.md`.
+The trace execution failures observed with ambiguous `in` expressions are tracked in `<VlppParser2 repo>/TODO_TASK.md`.
 
-- Unary minus loses the expected numeric type of a literal in `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic_Expression.cpp`.
-  - On x64 Debug, `module M; using system::*; var x : Int8 = -7;` and `var x = (-7) of Int8;` both report A10 (`Int64` to `Int8`). The unary visitor checks the operand without an expected type. The same issue affects `var x : Single = -7.0;` (`Double` to `Single`).
-  - `var x : Int8 = 7;` and `var x = -7 of Int8;` compile. The latter means `-(7 of Int8)`, so `-128 of Int8` reports A13 on `128`. Check the signed value in an `Int8` context so `var x : Int8 = -128;` succeeds and `-129` still fails.
-  - `-7 as Int8` correctly reports A12. The weak cast `as` requires a pointer or nullable value type. Use `of` to test type inference.
-- `let X = Y in (F(X.a.b.c))` reports `X does not exist in the current scope` in binding property value
-  - while `F((let X = Y.a.b).c)` works
 - Compiler complexity could be O(n2) which makes big single GacXML compilation slow.
   - or not complexity problem but just AST pooling?
+
+## Resolved compiler issues
+
+The original cases are in [the compiler task](TODO_TASK2.md).
+
+- Unary minus now preserves the signed or floating type of a direct literal. `(-128) of Int8` succeeds, while `-128 of Int8` still rejects the positive operand `128`.
+- Property bindings preserve the let declaration in `let X = Y in (F(X.a.b.c))` even when `a` has no change event.
 
 ## Improvements
 

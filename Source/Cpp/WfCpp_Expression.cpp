@@ -1207,9 +1207,40 @@ WfGenerateExpressionVisitor
 						writer.WriteString(L")");
 						break;
 					case WfUnaryOperator::Negative:
-						writer.WriteString(L"(- ");
-						Call(node->operand, result.type.Obj());
-						writer.WriteString(L")");
+						{
+							auto td = result.type->GetTypeDescriptor();
+							if (auto integer = node->operand.Cast<WfIntegerExpression>())
+							{
+								auto& magnitude = integer->value.value;
+								bool floating = td == description::GetTypeDescriptor<float>() || td == description::GetTypeDescriptor<double>();
+								// Spell the native 32-bit boundary identically on both targets for C++ merging.
+								if (floating || BinaryNeedConvert(td) || magnitude == L"2147483648" || magnitude == L"9223372036854775808")
+								{
+									writer.WriteString(L"static_cast<" + config->ConvertType(td) + L">(-");
+									if (floating)
+									{
+										writer.WriteString(magnitude + L".0");
+									}
+									else if (magnitude == L"9223372036854775808")
+									{
+										writer.WriteString(L"9223372036854775807LL - 1");
+									}
+									else
+									{
+										writer.WriteString(magnitude + L"LL");
+									}
+									writer.WriteString(L")");
+									break;
+								}
+							}
+							if (BinaryNeedConvert(td))
+							{
+								writer.WriteString(L"static_cast<" + config->ConvertType(td) + L">");
+							}
+							writer.WriteString(L"(- ");
+							Call(node->operand, result.type.Obj());
+							writer.WriteString(L")");
+						}
 						break;
 					case WfUnaryOperator::Not:
 						{

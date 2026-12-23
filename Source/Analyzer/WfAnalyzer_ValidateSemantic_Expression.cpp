@@ -612,8 +612,45 @@ ValidateSemantic(Expression)
 
 				void Visit(WfUnaryExpression* node)override
 				{
-					Ptr<ITypeInfo> typeInfo = GetExpressionType(manager, node->operand, 0);
-					if (typeInfo)
+					Ptr<ITypeInfo> operandType;
+					if (node->op == WfUnaryOperator::Negative)
+					{
+						auto integer = node->operand.Cast<WfIntegerExpression>();
+						auto flag = expectedType && expectedType->GetDecorator() == ITypeInfo::TypeDescriptor
+							? GetTypeFlag(expectedType.Obj())
+							: TypeFlag::Unknown;
+						bool floating = flag == TypeFlag::F4 || flag == TypeFlag::F8;
+						if (integer && !floating)
+						{
+							// Only the signed value needs to fit. Keep the magnitude in the syntax tree.
+							bool signedContext = flag >= TypeFlag::I1 && flag <= TypeFlag::I8;
+							auto type = signedContext ? expectedType : manager->cputiSInt;
+							auto& magnitude = integer->value.value;
+							auto value = magnitude == L"0" ? magnitude : L"-" + magnitude;
+							Value output;
+							if (!type->GetTypeDescriptor()->GetSerializableType()->Deserialize(value, output))
+							{
+								manager->errors.Add(WfErrors::IntegerLiteralOutOfRange(node, value));
+								return;
+							}
+
+							auto result = ResolveExpressionResult::ReadonlyType(type);
+							if (signedContext)
+							{
+								result.expectedType = expectedType;
+							}
+							manager->expressionResolvings.Add(node->operand, result);
+							results.Add(ResolveExpressionResult::ReadonlyType(type));
+							return;
+						}
+						if (floating && (integer || node->operand.Cast<WfFloatingExpression>()))
+						{
+							operandType = expectedType;
+						}
+					}
+
+					auto typeInfo = GetExpressionType(manager, node->operand, operandType);
+					if (typeInfo && (!operandType || manager->expressionResolvings.Keys().Contains(node->operand.Obj())))
 					{
 						if (node->op == WfUnaryOperator::VariantExtract)
 						{

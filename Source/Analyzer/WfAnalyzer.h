@@ -645,6 +645,7 @@ Error Messages
 				static glr::ParsingError					ExpressionCannotExplicitlyConvertToType(WfExpression* node, reflection::description::ITypeInfo* fromType, reflection::description::ITypeInfo* toType);
 				static glr::ParsingError					CannotWeakCastToType(WfExpression* node, reflection::description::ITypeInfo* toType);
 				static glr::ParsingError					IntegerLiteralOutOfRange(WfIntegerExpression* node);
+				static glr::ParsingError					IntegerLiteralOutOfRange(WfExpression* node, const WString& value);
 				static glr::ParsingError					FloatingLiteralOutOfRange(WfFloatingExpression* node);
 				static glr::ParsingError					CannotMergeTwoType(WfExpression* node, reflection::description::ITypeInfo* firstType, reflection::description::ITypeInfo* secondType);
 				static glr::ParsingError					RangeShouldBeInteger(WfExpression* node, reflection::description::ITypeInfo* type);

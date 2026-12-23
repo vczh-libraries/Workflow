@@ -86,6 +86,7 @@ TEST_FILE
 		check(L"var x : Int32 = -2147483648;", GetTypeDescriptor<vint32_t>(), L"2147483648");
 		check(L"var x : Int64 = -9223372036854775808;", GetTypeDescriptor<vint64_t>(), L"9223372036854775808");
 		check(L"var n : int = -2147483648;", manager.cputdSInt, L"2147483648");
+		check(L"var x : object = -2147483648;", manager.cputdSInt, L"2147483648");
 		check(L"var x : Single = -7;", GetTypeDescriptor<float>(), L"7");
 		check(L"var x : Single = -7.0;", GetTypeDescriptor<float>(), L"7.0");
 		check(L"var x = -7;", manager.cputdSInt, L"7");

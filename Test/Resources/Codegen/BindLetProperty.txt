@@ -95,6 +95,14 @@ func TraceStable() : string
   var inner = TraceBinding(Y.a, bind(F((let X = Y.a.b in (X)).c)));
   var bare = TraceBinding(Y.a, bind(let X = Y in (F(X.a.b.c))));
   var property = TraceBinding(Y.a, bind((let X = Y in (F(X.a.b.c))) of int));
+  var Z = new StableRoot^();
+  var nested = TraceBinding(Y.a, bind(
+    let X = Y in (let alias = X in (F((let Y = Z in (alias.a)).b.c)))
+  ));
+  if (nested != property)
+  {
+    raise "The nested let changed the observed receiver.";
+  }
   return $"$(plain)/$(direct)/$(inner)/$(bare)/$(property)";
 }
 
