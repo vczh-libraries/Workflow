@@ -516,7 +516,7 @@ Print (Expression)
 					writer.WriteString(L"-");
 					break;
 				case WfUnaryOperator::Not:
-					writer.WriteString(L"!");
+					writer.WriteString(L"not ");
 					break;
 				case WfUnaryOperator::VariantExtract:
 					writer.WriteString(L"variant in ");

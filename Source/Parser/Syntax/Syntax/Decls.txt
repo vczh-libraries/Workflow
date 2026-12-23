@@ -84,7 +84,7 @@ _ConstructorType
 _Constructor
     ::= _ConstructorType
         "(" {_FunctionArgument : arguments ; ","} ")"
-        [":" {_BaseConstructorCall : baseConstructorCalls ; ","}]
+        [":" _BaseConstructorCall : baseConstructorCalls {"," _BaseConstructorCall : baseConstructorCalls}]
         _Block : statement as ConstructorDeclaration
     ;
 
@@ -93,7 +93,7 @@ _Destructor
     ;
 
 _ClassBody
-    ::= [":" {_Type : baseTypes ; ","}] "{" {_Declaration : declarations} [_StateMachine : declarations] "}" as partial ClassDeclaration
+    ::= [":" _Type : baseTypes {"," _Type : baseTypes}] "{" {_Declaration : declarations} [_StateMachine : declarations] "}" as partial ClassDeclaration
     ;
 
 _Class
