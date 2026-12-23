@@ -140,3 +140,21 @@ From `<Workflow repo>/Test/UnitTest` with `$s` resolved to `<Workflow repo>/.git
 The original parser accepted `x in -y` through both entry points. The printer emitted `x in xs`, `ok ? xs : ys` and `x in ok ? xs : ys` for the simple test, standalone conditional and conditional collection respectively. It lost the grouping of the last input.
 
 Replaced the probe with assertions and rebuilt with zero warnings and errors. The two indexed syntax controls passed. On the first target the permanent regression stopped the compiler with exit 3 on `a in b and c` and the message `Unable to resolve ambiguity type from BinaryExpression and SetTestingExpression.` This run stopped before the compiler could repopulate its output folders. The checkpoint includes the tests and inputs and omits those temporary deletions.
+
+# PROPOSALS
+
+- No.1 Give membership two primitive operands and print complete groups
+
+## No.1 Give membership two primitive operands and print complete groups
+
+The old production in `<Workflow repo>/Source/Parser/Syntax/Syntax/Expressions.txt` returns a primitive but accepts a full expression as its collection. A following operator can then extend the collection or act on the whole test. Move the production one level up to `_Exp0` and require `_ExpPrimitive` on both sides. This gives postfix operations to the operands and gives the enclosing expression any following binary operator. A prefix can still consume the test. The existing grouping rule admits explicit nesting and conditional collections.
+
+Wrap each complete membership and conditional inside the location hooks of the two visitors in `<Workflow repo>/Source/Parser/WfExpression.cpp`. Grouping both expressions keeps the conditional on its original side of the operator and preserves the receiver in a call. Leave tokenization, the AST, public entry points, other uses of `in`, semantic checks and execution unchanged.
+
+### Compatibility and manual follow-up
+
+The authored cases in `<Workflow repo>/Test/Resources` use names, ranges, calls or already grouped expressions as operands. The other occurrences include let and loop delimiters, variant extraction and prose. The compiler constructs membership in `<Workflow repo>/Source/Analyzer/WfAnalyzer_ExpandNewCoroutineExpression.cpp` from a state reference and an inclusive range. Both fit the new rule. Compare both targets' generated logs for the coroutine and state machine cases as well as the direct samples.
+
+For the separate update to `<WebsiteSource repo>/packages/website-doc2/src/articles/workflow/lang/expr_precedences.xml`, remove the two precedence-1 entries and the paragraph that describes the collection as a full expression. Insert non-associative membership between postfix and prefix, with both operands at precedence 1. Show `x in xs and ready`, `x in (ok ? xs : ys)`, `(a in b) in flags` and `a in (b not in c)`. Parenthesize the result before applying a postfix operation to it. This investigation stays in Workflow.
+
+### CODE CHANGE
