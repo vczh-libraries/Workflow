@@ -2,18 +2,12 @@
 
 ## Known Issues
 
-The [compiler and parser task](TODO_TASK2.md) expands the first three issues into reproduction steps, regression tests and acceptance criteria.
+The [compiler task](TODO_TASK2.md) covers unary minus and let bindings. The trace execution failures observed with ambiguous `in` expressions are tracked in `<VlppParser2 repo>/TODO_TASK.md`.
 
 - Unary minus loses the expected numeric type of a literal in `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic_Expression.cpp`.
   - On x64 Debug, `module M; using system::*; var x : Int8 = -7;` and `var x = (-7) of Int8;` both report A10 (`Int64` to `Int8`). The unary visitor checks the operand without an expected type. The same issue affects `var x : Single = -7.0;` (`Double` to `Single`).
   - `var x : Int8 = 7;` and `var x = -7 of Int8;` compile. The latter means `-(7 of Int8)`, so `-128 of Int8` reports A13 on `128`. Check the signed value in an `Int8` context so `var x : Int8 = -128;` succeeds and `-129` still fails.
   - `-7 as Int8` correctly reports A12. The weak cast `as` requires a pointer or nullable value type. Use `of` to test type inference.
-- Ambiguous `in` expressions can cause `vl::workflow::ParseExpression` and `vl::workflow::ParseModule` in `<Workflow repo>/Source/Parser/WfExpression.cpp` to propagate `vl::glr::automaton::TraceException`.
-  - Pass either expression below to `ParseExpression` or use it as the initializer in `module M; var x = ...;` for `ParseModule`.
-  - `a in b * c + d * e` triggers `Execution range starts past its end.`
-  - `a in (b in c in d) * e` triggers `Missing ambiguity branches.`
-  - Reproduced on x64 Debug and Release with a fresh parser at `e973db3cc`. Even with `vl::glr::InstallDefaultErrorMessageGenerator` installed, `OnError` receives no diagnostic before the exception escapes.
-  - Both failures occur in `ResolveAmbiguity/BuildExecutionOrder` in `<VlppParser2 repo>/Source/TraceManager/TmRa_BuildExecutionOrder.cpp`. Ambiguous input should produce a parsing diagnostic without exposing an internal exception to the caller.
 - `let X = Y in (F(X.a.b.c))` reports `X does not exist in the current scope` in binding property value
   - while `F((let X = Y.a.b).c)` works
 - Compiler complexity could be O(n2) which makes big single GacXML compilation slow.

@@ -1,6 +1,8 @@
-# Fix three Workflow compiler and parser regressions
+# Fix unary minus and let bindings in the Workflow compiler
 
-Reproduce each issue separately on the current checkout and add a regression at the failing layer. Keep the original input, record the diagnostic or incorrect behavior, then verify the corrected behavior and the controls below. The three issues come from **Known Issues** in `<Workflow repo>/TODO.md`.
+Reproduce each issue separately on the current checkout and add a regression at the failing layer. Keep the original input, record the diagnostic or incorrect behavior, then verify the corrected behavior and the controls below. Both issues are listed under **Known Issues** in `<Workflow repo>/TODO.md`.
+
+Keep this task in Workflow. **Do not modify or regenerate the Workflow parser in VlppParser2**, including its grammar, generated files and test fixtures under `<VlppParser2 repo>/Test/Source/BuiltIn-Workflow`. The separate trace execution bug is tracked in `<VlppParser2 repo>/TODO_TASK.md`.
 
 ## 1. Preserve the expected numeric type under unary minus
 
@@ -25,22 +27,7 @@ In a module beginning with `module M; using system::*;` compile each of these in
 
 This fix supports the negative RPC nodes in `<Workflow repo>/TODO_TASK1.md` and the typed numeric expressions in `<GacUI repo>/TODO_TASK.md`.
 
-## 2. Report ambiguous membership expressions through the parser's error channel
-
-Run both inputs through `vl::workflow::ParseExpression` and through `vl::workflow::ParseModule` as the initializer in `module M; var x = ...;`. The public entry points live in `<Workflow repo>/Source/Parser/WfExpression.cpp`. Keep these as parsing tests so unresolved names do not obscure the failure.
-
-| Input | Previous internal failure |
-| --- | --- |
-| `a in b * c + d * e` | `Execution range starts past its end.` |
-| `a in (b in c in d) * e` | `Missing ambiguity branches.` |
-
-- [ ] Start with a fresh parser for each of the four combinations. Attach `vl::glr::InstallDefaultErrorMessageGenerator` and observe `OnError`. At Workflow `e973db3cc` both Debug and Release x64 let `vl::glr::automaton::TraceException` escape before reporting an error. Establish the current behavior with the imported parser.
-- [ ] Trace the competing derivations and execution ranges in `ResolveAmbiguity/BuildExecutionOrder` in `<VlppParser2 repo>/Source/TraceManager/TmRa_BuildExecutionOrder.cpp`. Investigate both failure paths. The membership production in `<Workflow repo>/Source/Parser/Syntax/Syntax/Expressions.txt` accepts a full expression as its collection.
-- [ ] Require a useful parsing diagnostic through the normal error channel for each ambiguous input, with the input location and no successful parse. No internal exception may reach the caller. Preserve ambiguity detection. Avoid selecting an arbitrary alternative or catching unrelated parser errors.
-- [ ] Parse `a in (b * c + d * e)` and `(a in b) * c + d * e` successfully and check the different roots, membership and addition respectively. Include a grouped nested case such as `a in ((b in (c in d)) * e)`. After a failure, parse valid input with the same parser to check state cleanup.
-- [ ] Add caller-level regression tests near the parser checks in `<Workflow repo>/Test/UnitTest/CompilerTest_LoadAndCompile/TestSamples.cpp`. If the defect is in VlppParser2, fix and test it there, follow its verification and release process, then refresh the Workflow dependency through the normal import pipeline. The final Workflow build reimports the release. Keep changes out of hand-edited import and generated files.
-
-## 3. Keep a let-bound name in scope in a property binding
+## 2. Keep a let-bound name in scope in a property binding
 
 The reported property value `let X = Y in (F(X.a.b.c))` produces `X does not exist in the current scope`. The historical comparison `F((let X = Y.a.b).c)` omits the `in (...)` required by the current grammar. Use legal controls to separate syntax, scope resolution and binding expansion.
 
@@ -50,7 +37,7 @@ The reported property value `let X = Y in (F(X.a.b.c))` produces `X does not exi
 - [ ] Check both the initial value and updates. Change `c`, replace an intermediate object and then change the new leaf. The bound result must follow the new chain. Changes to the detached object or after closing the subscription must produce no further updates.
 - [ ] Use `<Workflow repo>/Test/Resources/Codegen/BindLet.txt` and `<Workflow repo>/Test/Resources/Codegen/BindChainedObserve.txt` as examples. Preserve their indexed results. Add a focused regression for the failing shape and compare the observed values and callbacks in the VM and generated C++.
 
-Register executable cases in `<Workflow repo>/Test/Resources/IndexCodegen.txt` and expected semantic failures in `<Workflow repo>/Test/Resources/IndexAnalyzerError.txt` following `<Workflow repo>/.github/Rules/new-sample.md`. Keep parsing failures separate from semantic errors.
+Register executable cases in `<Workflow repo>/Test/Resources/IndexCodegen.txt` and expected semantic failures in `<Workflow repo>/Test/Resources/IndexAnalyzerError.txt` following `<Workflow repo>/.github/Rules/new-sample.md`.
 
 ## Acceptance
 
