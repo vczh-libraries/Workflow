@@ -1,0 +1,439 @@
+﻿========================================================
+Global Variables:
+========================================================
+
+========================================================
+Functions:
+========================================================
+main (2 .. 200)
+    Arguments:
+    Captured Variables:
+    Local Variables:
+        integer
+        floating
+        positive
+        negative
+        zero
+        maximum
+        typedResult
+        typedOperand
+        fromInteger
+        fromFloating
+        large
+        decimal
+        min8
+        min16
+        min32
+        min64
+        n
+        boxed
+        boxedMinimum
+
+<initialize> (0 .. 1)
+    Arguments:
+    Captured Variables:
+    Local Variables:
+
+========================================================
+Instructions:
+========================================================
+0    :     LoadValue     : value = <null>
+1    :     Return        
+//  7
+2    :     LoadValue     : value = <I8, 7>
+//  (-7)
+3    :     OpNegative    : type = I8
+//  var integer = (-7);
+4    :     StoreLocalVar : var = 0(integer)
+//  7.0
+5    :     LoadValue     : value = <F8, 7>
+//  (-7.0)
+6    :     OpNegative    : type = F8
+//  var floating = (-7.0);
+7    :     StoreLocalVar : var = 1(floating)
+//  integer
+8    :     LoadLocalVar  : var = 0(integer)
+//  integer is not (int)
+9    :     TestType      : flag = BoxedValue, typeDescriptor = system::Int64
+//  integer is not (int)
+10   :     OpNot         : type = Bool
+//  floating
+11   :     LoadLocalVar  : var = 1(floating)
+//  floating is not (Double)
+12   :     TestType      : flag = BoxedValue, typeDescriptor = system::Double
+//  floating is not (Double)
+13   :     OpNot         : type = Bool
+//  (integer is not (int) or floating is not (Double))
+14   :     OpOr          : type = Bool
+//  integer
+15   :     LoadLocalVar  : var = 0(integer)
+//  7
+16   :     LoadValue     : value = <I8, 7>
+//  (integer + 7)
+17   :     OpAdd         : type = I8
+//  0
+18   :     LoadValue     : value = <I8, 0>
+//  ((integer + 7) != 0)
+19   :     CompareValue  
+//  ((integer + 7) != 0)
+20   :     OpNot         : type = Bool
+//  ((integer is not (int) or floating is not (Double)) or ((integer + 7) != 0))
+21   :     OpOr          : type = Bool
+//  floating
+22   :     LoadLocalVar  : var = 1(floating)
+//  7.0
+23   :     LoadValue     : value = <F8, 7>
+//  (floating + 7.0)
+24   :     OpAdd         : type = F8
+//  0.0
+25   :     LoadValue     : value = <F8, 0>
+//  ((floating + 7.0) != 0.0)
+26   :     CompareValue  
+//  ((floating + 7.0) != 0.0)
+27   :     OpNot         : type = Bool
+//  (((integer is not (int) or floating is not (Double)) or ((integer + 7) != 0)) or ((floating + 7.0) != 0.0))
+28   :     OpOr          : type = Bool
+//  if ((((integer is not (int) or floating is not (Double)) or ((integer + 7) != 0)) or ((floating + 7.0) != 0.0)))
+29   :     OpNot         : type = Bool
+//  if ((((integer is not (int) or floating is not (Double)) or ((integer + 7) != 0)) or ((floating + 7.0) != 0.0)))
+30   :     JumpIf        : label = 34
+//  "Incorrect default negative literal type or value."
+31   :     LoadValue     : value = <String, Incorrect default negative literal type or value.>
+//  raise "Incorrect default negative literal type or value.";
+32   :     RaiseException
+//  if ((((integer is not (int) or floating is not (Double)) or ((integer + 7) != 0)) or ((floating + 7.0) != 0.0)))
+33   :     Jump          : label = 34
+//  7
+34   :     LoadValue     : value = <I1, 7>
+//  var positive : Int8 = 7;
+35   :     StoreLocalVar : var = 2(positive)
+//  7
+36   :     LoadValue     : value = <I1, 7>
+//  (-7)
+37   :     OpNegative    : type = I1
+//  var negative : Int8 = (-7);
+38   :     StoreLocalVar : var = 3(negative)
+//  0
+39   :     LoadValue     : value = <I1, 0>
+//  (-0)
+40   :     OpNegative    : type = I1
+//  var zero : Int8 = (-0);
+41   :     StoreLocalVar : var = 4(zero)
+//  127
+42   :     LoadValue     : value = <I1, 127>
+//  var maximum : Int8 = 127;
+43   :     StoreLocalVar : var = 5(maximum)
+//  positive
+44   :     LoadLocalVar  : var = 2(positive)
+//  7
+45   :     LoadValue     : value = <I8, 7>
+//  (positive != 7)
+46   :     CompareValue  
+//  (positive != 7)
+47   :     OpNot         : type = Bool
+//  negative
+48   :     LoadLocalVar  : var = 3(negative)
+//  negative
+49   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::Int64
+//  7
+50   :     LoadValue     : value = <I8, 7>
+//  (negative + 7)
+51   :     OpAdd         : type = I8
+//  0
+52   :     LoadValue     : value = <I8, 0>
+//  ((negative + 7) != 0)
+53   :     CompareValue  
+//  ((negative + 7) != 0)
+54   :     OpNot         : type = Bool
+//  ((positive != 7) or ((negative + 7) != 0))
+55   :     OpOr          : type = Bool
+//  zero
+56   :     LoadLocalVar  : var = 4(zero)
+//  0
+57   :     LoadValue     : value = <I8, 0>
+//  (zero != 0)
+58   :     CompareValue  
+//  (zero != 0)
+59   :     OpNot         : type = Bool
+//  (((positive != 7) or ((negative + 7) != 0)) or (zero != 0))
+60   :     OpOr          : type = Bool
+//  maximum
+61   :     LoadLocalVar  : var = 5(maximum)
+//  127
+62   :     LoadValue     : value = <I8, 127>
+//  (maximum != 127)
+63   :     CompareValue  
+//  (maximum != 127)
+64   :     OpNot         : type = Bool
+//  ((((positive != 7) or ((negative + 7) != 0)) or (zero != 0)) or (maximum != 127))
+65   :     OpOr          : type = Bool
+//  if (((((positive != 7) or ((negative + 7) != 0)) or (zero != 0)) or (maximum != 127)))
+66   :     OpNot         : type = Bool
+//  if (((((positive != 7) or ((negative + 7) != 0)) or (zero != 0)) or (maximum != 127)))
+67   :     JumpIf        : label = 71
+//  "Incorrect Int8 literal."
+68   :     LoadValue     : value = <String, Incorrect Int8 literal.>
+//  raise "Incorrect Int8 literal.";
+69   :     RaiseException
+//  if (((((positive != 7) or ((negative + 7) != 0)) or (zero != 0)) or (maximum != 127)))
+70   :     Jump          : label = 71
+//  7
+71   :     LoadValue     : value = <I1, 7>
+//  (-7)
+72   :     OpNegative    : type = I1
+//  var typedResult = (-7) of (Int8);
+73   :     StoreLocalVar : var = 6(typedResult)
+//  7
+74   :     LoadValue     : value = <I1, 7>
+//  (-7 of (Int8))
+75   :     OpNegative    : type = I1
+//  var typedOperand = (-7 of (Int8));
+76   :     StoreLocalVar : var = 7(typedOperand)
+//  typedResult
+77   :     LoadLocalVar  : var = 6(typedResult)
+//  typedResult is not (Int8)
+78   :     TestType      : flag = BoxedValue, typeDescriptor = system::Int8
+//  typedResult is not (Int8)
+79   :     OpNot         : type = Bool
+//  typedOperand
+80   :     LoadLocalVar  : var = 7(typedOperand)
+//  typedOperand is not (Int8)
+81   :     TestType      : flag = BoxedValue, typeDescriptor = system::Int8
+//  typedOperand is not (Int8)
+82   :     OpNot         : type = Bool
+//  (typedResult is not (Int8) or typedOperand is not (Int8))
+83   :     OpOr          : type = Bool
+//  typedResult
+84   :     LoadLocalVar  : var = 6(typedResult)
+//  negative
+85   :     LoadLocalVar  : var = 3(negative)
+//  (typedResult != negative)
+86   :     CompareValue  
+//  (typedResult != negative)
+87   :     OpNot         : type = Bool
+//  ((typedResult is not (Int8) or typedOperand is not (Int8)) or (typedResult != negative))
+88   :     OpOr          : type = Bool
+//  typedOperand
+89   :     LoadLocalVar  : var = 7(typedOperand)
+//  negative
+90   :     LoadLocalVar  : var = 3(negative)
+//  (typedOperand != negative)
+91   :     CompareValue  
+//  (typedOperand != negative)
+92   :     OpNot         : type = Bool
+//  (((typedResult is not (Int8) or typedOperand is not (Int8)) or (typedResult != negative)) or (typedOperand != negative))
+93   :     OpOr          : type = Bool
+//  if ((((typedResult is not (Int8) or typedOperand is not (Int8)) or (typedResult != negative)) or (typedOperand != negative)))
+94   :     OpNot         : type = Bool
+//  if ((((typedResult is not (Int8) or typedOperand is not (Int8)) or (typedResult != negative)) or (typedOperand != negative)))
+95   :     JumpIf        : label = 99
+//  "Incorrect negative literal with an explicit type."
+96   :     LoadValue     : value = <String, Incorrect negative literal with an explicit type.>
+//  raise "Incorrect negative literal with an explicit type.";
+97   :     RaiseException
+//  if ((((typedResult is not (Int8) or typedOperand is not (Int8)) or (typedResult != negative)) or (typedOperand != negative)))
+98   :     Jump          : label = 99
+//  7
+99   :     LoadValue     : value = <F4, 7>
+//  (-7)
+100  :     OpNegative    : type = F4
+//  var fromInteger : Single = (-7);
+101  :     StoreLocalVar : var = 8(fromInteger)
+//  7.0
+102  :     LoadValue     : value = <F4, 7>
+//  (-7.0)
+103  :     OpNegative    : type = F4
+//  var fromFloating : Single = (-7.0);
+104  :     StoreLocalVar : var = 9(fromFloating)
+//  18446744073709551616
+105  :     LoadValue     : value = <F4, 18446744073709551616>
+//  (-18446744073709551616)
+106  :     OpNegative    : type = F4
+//  var large : Single = (-18446744073709551616);
+107  :     StoreLocalVar : var = 10(large)
+//  010
+108  :     LoadValue     : value = <F4, 10>
+//  (-010)
+109  :     OpNegative    : type = F4
+//  var decimal : Single = (-010);
+110  :     StoreLocalVar : var = 11(decimal)
+//  fromInteger
+111  :     LoadLocalVar  : var = 8(fromInteger)
+//  floating
+112  :     LoadLocalVar  : var = 1(floating)
+//  (fromInteger != floating)
+113  :     CompareValue  
+//  (fromInteger != floating)
+114  :     OpNot         : type = Bool
+//  fromFloating
+115  :     LoadLocalVar  : var = 9(fromFloating)
+//  floating
+116  :     LoadLocalVar  : var = 1(floating)
+//  (fromFloating != floating)
+117  :     CompareValue  
+//  (fromFloating != floating)
+118  :     OpNot         : type = Bool
+//  ((fromInteger != floating) or (fromFloating != floating))
+119  :     OpOr          : type = Bool
+//  large
+120  :     LoadLocalVar  : var = 10(large)
+//  18446744073709551616.0
+121  :     LoadValue     : value = <F8, 18446744073709551616>
+//  (-18446744073709551616.0)
+122  :     OpNegative    : type = F8
+//  (large != (-18446744073709551616.0))
+123  :     CompareValue  
+//  (large != (-18446744073709551616.0))
+124  :     OpNot         : type = Bool
+//  (((fromInteger != floating) or (fromFloating != floating)) or (large != (-18446744073709551616.0)))
+125  :     OpOr          : type = Bool
+//  decimal
+126  :     LoadLocalVar  : var = 11(decimal)
+//  10.0
+127  :     LoadValue     : value = <F8, 10>
+//  (-10.0)
+128  :     OpNegative    : type = F8
+//  (decimal != (-10.0))
+129  :     CompareValue  
+//  (decimal != (-10.0))
+130  :     OpNot         : type = Bool
+//  ((((fromInteger != floating) or (fromFloating != floating)) or (large != (-18446744073709551616.0))) or (decimal != (-10.0)))
+131  :     OpOr          : type = Bool
+//  if (((((fromInteger != floating) or (fromFloating != floating)) or (large != (-18446744073709551616.0))) or (decimal != (-10.0))))
+132  :     OpNot         : type = Bool
+//  if (((((fromInteger != floating) or (fromFloating != floating)) or (large != (-18446744073709551616.0))) or (decimal != (-10.0))))
+133  :     JumpIf        : label = 137
+//  "Incorrect Single literal."
+134  :     LoadValue     : value = <String, Incorrect Single literal.>
+//  raise "Incorrect Single literal.";
+135  :     RaiseException
+//  if (((((fromInteger != floating) or (fromFloating != floating)) or (large != (-18446744073709551616.0))) or (decimal != (-10.0))))
+136  :     Jump          : label = 137
+//  (-128)
+137  :     LoadValue     : value = <I1, -128>
+//  var min8 : Int8 = (-128);
+138  :     StoreLocalVar : var = 12(min8)
+//  (-32768)
+139  :     LoadValue     : value = <I2, -32768>
+//  var min16 : Int16 = (-32768);
+140  :     StoreLocalVar : var = 13(min16)
+//  (-2147483648)
+141  :     LoadValue     : value = <I4, -2147483648>
+//  var min32 : Int32 = (-2147483648);
+142  :     StoreLocalVar : var = 14(min32)
+//  (-9223372036854775808)
+143  :     LoadValue     : value = <I8, -9223372036854775808>
+//  var min64 : Int64 = (-9223372036854775808);
+144  :     StoreLocalVar : var = 15(min64)
+//  2147483648
+145  :     LoadValue     : value = <I8, 2147483648>
+//  (-2147483648)
+146  :     OpNegative    : type = I8
+//  var n : int = (-2147483648);
+147  :     StoreLocalVar : var = 16(n)
+//  7
+148  :     LoadValue     : value = <I1, 7>
+//  (-7)
+149  :     OpNegative    : type = I1
+//  var boxed : object = (-7) of (Int8);
+150  :     StoreLocalVar : var = 17(boxed)
+//  (-128)
+151  :     LoadValue     : value = <I1, -128>
+//  var boxedMinimum : object = (-128) of (Int8);
+152  :     StoreLocalVar : var = 18(boxedMinimum)
+//  boxed
+153  :     LoadLocalVar  : var = 17(boxed)
+//  boxed is (Int8)
+154  :     TestType      : flag = BoxedValue, typeDescriptor = system::Int8
+//  boxedMinimum
+155  :     LoadLocalVar  : var = 18(boxedMinimum)
+//  boxedMinimum is (Int8)
+156  :     TestType      : flag = BoxedValue, typeDescriptor = system::Int8
+//  (boxed is (Int8) and boxedMinimum is (Int8))
+157  :     OpAnd         : type = Bool
+//  (!(boxed is (Int8) and boxedMinimum is (Int8)))
+158  :     OpNot         : type = Bool
+//  if ((!(boxed is (Int8) and boxedMinimum is (Int8))))
+159  :     OpNot         : type = Bool
+//  if ((!(boxed is (Int8) and boxedMinimum is (Int8))))
+160  :     JumpIf        : label = 164
+//  "Boxing changed the negative literal type."
+161  :     LoadValue     : value = <String, Boxing changed the negative literal type.>
+//  raise "Boxing changed the negative literal type.";
+162  :     RaiseException
+//  if ((!(boxed is (Int8) and boxedMinimum is (Int8))))
+163  :     Jump          : label = 164
+//  min8
+164  :     LoadLocalVar  : var = 12(min8)
+//  min8
+165  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
+//  ", "
+166  :     LoadValue     : value = <String, , >
+//  (min8 & ", ")
+167  :     OpConcat      
+//  min16
+168  :     LoadLocalVar  : var = 13(min16)
+//  min16
+169  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
+//  ((min8 & ", ") & min16)
+170  :     OpConcat      
+//  ", "
+171  :     LoadValue     : value = <String, , >
+//  (((min8 & ", ") & min16) & ", ")
+172  :     OpConcat      
+//  min32
+173  :     LoadLocalVar  : var = 14(min32)
+//  min32
+174  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
+//  ((((min8 & ", ") & min16) & ", ") & min32)
+175  :     OpConcat      
+//  ", "
+176  :     LoadValue     : value = <String, , >
+//  (((((min8 & ", ") & min16) & ", ") & min32) & ", ")
+177  :     OpConcat      
+//  min64
+178  :     LoadLocalVar  : var = 15(min64)
+//  min64
+179  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
+//  ((((((min8 & ", ") & min16) & ", ") & min32) & ", ") & min64)
+180  :     OpConcat      
+//  ", "
+181  :     LoadValue     : value = <String, , >
+//  (((((((min8 & ", ") & min16) & ", ") & min32) & ", ") & min64) & ", ")
+182  :     OpConcat      
+//  n
+183  :     LoadLocalVar  : var = 16(n)
+//  n
+184  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
+//  ((((((((min8 & ", ") & min16) & ", ") & min32) & ", ") & min64) & ", ") & n)
+185  :     OpConcat      
+//  ", "
+186  :     LoadValue     : value = <String, , >
+//  (((((((((min8 & ", ") & min16) & ", ") & min32) & ", ") & min64) & ", ") & n) & ", ")
+187  :     OpConcat      
+//  boxed
+188  :     LoadLocalVar  : var = 17(boxed)
+//  boxed
+189  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::Int8
+//  (cast (Int8) boxed)
+190  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
+//  ((((((((((min8 & ", ") & min16) & ", ") & min32) & ", ") & min64) & ", ") & n) & ", ") & (cast (Int8) boxed))
+191  :     OpConcat      
+//  ", "
+192  :     LoadValue     : value = <String, , >
+//  (((((((((((min8 & ", ") & min16) & ", ") & min32) & ", ") & min64) & ", ") & n) & ", ") & (cast (Int8) boxed)) & ", ")
+193  :     OpConcat      
+//  boxedMinimum
+194  :     LoadLocalVar  : var = 18(boxedMinimum)
+//  boxedMinimum
+195  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::Int8
+//  (cast (Int8) boxedMinimum)
+196  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
+//  ((((((((((((min8 & ", ") & min16) & ", ") & min32) & ", ") & min64) & ", ") & n) & ", ") & (cast (Int8) boxed)) & ", ") & (cast (Int8) boxedMinimum))
+197  :     OpConcat      
+//  return ((((((((((((min8 & ", ") & min16) & ", ") & min32) & ", ") & min64) & ", ") & n) & ", ") & (cast (Int8) boxed)) & ", ") & (cast (Int8) boxedMinimum));
+198  :     Return        
+//  func main() : (string)
+199  :     LoadValue     : value = <null>
+//  func main() : (string)
+200  :     Return        

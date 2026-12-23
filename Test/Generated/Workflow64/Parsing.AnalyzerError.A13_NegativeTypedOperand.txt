@@ -1,0 +1,64 @@
+﻿========================================================
+Original
+========================================================
+module M;
+using system::*;
+
+var x = (-128 of (Int8));
+
+========================================================
+Printed
+========================================================
+module M;
+using system::*;
+
+var x = (-128 of (Int8));
+
+========================================================
+Errors
+========================================================
+Line: 4, Column: 10, Message: A13: Integer literal "128" out of range.
+========================================================
+AST
+========================================================
+{
+    "$ast": { "type": "Module", "codeRange": {"start": {"row": 0, "column": 0, "index": 0}, "end": {"row": 3, "column": 20, "index": 51}, "codeIndex": -1}},
+    "declarations": [{
+        "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 3, "column": 0, "index": 31}, "end": {"row": 3, "column": 20, "index": 51}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "x", "codeRange": {"start": {"row": 3, "column": 4, "index": 35}, "end": {"row": 3, "column": 4, "index": 35}, "codeIndex": -1}},
+        "expression": {
+            "$ast": { "type": "UnaryExpression", "codeRange": {"start": {"row": 3, "column": 8, "index": 39}, "end": {"row": 3, "column": 19, "index": 50}, "codeIndex": -1}},
+            "op": "Negative",
+            "operand": {
+                "$ast": { "type": "InferExpression", "codeRange": {"start": {"row": 3, "column": 9, "index": 40}, "end": {"row": 3, "column": 19, "index": 50}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 3, "column": 9, "index": 40}, "end": {"row": 3, "column": 11, "index": 42}, "codeIndex": -1}},
+                    "value": { "value": "128", "codeRange": {"start": {"row": 3, "column": 9, "index": 40}, "end": {"row": 3, "column": 11, "index": 42}, "codeIndex": -1}}
+                },
+                "type": {
+                    "$ast": { "type": "ReferenceType", "codeRange": {"start": {"row": 3, "column": 16, "index": 47}, "end": {"row": 3, "column": 19, "index": 50}, "codeIndex": -1}},
+                    "name": { "value": "Int8", "codeRange": {"start": {"row": 3, "column": 16, "index": 47}, "end": {"row": 3, "column": 19, "index": 50}, "codeIndex": -1}}
+                }
+            }
+        },
+        "type": null
+    }],
+    "moduleType": "Module",
+    "name": { "value": "M", "codeRange": {"start": {"row": 0, "column": 7, "index": 7}, "end": {"row": 0, "column": 7, "index": 7}, "codeIndex": -1}},
+    "paths": [{
+        "$ast": { "type": "ModuleUsingPath", "codeRange": {"start": {"row": 1, "column": 0, "index": 11}, "end": {"row": 1, "column": 15, "index": 26}, "codeIndex": -1}},
+        "items": [{
+            "$ast": { "type": "ModuleUsingItem", "codeRange": {"start": {"row": 1, "column": 6, "index": 17}, "end": {"row": 1, "column": 11, "index": 22}, "codeIndex": -1}},
+            "fragments": [{
+                "$ast": { "type": "ModuleUsingNameFragment", "codeRange": {"start": {"row": 1, "column": 6, "index": 17}, "end": {"row": 1, "column": 11, "index": 22}, "codeIndex": -1}},
+                "name": { "value": "system", "codeRange": {"start": {"row": 1, "column": 6, "index": 17}, "end": {"row": 1, "column": 11, "index": 22}, "codeIndex": -1}}
+            }]
+        }, {
+            "$ast": { "type": "ModuleUsingItem", "codeRange": {"start": {"row": 1, "column": 14, "index": 25}, "end": {"row": 1, "column": 14, "index": 25}, "codeIndex": -1}},
+            "fragments": [{
+                "$ast": { "type": "ModuleUsingWildCardFragment", "codeRange": {"start": {"row": 1, "column": 14, "index": 25}, "end": {"row": 1, "column": 14, "index": 25}, "codeIndex": -1}}
+            }]
+        }]
+    }]
+}

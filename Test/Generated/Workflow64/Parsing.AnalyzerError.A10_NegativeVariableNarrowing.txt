@@ -1,0 +1,76 @@
+﻿========================================================
+Original
+========================================================
+module M;
+using system::*;
+
+var y : Int32 = 7;
+
+var x : Int8 = (-y);
+
+========================================================
+Printed
+========================================================
+module M;
+using system::*;
+
+var y : Int32 = 7;
+
+var x : Int8 = (-y);
+
+========================================================
+Errors
+========================================================
+Line: 5, Column: 16, Message: A10: Expression of type "system::Int32" cannot implicitly convert to "system::Int8".
+========================================================
+AST
+========================================================
+{
+    "$ast": { "type": "Module", "codeRange": {"start": {"row": 0, "column": 0, "index": 0}, "end": {"row": 4, "column": 17, "index": 68}, "codeIndex": -1}},
+    "declarations": [{
+        "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 3, "column": 0, "index": 31}, "end": {"row": 3, "column": 17, "index": 48}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "y", "codeRange": {"start": {"row": 3, "column": 4, "index": 35}, "end": {"row": 3, "column": 4, "index": 35}, "codeIndex": -1}},
+        "expression": {
+            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 3, "column": 16, "index": 47}, "end": {"row": 3, "column": 16, "index": 47}, "codeIndex": -1}},
+            "value": { "value": "7", "codeRange": {"start": {"row": 3, "column": 16, "index": 47}, "end": {"row": 3, "column": 16, "index": 47}, "codeIndex": -1}}
+        },
+        "type": {
+            "$ast": { "type": "ReferenceType", "codeRange": {"start": {"row": 3, "column": 8, "index": 39}, "end": {"row": 3, "column": 12, "index": 43}, "codeIndex": -1}},
+            "name": { "value": "Int32", "codeRange": {"start": {"row": 3, "column": 8, "index": 39}, "end": {"row": 3, "column": 12, "index": 43}, "codeIndex": -1}}
+        }
+    }, {
+        "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 4, "column": 0, "index": 51}, "end": {"row": 4, "column": 17, "index": 68}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "x", "codeRange": {"start": {"row": 4, "column": 4, "index": 55}, "end": {"row": 4, "column": 4, "index": 55}, "codeIndex": -1}},
+        "expression": {
+            "$ast": { "type": "UnaryExpression", "codeRange": {"start": {"row": 4, "column": 15, "index": 66}, "end": {"row": 4, "column": 16, "index": 67}, "codeIndex": -1}},
+            "op": "Negative",
+            "operand": {
+                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 4, "column": 16, "index": 67}, "end": {"row": 4, "column": 16, "index": 67}, "codeIndex": -1}},
+                "name": { "value": "y", "codeRange": {"start": {"row": 4, "column": 16, "index": 67}, "end": {"row": 4, "column": 16, "index": 67}, "codeIndex": -1}}
+            }
+        },
+        "type": {
+            "$ast": { "type": "ReferenceType", "codeRange": {"start": {"row": 4, "column": 8, "index": 59}, "end": {"row": 4, "column": 11, "index": 62}, "codeIndex": -1}},
+            "name": { "value": "Int8", "codeRange": {"start": {"row": 4, "column": 8, "index": 59}, "end": {"row": 4, "column": 11, "index": 62}, "codeIndex": -1}}
+        }
+    }],
+    "moduleType": "Module",
+    "name": { "value": "M", "codeRange": {"start": {"row": 0, "column": 7, "index": 7}, "end": {"row": 0, "column": 7, "index": 7}, "codeIndex": -1}},
+    "paths": [{
+        "$ast": { "type": "ModuleUsingPath", "codeRange": {"start": {"row": 1, "column": 0, "index": 11}, "end": {"row": 1, "column": 15, "index": 26}, "codeIndex": -1}},
+        "items": [{
+            "$ast": { "type": "ModuleUsingItem", "codeRange": {"start": {"row": 1, "column": 6, "index": 17}, "end": {"row": 1, "column": 11, "index": 22}, "codeIndex": -1}},
+            "fragments": [{
+                "$ast": { "type": "ModuleUsingNameFragment", "codeRange": {"start": {"row": 1, "column": 6, "index": 17}, "end": {"row": 1, "column": 11, "index": 22}, "codeIndex": -1}},
+                "name": { "value": "system", "codeRange": {"start": {"row": 1, "column": 6, "index": 17}, "end": {"row": 1, "column": 11, "index": 22}, "codeIndex": -1}}
+            }]
+        }, {
+            "$ast": { "type": "ModuleUsingItem", "codeRange": {"start": {"row": 1, "column": 14, "index": 25}, "end": {"row": 1, "column": 14, "index": 25}, "codeIndex": -1}},
+            "fragments": [{
+                "$ast": { "type": "ModuleUsingWildCardFragment", "codeRange": {"start": {"row": 1, "column": 14, "index": 25}, "end": {"row": 1, "column": 14, "index": 25}, "codeIndex": -1}}
+            }]
+        }]
+    }]
+}

@@ -1,0 +1,60 @@
+﻿========================================================
+Original
+========================================================
+module M;
+using system::*;
+
+var x : Int64 = (-9223372036854775809);
+
+========================================================
+Printed
+========================================================
+module M;
+using system::*;
+
+var x : Int64 = (-9223372036854775809);
+
+========================================================
+Errors
+========================================================
+Line: 4, Column: 17, Message: A13: Integer literal "-9223372036854775809" out of range.
+========================================================
+AST
+========================================================
+{
+    "$ast": { "type": "Module", "codeRange": {"start": {"row": 0, "column": 0, "index": 0}, "end": {"row": 3, "column": 36, "index": 67}, "codeIndex": -1}},
+    "declarations": [{
+        "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 3, "column": 0, "index": 31}, "end": {"row": 3, "column": 36, "index": 67}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "x", "codeRange": {"start": {"row": 3, "column": 4, "index": 35}, "end": {"row": 3, "column": 4, "index": 35}, "codeIndex": -1}},
+        "expression": {
+            "$ast": { "type": "UnaryExpression", "codeRange": {"start": {"row": 3, "column": 16, "index": 47}, "end": {"row": 3, "column": 35, "index": 66}, "codeIndex": -1}},
+            "op": "Negative",
+            "operand": {
+                "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 3, "column": 17, "index": 48}, "end": {"row": 3, "column": 35, "index": 66}, "codeIndex": -1}},
+                "value": { "value": "9223372036854775809", "codeRange": {"start": {"row": 3, "column": 17, "index": 48}, "end": {"row": 3, "column": 35, "index": 66}, "codeIndex": -1}}
+            }
+        },
+        "type": {
+            "$ast": { "type": "ReferenceType", "codeRange": {"start": {"row": 3, "column": 8, "index": 39}, "end": {"row": 3, "column": 12, "index": 43}, "codeIndex": -1}},
+            "name": { "value": "Int64", "codeRange": {"start": {"row": 3, "column": 8, "index": 39}, "end": {"row": 3, "column": 12, "index": 43}, "codeIndex": -1}}
+        }
+    }],
+    "moduleType": "Module",
+    "name": { "value": "M", "codeRange": {"start": {"row": 0, "column": 7, "index": 7}, "end": {"row": 0, "column": 7, "index": 7}, "codeIndex": -1}},
+    "paths": [{
+        "$ast": { "type": "ModuleUsingPath", "codeRange": {"start": {"row": 1, "column": 0, "index": 11}, "end": {"row": 1, "column": 15, "index": 26}, "codeIndex": -1}},
+        "items": [{
+            "$ast": { "type": "ModuleUsingItem", "codeRange": {"start": {"row": 1, "column": 6, "index": 17}, "end": {"row": 1, "column": 11, "index": 22}, "codeIndex": -1}},
+            "fragments": [{
+                "$ast": { "type": "ModuleUsingNameFragment", "codeRange": {"start": {"row": 1, "column": 6, "index": 17}, "end": {"row": 1, "column": 11, "index": 22}, "codeIndex": -1}},
+                "name": { "value": "system", "codeRange": {"start": {"row": 1, "column": 6, "index": 17}, "end": {"row": 1, "column": 11, "index": 22}, "codeIndex": -1}}
+            }]
+        }, {
+            "$ast": { "type": "ModuleUsingItem", "codeRange": {"start": {"row": 1, "column": 14, "index": 25}, "end": {"row": 1, "column": 14, "index": 25}, "codeIndex": -1}},
+            "fragments": [{
+                "$ast": { "type": "ModuleUsingWildCardFragment", "codeRange": {"start": {"row": 1, "column": 14, "index": 25}, "end": {"row": 1, "column": 14, "index": 25}, "codeIndex": -1}}
+            }]
+        }]
+    }]
+}
