@@ -2,92 +2,116 @@
 
 # PROBLEM DESCRIPTION
 
-# Fix unary minus and let bindings in the Workflow compiler
+# Make Workflow membership tests non-associative
 
-Reproduce each issue separately on the current checkout and add a regression at the failing layer. Keep the original input, record the diagnostic or incorrect behavior, then verify the corrected behavior and the controls below. Both issues are listed under **Known Issues** in `<Workflow repo>/TODO.md`.
+Give `in` and `not in` one place in the expression ladder. In `x in xs and ready` the final `and` belongs to the caller. To test membership in the result of a conditional, write `x in (ok ? xs : ys)`. The grammar should express both decisions so a printer can derive them from the operand rules.
 
-Keep this task in Workflow. **Do not modify or regenerate the Workflow parser in VlppParser2**, including its grammar, generated files and test fixtures under `<VlppParser2 repo>/Test/Source/BuiltIn-Workflow`. The separate trace execution bug is tracked in `<VlppParser2 repo>/TODO_TASK.md`.
+Keep this task in Workflow. **Do not edit or regenerate the Workflow parser, grammar or fixtures under `<VlppParser2 repo>/Test/Source/BuiltIn-Workflow`.** That copy preserves the reproducers for the separate parser failure tracked in `<VlppParser2 repo>/TODO_TASK.md`.
 
-## 1. Preserve the expected numeric type under unary minus
+## 1. Move the production and restrict both operands
 
-In a module beginning with `module M; using system::*;` compile each of these initializers independently. A previous Debug x64 run produced the following results.
+- [ ] In `<Workflow repo>/Source/Parser/Syntax/Syntax/Expressions.txt` remove this clause from `_ExpPrimitive`.
 
-| Declaration | Observed | Required |
-| --- | --- | --- |
-| `var x : Int8 = 7;` | Compiles | Keep the positive control. |
-| `var x : Int8 = -7;` | A10 converting `Int64` to `Int8` | Compile with type `Int8` and value `-7`. |
-| `var x = (-7) of Int8;` | Same A10 | Apply the type to the complete negative literal. |
-| `var x : Single = -7.0;` | A10 converting `Double` to `Single` | Compile with type `Single` and value `-7.0`. |
-| `var x : Int8 = -128;` | A10 | Accept the minimum signed value. |
-| `var x : Int8 = -129;` | A10 | Reject the out-of-range value. Also reject positive `128`. |
-| `var x = -7 of Int8;` | Compiles | Preserve the parse `-(7 of Int8)`. |
-| `var x = -128 of Int8;` | A13 on `128` | Preserve the range check on the explicitly typed positive operand. |
-| `var x = -7 as Int8;` | A12 | Keep the weak-cast restriction. `as` requires a pointer or nullable value type. |
+```text
+    ::= _ExpPrimitive : element _SetTestingOperator _Expression : collection as SetTestingExpression
+```
 
-- [ ] Trace the unary visitor in `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic_Expression.cpp`. It currently calls `GetExpressionType(manager, node->operand, 0)`. Check how the assignment or `of` context reaches literal resolution, how the result is cached and where numeric ranges are checked.
-- [ ] Resolve a negative literal in its expected signed or floating type. Check the signed value as a whole so the extra negative endpoint is representable. Avoid overflowing an intermediate positive value, including at the widest signed width. Keep the sign on the unary node and the magnitude in the appropriate integer or floating token.
-- [ ] Preserve unconstrained literal inference, the existing rules for nonliteral operands, rejection of unary minus on unsigned operands and ordinary implicit-conversion checks. Adding a general narrowing conversion would mask genuine errors.
-- [ ] Test the numeric limits, expression type and evaluated result in the VM and generated C++. Exercise both 32-bit and 64-bit target data. Include the explicit `(-128) of Int8` counterpart to `-128 of Int8`. Check the literal and unary emitters if either backend disagrees with analysis.
+- [ ] Insert the new clause immediately after `!_ExpPrimitive` in `_Exp0`. Keep all existing prefix alternatives.
 
-This issue occurs in parsed source. In `(-7) of Int8`, the expected type applies to the whole unary expression. In `-7 of Int8`, it applies to `7` before negation. Preserve both parse trees. Compiler-built literals may already store `"-7"` in a single token. Leave those producers unchanged.
+```text
+_Exp0
+    ::= !_ExpPrimitive
+    ::= _ExpPrimitive : element _SetTestingOperator _ExpPrimitive : collection as SetTestingExpression
+    ::= "+" _Exp0 : operand as UnaryExpression {op = Positive}
+    ...
+```
 
-### DETAILS
+- [ ] Preserve `_SetTestingOperator`, the `In` and `NotIn` enum assignments, `element` and `collection`, the public `_Expression` entry and the AST schema. Keep the grouping clause `"(" !_Expression ")"` in `_ExpPrimitive`. The two operand slots accept the same syntactic forms. The analyzer still determines which types support membership.
+- [ ] Regenerate the Workflow parser using `<Tools repo>/Tools/GlrParserGen.exe` with the resolved absolute path to `<Workflow repo>/Source/Parser/Syntax/Parser.xml`. Follow `<Workflow repo>/Project.md`. Review the generated changes and leave imported libraries untouched.
 
-- Limit contextual handling to unary minus directly over a numeric literal. An intervening `of` or cast resolves its own operand. In `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic.cpp`, `GetExpressionType` can return the requested type even after reporting an error. Check the diagnostics and the unary node's actual `expressionResolvings` entry. Keep the operand and unary resolutions consistent without resolving either node twice.
-- Preserve integer `-0`. The signed deserializer in `<Workflow repo>/Import/VlppReflection.h` uses `wtoi64_test` in `<Workflow repo>/Import/Vlpp.cpp`, which converts zero back to `"0"` and rejects the spelling `"-0"`.
-- Trace both emitters for signed minima. `<Workflow repo>/Source/Emitter/WfEmitter_Expression.cpp` deserializes the positive token before negating it. For a minimum, load the checked signed value directly. In `<Workflow repo>/Source/Cpp/WfCpp_Expression.cpp`, keep the result in the resolved type after C++ integer promotion and use a representable expression such as `(-9223372036854775807LL - 1)` for the `Int64` minimum.
-
-### VERIFICATION
-
-- [ ] Check unconstrained `-7` (`Int32` on x86, `Int64` on x64) and `-7.0` (`Double` on both). Check `-0` and `127` as `Int8` and both `-7` and `-7.0` as `Single`.
-- [ ] Check the minimum of each signed width from `Int8` through `Int64`. Include `var n : int = -2147483648;` to exercise a minimum on x86 and an ordinary value on x64. Verify the two C++ outputs still merge.
-- [ ] Box the expression directly with `var boxed : object = (-7) of Int8;`. Check `boxed is Int8` and the unboxed value. An intermediate `Int8` variable could hide a promoted result. Repeat for `(-128) of Int8` and keep `OpNegative=-1, -2, -4, -8` passing.
-- [ ] Isolate each failure and check the offending expression. `<Workflow repo>/Test/UnitTest/CompilerTest_LoadAndCompile/TestAnalyzer.cpp` checks only the first error code against the filename prefix.
-  - A13 for `-129` and `128` in an `Int8` context, `-9223372036854775809` in an `Int64` context and the positive operand of `-128 of Int8`.
-  - A16 for `-(7 of UInt8)`, A12 for `-7 as Int8` and A10 when assigning the negation of an `Int32` variable to `Int8`.
-
-## 2. Keep a let-bound name in scope in a property binding
-
-The reported property value `let X = Y in (F(X.a.b.c))` produces `X does not exist in the current scope`. The historical comparison `F((let X = Y.a.b).c)` omits the `in (...)` required by the current grammar. Use legal controls to separate syntax, scope resolution and binding expansion.
-
-- [ ] Construct observable objects for the `Y.a.b.c` chain, a function `F` accepting the leaf type and a destination property of the result type. There must be no surrounding symbol named `X`. Exercise the original property binding and its Workflow form `bind(let X = Y in (F(X.a.b.c)))`.
-- [ ] Compare plain `let X = Y in (F(X.a.b.c))`, `bind(F(Y.a.b.c))` and `bind(F((let X = Y.a.b in (X)).c))`. If the standalone Workflow case passes, trace the expression generated for the actual property binding before deciding which layer needs a fix.
-- [ ] Locate the first stage that loses the reference. Check the original lexical scope, dependency collection, renaming and replacement of cached expressions in `<Workflow repo>/Source/Analyzer/WfAnalyzer_ExpandBindExpression.cpp`. Verify that each copied use still resolves to its intended declaration or cached value. A reference to `X` outside the let body must still fail.
-- [ ] Check both the initial value and updates. Change `c`, replace an intermediate object and then change the new leaf. The bound result must follow the new chain. Changes to the detached object or after closing the subscription must produce no further updates.
-- [ ] Use `<Workflow repo>/Test/Resources/Codegen/BindLet.txt` and `<Workflow repo>/Test/Resources/Codegen/BindChainedObserve.txt` as examples. Preserve their indexed results. Add a focused regression for the failing shape and compare the observed values and callbacks in the VM and generated C++.
-
-Register executable cases in `<Workflow repo>/Test/Resources/IndexCodegen.txt` and expected semantic failures in `<Workflow repo>/Test/Resources/IndexAnalyzerError.txt` following `<Workflow repo>/.github/Rules/new-sample.md`.
+Both changes matter. Restricting `collection` stops it from taking a following binary operator. Moving the result out of `_ExpPrimitive` prevents a second bare membership test or postfix call from taking the result as its receiver. In `x in f(y)` the call belongs to the collection. A call on the test itself requires `(x in f)(y)`.
 
 ### DETAILS
 
-- Reproduce the property wrapper inside Workflow. For an `int` destination, `<GacUI repo>/Source/Compiler/GuiInstanceLoader_PredefinedInstanceBinders.cpp` applies the getter type to the entire parsed value before binding. Test `bind((let X = Y in (F(X.a.b.c))) of int)` alongside the bare binding.
-- Keep the fully observable chain and try the same input with a stable `a` declared `{not observe}` and no `aChanged` event. Keep `b` and `c` observable. With observable `a`, the first receiver `X` can resolve through the rename to cached `Y`. Otherwise the first receiver cached for `b` is `X.a`. Check whether `CreateBindCacheAssignStatement` copies a free `X` into `Open()` when `Y` has no cache entry.
-- Confirm that parsing succeeds and the original `X` resolves to the let declaration before inspecting the expanded subscription. Check cache assignments, callbacks and the activator when the analyzer rebuilds their scopes. Preserve symbol identity and dependency order. If all forms already pass, record the controls and retain the regression without a speculative compiler change.
+Postfix operators bind more tightly than membership. Membership binds more tightly than prefix operators because each prefix consumes another `_Exp0`. Parentheses admit a full expression in either operand without adding a node to the tree.
 
 ### VERIFICATION
 
-- [ ] Use `F(n) = n + 10`, initial `c = 1` and a destination initialized to `0`. The plain let must evaluate to `11`. Attach `ValueChanged` before opening each subscription. Record every callback, cast the value to `int` and assign it only if the destination differs.
-- [ ] Follow the `Open()`, `Update()` sequence in `<GacUI repo>/Source/Application/Controls/GuiInstanceRootObject.cpp`. Run the steps below for each binding on both chains. Require exactly `[11][12][13][14]` with no further manual updates.
+- [ ] Check that `in` and `not in` share a single production for `SetTestingExpression`. Expect the parser tables in `<Workflow repo>/Source/Parser/Generated/WorkflowParser.cpp` to change. The lexer, public parser signatures and AST fields should stay unchanged.
+- [ ] Check that the final Workflow build regenerates the same parser from the edited grammar. Leave dependency refresh to the build script. Verify that the separate built-in Workflow fixtures retain their original grammar.
 
-| Step | New callback | Destination |
-| --- | --- | --- |
-| Call `Open()`. | None | 0 |
-| Call `Update()` once. | 11 | 11 |
-| Set `c` to 2. | 12 | 12 |
-| Replace `Y.a.b` with an object whose `c` is already 3. | 13 | 13 |
-| Set the detached object's `c` to 9. | None | 13 |
-| Set the new object's `c` to 4. | 14 | 14 |
-| Call `Close()` and set the new object's `c` to 5. | None | 14 |
+## 2. Check the parse tree and diagnostics
 
-- [ ] In a separate `F2_...` sample, use `X` in a statement after a valid let and verify that only the out-of-scope use fails.
-- [ ] For both issues keep the new Codegen entries enabled in the VM and all three C++ suites. The x64 compiler generates both target datasets. Confirm actual Win32 and x64 execution in the full build below.
+- [ ] Add focused tests in `<Workflow repo>/Test/UnitTest/CompilerTest_LoadAndCompile/TestSamples.cpp`. Follow the variant extraction tests for `ParseExpression`, `glr::InstallDefaultErrorMessageGenerator` and handler removal. Compare concrete node kinds, operator enums, child order and names. Require no diagnostics on accepted input. Exercise representative cases inside a module initializer as well.
+- [ ] Check the following shapes. `In` and `NotIn` below denote `WfSetTestingExpression` with the corresponding `test`. These are syntax tests. A call on a Boolean or arithmetic on a membership result need not type-check.
+
+| Input | Expected parse |
+| --- | --- |
+| `a in b and c`, `(a in b and c)` | `And(In(a,b),c)` |
+| `a not in b or c` | `Or(NotIn(a,b),c)` |
+| `a in (b and c) and d` | `And(In(a,And(b,c)),d)` |
+| `a in b * c + d * e` | `Add(Mul(In(a,b),c),Mul(d,e))` |
+| `a + b in c`, `(a + b) in c` | `Add(a,In(b,c))` and `In(Add(a,b),c)` respectively |
+| `a in f(b).items[i]` | The call, member access and index all belong to `collection`. |
+| `(a in f)(b)` | The call has `In(a,f)` as its function. |
+| `not a in b`, `-a in b`, `(-a) in b` | `Not(In(a,b))`, `Negative(In(a,b))` and `In(Negative(a),b)` |
+| `x in ok ? xs : ys`, `x in (ok ? xs : ys)` | The test is the condition in the first tree. The conditional is the collection in the second. |
+| `x in (cast int[] v)` | The collection is a strong cast. |
+| `(a in b) in flags`, `a in (b not in c)` | Explicit left and right nesting both parse. |
+| `x not in range [lo, hi)`, `x in {1 2 3} of int[]` | Preserve the mixed range boundaries and the typed constructor respectively. |
+
+- [ ] Require a normal syntax diagnostic and no escaping exception for `a in b in c`, all combinations of `in` and `not in` in that chain, `a in (b in c in d) * e`, `x in cast int[] v` and missing operands. A recovered tree with errors does not count as a successful parse.
+- [ ] Keep controls for `variant in value` (`VariantExtract`), `let x = a in (x)` and `for (x in xs) {}`. They have their own uses of `in`. This change resolves the infix chain and leaves delimiter conflicts in other productions for separate analysis.
+
+### DETAILS
+
+The loop over indexed legal samples in `TestSamples.cpp` checks only for a non-null node. In the focused tests use `GetWorkflowParser()`, a fresh diagnostic list for each parse and the public helpers in `<Workflow repo>/Source/Parser/WfExpression.cpp`. Remove the handler before checking the result. Let internal parser exceptions fail the test.
+
+### VERIFICATION
+
+- [ ] Run both inputs from `<VlppParser2 repo>/TODO_TASK.md` through `ParseExpression` and through `ParseModule` in `module M; var x = ...;`. For `a in b * c + d * e` check the tree in the table both directly and in the variable's initializer (`WfVariableDeclaration::expression`). For `a in (b in c in d) * e` require a syntax diagnostic from both entry points. As a control, `a in (b in (c in d)) * e` must parse as `Mul(In(a,In(b,In(c,d))),e)`.
+- [ ] Test missing operands separately with `in xs`, `not in xs`, `x in` and `x not in`. Reject `x in -y` and accept `x in (-y)`. For each rejection check that the parser reports invalid or incomplete input.
+- [ ] Check `variant in x in xs` as `VariantExtract(In(x,xs))` and `(variant in x) in xs` as `In(VariantExtract(x),xs)`. Verify the let variable and body separately. Use `ParseStatement` for the loop and check a forward `WfForEachStatement` over `xs` with an empty block.
+- [ ] Assert `And(And(ready,In(x,xs)),enabled)` directly. The Boolean result alone cannot distinguish the two groupings of `and`.
+
+## 3. Preserve existing programs and printed trees
+
+- [ ] Audit membership uses in Workflow sources, samples and generated inputs. When an existing program needs a non-primitive operand, group that operand at its source. Check the intended binding before changing a baseline. Record the precedence update for the manual maintained in `<WebsiteSource repo>/packages/website-doc2/src/articles/workflow/lang/expr_precedences.xml`.
+- [ ] Exercise `<Workflow repo>/Test/Resources/Expression/SetIn.txt` and `<Workflow repo>/Test/Resources/Expression/SetNotIn.txt`, plus `<Workflow repo>/Test/Resources/Codegen/ElementInSet.txt` and `<Workflow repo>/Test/Resources/Codegen/VariantSetMembership.txt`. Verify collection, range and variant behavior, including evaluation counts, in the VM and generated C++. Include a Boolean expression such as `ready and x in xs and enabled` and a conditional collection with both branch values. Retain the analyzer's negative tests for invalid operand types.
+- [ ] In `<Workflow repo>/Source/Parser/WfExpression.cpp` make `Visit(WfSetTestingExpression*)` and `Visit(WfIfExpression*)` each write one pair of parentheses around the entire expression, inside the existing `BeforePrint` and `AfterPrint` calls. Use the same fixed policy as unary and non-index binary expressions. No precedence analysis is needed in the handwritten printer. Wrapping just the membership test would still turn `x in (ok ? xs : ys)` into `(x in ok ? xs : ys)`, where the test becomes the condition.
+- [ ] Parse, copy, print and reparse the cases below through both `WfPrint` writer overloads. Check the fixed spellings and compare trees independently of source ranges. Review the expected output changes even for standalone tests and conditionals.
+
+| Input | Handwritten `WfPrint` output |
+| --- | --- |
+| `x in xs`, `x not in xs` | `(x in xs)`, `(x not in xs)` |
+| `ok ? xs : ys` | `(ok ? xs : ys)` |
+| `x in (ok ? xs : ys)` | `(x in (ok ? xs : ys))` |
+| `x in ok ? xs : ys` | `((x in ok) ? xs : ys)` |
+| `(a in b) in flags` | `((a in b) in flags)` |
+| `a in (b not in c)` | `(a in (b not in c))` |
+| `(a in f)(b)` | `(a in f)(b)` |
+
+### DETAILS
+
+The manual still lists both membership operators at precedence 1 and describes the collection as a full expression. In a separate WebsiteSource update, place non-associative membership between postfix and prefix operators. Both operands require precedence 1. Show explicit grouping for nested tests.
+
+Keep the printing checks scoped to the table above. Two existing behaviors in `WfExpression.cpp` affect other syntax examples. The unary visitor emits `!` for `not`, and the range visitor chooses the closing delimiter from `beginBoundary`. Check unary negation and mixed boundaries directly on the parsed nodes.
+
+### VERIFICATION
+
+- [ ] Load `SetIn` and `SetNotIn` as syntax fixtures and check the operator and both names. For each printer case compare the original, `CopyExpression(expression, false)` and both diagnostic-free reparses. Use the compact JSON visitor in `TestSamples.cpp` with node types enabled and both range flags disabled. Require the exact spelling again on a second print.
+- [ ] Give `glr::ParsingWriter` a `glr::ParsingGeneratedLocationRecorder` as in `<Workflow repo>/Source/Emitter/WfEmitter_Assembly.cpp`. In `(x in (ok ? xs : ys))` the inclusive membership span must cover the full output and the conditional span exactly `(ok ? xs : ys)`. In `(a in f)(b)` the membership span ends before the argument list.
+- [ ] Add a focused Codegen sample and register it in `<Workflow repo>/Test/Resources/IndexCodegen.txt` following `<Workflow repo>/.github/Rules/new-sample.md`. Check a hit, a miss and each disabled guard with side-effect-free Boolean operands. The VM evaluates both sides of `and` while generated C++ uses `&&`. For `lo < hi`, verify that `range [lo, hi)` includes `lo` and excludes `hi`.
+- [ ] Test `NextElement() in (ok ? HitList() : MissList())` separately. Return the same element each time and include it only in `HitList()`. For both values of `ok`, the result must equal `ok`. Check one element evaluation, one call to the selected function and zero calls to the other function per test.
+- [ ] Preserve the indexed results for `ElementInSet` and `VariantSetMembership`. The latter has 61 checks and both evaluation counters reach 1 then 2. For the `A14_SetTesting*`, `A18_SetTesting*`, `A14_VariantSet*`, `A18_VariantSet*`, `J1_VariantSetMembership` and `J1_VariantNotInRange` cases in `<Workflow repo>/Test/Resources/IndexAnalyzerError.txt`, require successful parsing followed by the indexed semantic error code.
+- [ ] Inspect `Parsing.Codegen.*.txt` and `Assembly.Codegen.*.txt` under `<Workflow repo>/Test/Generated/Workflow{32,64}`. Include the range test built by `<Workflow repo>/Source/Analyzer/WfAnalyzer_ExpandNewCoroutineExpression.cpp` in `CoRawCoroutine` and the standalone conditional in `NamedLambda`. Expect grouping changes in printed text and instruction comments. Check instructions and runtime results separately.
 
 ## Acceptance
 
 Run both stages for this task, in order, on the final implementation. Record the commands, configurations and results. If a fix changes the implementation, repeat the affected tests and the final build.
 
 1. **Pass the full Debug x64 unit tests.** Follow `<Workflow repo>/Project.md` and the repository build and execution wrappers for `<Workflow repo>/Test/UnitTest/UnitTest.sln`.
-   - Build and run `LibraryTest`. Refresh `CompilerTest_GenerateMetadata` when required by the project instructions, including the Win32 metadata needed for the 32-bit target. Run `CompilerTest_LoadAndCompile` on x64 and check both target outputs. Rebuild after generated C++ changes.
+   - Build and run `LibraryTest`. Refresh metadata with `CompilerTest_GenerateMetadata` for Win32 and x64 after parser regeneration. Run `CompilerTest_LoadAndCompile` on x64 and check both target outputs. Rebuild after generated C++ changes.
    - Run `RuntimeTest`, `CppTest`, `CppTest_Metaonly` and `CppTest_Reflection`. Run the Debug x64 `RpcStdioTest_Driver` with its matching `RpcStdioTest_Service` through `<Workflow repo>/Test/StartRpcStdio.ps1` using `<Workflow repo>/Test/StartRpcStdio_SharedMemspSkipList.txt`. Run `<Workflow repo>/Test/TypeScript/prepare.ps1` followed by `npm run build` in `<Workflow repo>/Test/TypeScript`.
    - Inspect failures, diagnostics and generated differences. Regenerate artifacts through the owning tools and verify the reason for each baseline change.
 2. **Then pass `<Tools repo>/Tools/Build.ps1 -Project Workflow`** without `-Fast`. Invoke the script with `&` and its resolved absolute path. Verify the complete run succeeds, including dependency import, parser regeneration, tests and release. A passing Debug run alone leaves the task open.
@@ -98,110 +122,21 @@ Run both stages for this task, in order, on the final implementation. Record the
 
 # TEST [CONFIRMED]
 
-- Compile each declaration in its own module with the requested prefix. Record diagnostics and actual literal and unary resolutions for both target widths. Check the original signs, magnitude tokens, precedence and bounds. Require one diagnostic at the offending expression in each invalid sample.
-- Parse the plain let, direct chain, inner let, bare binding and getter-typed property binding independently for each form of `a`. Check the owner of the original `X`, then inspect generated caches, handler changes and the activator. Verify the scope error after the valid let independently.
-- Require the indexed numeric values and direct box types, plain result 11, exact callback traces and destination after each step. Run both VM and generated C++ on Win32 and x64, compare the two target outputs and their merge, preserve existing controls, then verify stdio, TypeScript and the complete Workflow build.
+- Exercise the two ambiguity reproducers through both public entry points, including the variable initializer in `module M; var x = ...;`. Record the old behavior. Require the specified arithmetic tree, a syntax diagnostic for the nested bare chain and a successful explicitly grouped control. Remove the diagnostic handler after each parse. A recovered node does not excuse a diagnostic on valid input.
+- Compare node types, operators, identifiers and ordered children across the precedence table, fixtures, variant, let and loop controls. Check invalid tokens and incomplete input separately, with no internal exceptions.
+- For the eight printing cases, compare compact typed JSON without ranges across originals, copies and both reparses. Require exact text twice from both writers and inclusive generated ranges for the conditional, membership and call.
+- Run the indexed analyzer failures and executable samples, including a new guard, half-open range and conditional evaluation regression. Check both targets' printed logs and instruction listings independently, then the VM and three generated C++ configurations, matching stdio pairs and TypeScript.
+- Require both Debug verification and the full Workflow build. Compare the regenerated parser with the Debug input, inspect generated and release differences, and confirm the separate fixture remains intact.
 
-### Reproduction at `6aa60a4ba`
+### Reproduction on `63b1027a7`
 
-Built Debug Win32 and x64. LibraryTest passed 21/21 and CompilerTest_GenerateMetadata passed 2/2 on each. A temporary diagnostic pass in `<Workflow repo>/Test/UnitTest/CompilerTest_LoadAndCompile/TestAnalyzer.cpp` used the shared parser, separate modules and a cleared scope manager for each input. Debug x64 CompilerTest_LoadAndCompile completed both target passes (876/876 including the probe). The probe recorded failures without stopping at the first one. Replacing the probe with assertions and rebuilding produced exit 3 on the first x86 `Int8 = -7` check. The compiler cleans output folders before this check. Only inputs and the investigation are included in this checkpoint.
+From `<Workflow repo>/Test/UnitTest` with `$s` resolved to `<Workflow repo>/.github/Scripts`, ran `& "$s/copilotBuild.ps1" -Configuration Debug -Platform x64` and `& "$s/copilotExecute.ps1" -Mode UnitTest -Configuration Debug -Platform x64 -Executable $name` for LibraryTest and CompilerTest_LoadAndCompile. LibraryTest passed 21/21. A temporary probe in `<Workflow repo>/Test/UnitTest/CompilerTest_LoadAndCompile/TestSamples.cpp` recorded the exceptions separately so that one failure could not hide another. Both target passes reported 888/888 including the probe. Each of these calls escaped the parser with zero reported diagnostics.
 
-| Original declaration after `module M; using system::*;` | x86 | x64 |
+| Input | ParseExpression | ParseModule with the same initializer |
 | --- | --- | --- |
-| `var x : Int8 = 7;`, `var x : Int8 = 127;` | Int8 | Int8 |
-| `var x : Int8 = -7;`, `var x = (-7) of Int8;` | A10 Int32 to Int8 | A10 Int64 to Int8 |
-| `var x : Int8 = -0;`, `var x : Int8 = -128;`, `var x = (-128) of Int8;`, `var x : Int8 = -129;` | A10 Int32 to Int8 | A10 Int64 to Int8 |
-| `var x : Single = -7;` | A10 Int32 to Single | A10 Int64 to Single |
-| `var x : Single = -7.0;` | A10 Double to Single | A10 Double to Single |
-| `var x = -7;`, `var x = -7.0;` | Int32, Double | Int64, Double |
-| `var x : Int16 = -32768;` | A10 Int32 to Int16 | A10 Int64 to Int16 |
-| `var x : Int32 = -2147483648;` | A13 on 2147483648 | A10 Int64 to Int32 |
-| `var n : int = -2147483648;` | A13 on 2147483648 | Int64 |
-| `var x : Int64 = -9223372036854775808;`, `var x : Int64 = -9223372036854775809;` | A13 on magnitude | A13 on magnitude |
-| `var x = -7 of Int8;` | Int8 | Int8 |
-| `var x = -128 of Int8;`, `var x : Int8 = 128;` | A13 on 128 | A13 on 128 |
-| `var x = -7 as Int8;`, `var x = -(7 of UInt8);` | A12, A16 | A12, A16 |
-| `var y : Int32 = 7; var x : Int8 = -y;` | A10 Int32 to Int8 | A10 Int32 to Int8 |
+| `a in b * c + d * e` | Execution range starts past its end, traces 107 and 48 | Same failure, traces 114 and 55 |
+| `a in (b in c in d) * e` | Missing ambiguity branches, `1@0..141@-0` | Same failure, `8@0..148@-1` |
 
-In `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic.cpp`, conversion filtering drops the rejected unary resolution, although the returned type can still be the requested one. The operand entry shows the default numeric type. The inference wrapper in `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic_Expression.cpp` forwards its own target, then the unary visitor discards it.
+The original parser accepted `x in -y` through both entry points. The printer emitted `x in xs`, `ok ? xs : ys` and `x in ok ? xs : ys` for the simple test, standalone conditional and conditional collection respectively. It lost the grouping of the last input.
 
-All ten binding inputs parsed on both targets. The five forms with observable `a` and the plain, direct and inner-let controls with stable `a` compiled. Both `bind(let X = Y in (F(X.a.b.c)))` and `bind((let X = Y in (F(X.a.b.c))) of int)` with stable `a` produced `F2: Symbol "X" does not exist in the current scope.` The original reference's symbol had a let creator in every case. The printed subscription assigned `<bind-cache>0 = (X.a ?? null of (::Parent^))` in `Open()`. Because only `b` and `c` have events, the first cached parent was `X.a`. No cache for `Y` existed to replace `X`. The next cache correctly read `<bind-cache>0.b`.
-
-The wrapper and opening order match `<GacUI repo>/Source/Compiler/GuiInstanceLoader_PredefinedInstanceBinders.cpp` and `<GacUI repo>/Source/Application/Controls/GuiInstanceRootObject.cpp`. No change outside Workflow is needed.
-
-# PROPOSALS
-
-- No.1 Resolve signed literals before emission and preserve let scope during binding expansion [CONFIRMED]
-
-## No.1 Resolve signed literals before emission and preserve let scope during binding expansion
-
-Resolve a direct numeric operand in the signed or floating context of unary minus. Validate a signed integer using its signed decimal spelling, including the asymmetric endpoint, and normalize integer zero only for deserialization. Keep the parsed magnitude unchanged. Record the actual operand type once and let the ordinary expression resolver record the unary type. Keep the ordinary path for nonliteral operands, casts, inner inference expressions and unsigned operands. For minima, emit the signed value without first converting its magnitude to the resolved signed type. Generate compatible source on both targets and restore the result type after C++ promotion.
-
-During dependency collection associate references with initializers by resolved symbol, limited to lets inside the binding. Preserve existing cache hits and observation order. When copying a receiver outside its declaring let, follow an uncached alias to the initializer. Preserve references to variables retained in the copied let body and ordinary captures from outside the binding. Validate the generated scopes and subscriptions through both backends.
-
-### CODE CHANGE
-
-- In `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic_Expression.cpp` select a direct negative integer's type and validate the complete value with its serializer. Pass the floating context to the ordinary literal resolver. Report signed overflow on the whole unary expression through the A13 helper in `<Workflow repo>/Source/Analyzer/WfAnalyzer.h` and `<Workflow repo>/Source/Analyzer/WfAnalyzer_Errors.cpp`.
-- In `<Workflow repo>/Source/Emitter/WfEmitter_Expression.cpp` load signed minima directly. In `<Workflow repo>/Source/Cpp/WfCpp_Expression.cpp` place the negative value within a cast to the resolved type for boundary literals and protect narrow results against integer promotion. Use identical signed arithmetic for the native 32-bit boundary on both targets.
-- In `<Workflow repo>/Source/Analyzer/WfAnalyzer_ExpandBindExpression.cpp` use the original let symbols to find initializers, distinguish locals retained in each copy from free uses, and copy the defining expression on an uncached free use. Reuse the same visitor state during recursive copies.
-
-The x64 compiler emits a C++ source and header for each new case and the reflection pair for `BindLetProperty`. Register the merged pairs in the matching `Generated_Cpp` and `Generated_Reflection` shared items and filters under `<Workflow repo>/Test/UnitTest`. Both samples remain enabled in all four execution paths.
-
-#### Review refinements
-
-The first Debug pass succeeded on both platforms. Two additional decimal controls exercise the newly accepted integer-to-Single context. C++ would read `010` as octal and `18446744073709551616` exceeds its ordinary integer literal range. Emit decimal floating syntax for these operands, matching the floating deserializer. Keep native signed inference in an object context and avoid caching a floating unary result if resolving its operand failed.
-
-Check a nested let that binds a different `Y` inside the cached receiver. A textual substitution of the outer `Y` under the inner let risks name capture. If reproduced, retain the defining let around the copied receiver, outside its inner declarations, in dependency order. Verify the same callbacks and destination sequence.
-
-The nested control reproduced F3 on the generated `Open()` for `bind(let X = Y in (F((let Y = Z in (X.a)).b.c)))`. The first copy substituted `Y` inside the second let's body, where the new declaration and the outer local both matched. Collect each missing initializer once, after recursively copying any prerequisites. Wrap the receiver in a new let with these declarations, leaving references bound to their original names. A cache hit still takes precedence. This also avoids duplicating a repeated initializer within the same receiver.
-
-The let emitter in `<Workflow repo>/Source/Cpp/WfCpp_Expression.cpp` passes the variables of one let as sibling lambda arguments. To preserve the scope of dependent initializers, wrap the receiver once per missing declaration, starting with the last dependency discovered. Extend the nested control with another alias that reads the preceding one. This requires the outer reference, both aliases and the shadowing variable to retain distinct scopes through C++ generation.
-
-#### Verification procedure
-
-From `<Workflow repo>`, resolve the wrapper and test folders with `$s = (Resolve-Path .github/Scripts).Path` and `$t = (Resolve-Path Test).Path`. Run the Debug commands from `<Workflow repo>/Test/UnitTest`, with `$p` set to `Win32` then `x64` at each step.
-
-1. Run `& "$s/copilotBuild.ps1" -Configuration Debug -Platform $p` for the solution.
-2. Run `& "$s/copilotExecute.ps1" -Mode UnitTest -Executable $name -Configuration Debug -Platform $p` for LibraryTest then CompilerTest_GenerateMetadata. Use that same wrapper for CompilerTest_LoadAndCompile on the x64 host. Inspect both target summaries and the C++ merge.
-3. Repeat the solution build for both platforms. Use the execution wrapper for RuntimeTest, CppTest, CppTest_Metaonly and CppTest_Reflection in that order. Check each completed execution log for skipped files, mismatches and leak dumps.
-4. Run `& "$t/StartRpcStdio.ps1" "$t/StartRpcStdio_SharedMemspSkipList.txt" -Configuration Debug -Platform $p` with each matching pair.
-5. From `<Workflow repo>/Test/TypeScript`, run `& "$t/TypeScript/prepare.ps1"` followed by `npm run build`.
-6. From `<Workflow repo>`, resolve `$build = (Resolve-Path ../Tools/Tools/Build.ps1).Path` and run `& $build -Project Workflow` without `-Fast`. Compare the final outputs with the Debug generation and inspect release packaging.
-
-#### Debug results on the final implementation
-
-Both solution builds and both rebuilds completed with zero warnings and zero errors. The compiler ran on the x64 host and reported separate suites for its two targets. The other rows represent native execution on each platform. All unit test wrappers exited 0 with no skipped files or leak dumps.
-
-| Debug project | Win32 | x64 |
-| --- | ---: | ---: |
-| LibraryTest | 21/21 | 21/21 |
-| CompilerTest_GenerateMetadata | 2/2 | 2/2 |
-| CompilerTest_LoadAndCompile by target | 887/887 | 887/887 |
-| RuntimeTest | 289/289 | 289/289 |
-| CppTest | 254/254 | 254/254 |
-| CppTest_Metaonly | 254/254 | 254/254 |
-| CppTest_Reflection | 254/254 | 254/254 |
-| RpcStdioTest_Driver with matching service | 127/127 | 127/127 |
-
-Both stdio runs exited 0 and skipped only the three listed shared-memory fixtures. TypeScript preparation and `tsc --noEmit` passed. The following checks also passed.
-
-- On both targets, each successful direct negative literal retained a negative unary node, an unsigned magnitude token of the correct syntax kind and the intended type descriptor on both resolutions. The signed serializer checks the negative decimal text directly, avoiding the unrepresentable positive endpoint. Integer zero goes through the serializer as `0`. The operand of `-7 of Int8` remains an inference expression. The outer wrapper in `(-7) of Int8` still encloses the unary expression.
-- Each isolated rejection reported a single error. A13 identified `-129`, positive `128`, `-9223372036854775809` and the positive `128` in `-128 of Int8`. A16 identified `-(7 of UInt8)`, A12 identified the operand `7` of the weak cast, and A10 identified `-y` for an Int32 variable. F2 identified only the `X` in `return X;` at line 8, column 10.
-- Both VM listings have direct I1, I2, I4 and I8 loads for the four signed minima. The native `int` minimum on x86 uses the I4 load. On x64 it uses an I8 load of 2147483648 followed by negation. The merge produced `static_cast<::vl::vint>(-2147483648LL)` and retained the representable Int64 expression. The direct boxes contain Int8 casts. All eight executions of `OpNegativeLiteral` matched `-128, -32768, -2147483648, -9223372036854775808, -2147483648, -7, -128`. Both Single spellings, decimal `-010` and the large floating conversion passed.
-- Each target contains nine generated subscriptions. The observable chain caches `Y` first. The stable bare and property forms now compute cache 0 with `let X = Y in (X.a)`, then cache 1 from `<bind-cache>0.b`. The additional nested control computes `let X = Y in (let alias = X in (let Y = Z in (alias.a)))`. The callback detaches the previous leaf, refreshes the receiver, attaches the new leaf and invokes the activator. The getter-typed activator retains `of int`. Rebuilding the retained module and a copy also succeeded.
-- Both plain evaluations returned 11. Every trace was exactly `[11][12][13][14]` and the destination checks passed at 0, 11, 12, 13, 13, 14 and 14. Opening produced no callback. No additional update was needed, and neither the detached leaf nor a change after closing published a value. The nested control matched the property trace.
-- Existing `OpNegative`, `BindLet` and `BindChainedObserve` matched `-1, -2, -4, -8`, `[1][2][22][42][42][342][642]` and `[1][2][4][-1][3][6]/[1][2][4][4][-1][3][6]` respectively. No baseline changes were needed. The only edits to existing generated test sources were the two registrations in each test driver and the narrow result casts in `OpNegative`.
-
-#### Full build and release
-
-After the final Debug and TypeScript runs, `& $build -Project Workflow` completed with exit 0. The full script imported Vlpp, VlppOS, VlppRegex, VlppReflection and VlppParser2 and regenerated the parser from `<Workflow repo>/Source/Parser/Syntax/Parser.xml`. Imports and parser files had no tracked differences. No command regenerated or modified the separate parser or fixtures in VlppParser2.
-
-Both Release rebuilds succeeded. The script completed 14 unit test invocations, covering LibraryTest, CompilerTest_GenerateMetadata, CompilerTest_LoadAndCompile, CppTest, CppTest_Metaonly, CppTest_Reflection and RuntimeTest on Win32 and x64. TypeScript preparation, installation and compilation succeeded. The Release x64 stdio run returned 127 matching results and skipped the three shared-memory cases. CodePack packaged Workflow and the Release x86 CppMerge rebuild succeeded.
-
-The 48 new or changed files in `<Workflow repo>/Test/Generated` and `<Workflow repo>/Test/SourceCppGen` matched their Debug SHA-256 hashes. Both target checks for error locations, signed instructions, binding expansions and the merged literals passed again. The 175 added and 46 removed release lines in `<Workflow repo>/Release/VlppWorkflowCompiler.cpp` and `<Workflow repo>/Release/VlppWorkflowCompiler.h` matched the complete source line changes. No reflection baselines, RPC metadata, TypeScript schemas or parser snapshots were modified.
-
-### CONFIRMED
-
-The rejected narrow initializers now resolve in their intended types and the emitters preserve those values through the signed endpoints and boxing. Conversion checks still run on the unary expression, so independent type annotations, weak casts, unsigned negation and nonliteral narrowing keep their original rules.
-
-The F2 failure came from copying a receiver into a generated method without its let declaration. The copy now uses the original symbol to recover the necessary declarations in order. Existing cached receivers retain their subscriptions and the restored locals remain scoped to the copied expression. The out-of-scope control still reports F2. The two fixes and their regressions passed both acceptance stages and were retained. The corresponding entries in `<Workflow repo>/TODO.md` are marked resolved. The original request in `<Workflow repo>/TODO_TASK2.md` is unchanged.
+Replaced the probe with assertions and rebuilt with zero warnings and errors. The two indexed syntax controls passed. On the first target the permanent regression stopped the compiler with exit 3 on `a in b and c` and the message `Unable to resolve ambiguity type from BinaryExpression and SetTestingExpression.` This run stopped before the compiler could repopulate its output folders. The checkpoint includes the tests and inputs and omits those temporary deletions.

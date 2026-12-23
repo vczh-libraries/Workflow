@@ -1,0 +1,65 @@
+module test;
+using system::*;
+
+var checks = 0;
+var elementCalls = 0;
+var hitCalls = 0;
+var missCalls = 0;
+
+func Check(value:bool):void
+{
+  if (not value) { raise "Membership precedence check failed."; }
+  checks = checks + 1;
+}
+
+func Guarded(ready:bool, x:int, xs:int[], enabled:bool):bool
+{
+  return ready and x in xs and enabled;
+}
+
+func NextElement():int
+{
+  elementCalls = elementCalls + 1;
+  return 7;
+}
+
+func HitList():int[]
+{
+  hitCalls = hitCalls + 1;
+  return {7};
+}
+
+func MissList():int[]
+{
+  missCalls = missCalls + 1;
+  return {8};
+}
+
+func CheckConditional(ok:bool):void
+{
+  elementCalls = 0;
+  hitCalls = 0;
+  missCalls = 0;
+  var result = NextElement() in (ok ? HitList() : MissList());
+  Check(result == ok);
+  Check(elementCalls == 1);
+  Check(hitCalls == (ok ? 1 : 0));
+  Check(missCalls == (ok ? 0 : 1));
+}
+
+func main():string
+{
+  var xs : int[] = {7};
+  Check(Guarded(true, 7, xs, true));
+  Check(not Guarded(true, 8, xs, true));
+  Check(not Guarded(false, 7, xs, true));
+  Check(not Guarded(true, 7, xs, false));
+
+  var lo = 2;
+  var hi = 5;
+  Check(lo in range [lo, hi));
+  Check(hi not in range [lo, hi));
+  CheckConditional(true);
+  CheckConditional(false);
+  return checks;
+}
