@@ -25,7 +25,7 @@ In a module beginning with `module M; using system::*;` compile each of these in
 - [ ] Preserve unconstrained literal inference, the existing rules for nonliteral operands, rejection of unary minus on unsigned operands and ordinary implicit-conversion checks. Adding a general narrowing conversion would mask genuine errors.
 - [ ] Test the numeric limits, expression type and evaluated result in the VM and generated C++. Exercise both 32-bit and 64-bit target data. Include the explicit `(-128) of Int8` counterpart to `-128 of Int8`. Check the literal and unary emitters if either backend disagrees with analysis.
 
-This fix supports the negative RPC nodes in `<Workflow repo>/TODO_TASK1.md` and the typed numeric expressions in `<GacUI repo>/TODO_TASK.md`.
+This issue occurs in parsed source. In `(-7) of Int8`, the expected type applies to the whole unary expression. In `-7 of Int8`, it applies to `7` before negation. Preserve both parse trees. Compiler-built literals may already store `"-7"` in a single token. Leave those producers unchanged.
 
 ## 2. Keep a let-bound name in scope in a property binding
 
