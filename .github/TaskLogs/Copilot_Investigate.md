@@ -83,7 +83,7 @@ Debug Win32 and x64 built with zero errors and warnings. Both passed LibraryTest
 
 # PROPOSALS
 
-- No.1 Construct grammar-valid RPC bodies and name the JSON local `jsonObject`
+- No.1 Construct grammar-valid RPC bodies and name the JSON local `jsonObject` [CONFIRMED]
 
 ## No.1 Construct grammar-valid RPC bodies and name the JSON local `jsonObject`
 
@@ -92,3 +92,69 @@ The grammar in `<Workflow repo>/Source/Parser/Syntax/Syntax/Statements.txt` requ
 Rename the six generated locals and their 17 uses, including names passed to field helpers and the unused collection paths. Keep the predefined serialization calls, type syntax, field names, diagnostics and numeric constructors unchanged. Compare regenerated files with the original revision and verify both test configurations before the full build.
 
 ### CODE CHANGE
+
+- Add `EnsureBlock` in `<Workflow repo>/Source/Analyzer/Rpc/WfAnalyzer_RpcAstHelpers.h` and its implementation file. Pass through null and existing blocks, otherwise add exactly one statement to a new block. Apply it in `CreateIf`, `CreateTry` and `AddSwitchCase`. The delegated `CreateTryCatch` path needs no additional wrapper.
+- Apply the same helper to all six explicit defaults in `<Workflow repo>/Source/Analyzer/Rpc/WfAnalyzer_GenerateRpc.cpp` and `<Workflow repo>/Source/Analyzer/Rpc/WfAnalyzer_GenerateRpc_JsonSerialization.cpp`. Use `AddSwitchCase` for the two type predicates. Preserve method, event, listener and factory case blocks. Change the local name in the JSON producer only.
+
+During review, a struct member named `jsonObject` was identified as a legal input. Its constructor key is a reference-shaped syntax node with no expression resolution. Limit the post-link binding check to resolved expressions and require a real local use in every JSON wrapper. Check the matching module index for the service literal in addition to its source text.
+
+The tests in `<Workflow repo>/Test/UnitTest/CompilerTest_LoadAndCompile/TestRpcCompile.cpp` use the generated traversal visitor before linking. For each saved switch, the post-link test walks the lowered chain after the selector temporary, compares case statement counts and checks the final default or its absence. The empty keyword switch in `RequestService` has just the selector. Both instruction maps need one entry per instruction. For the emitted `"Hello"` instruction, the input range must identify the same literal in the service source. For the generated `jsonObject` load, only the emitted range is required.
+
+The VM test in `<Workflow repo>/Test/UnitTest/RuntimeTest/TestRuntime.cpp` loads callee operations directly for both transports. The test checks the exact nonfatal errors on invalid method and event IDs and reads the controller's event flag after the exception.
+
+#### Output comparison
+
+Compared all indexed files with `9b2113e0e` using the index in `<Workflow repo>/Test/Resources/IndexRpc.txt` and original blobs from `git cat-file --batch`. For each wrapper, insert one pair of braces at each formerly bare body in the expected lines. Compare the resulting lines in order, ignoring indentation and reversing only the JSON local rename. Check the identifier counts, dispatch order and JSON lookups separately.
+
+| Check | 32-bit target | 64-bit target |
+| --- | ---: | ---: |
+| Matched normal and JSON wrappers | 260 | 260 |
+| Protected switches with one enclosing block | 284 | 284 |
+| Newly blocked if / else bodies | 889 / 6 | 889 / 6 |
+| Newly blocked case / default bodies | 343 / 686 | 343 / 686 |
+| Renamed declarations / references | 142 / 297 | 142 / 297 |
+| Preserved `Value<Cached>` / `-100` spellings | 36 / 130 | 36 / 130 |
+| Unchanged metadata / schemas | 130 / 130 | 130 / 130 |
+
+The Boolean argument and result serializers in `PrimitiveTypes` assign true and false in separate blocks. Its enum and struct keyword switches retain no default. `RequestService` keeps the weak cast, optional `$` field and predefined fallback. `StructTraversal` keeps the three typed casts, five required-field checks and three tagged deserialization calls. The 260 assembly listings match after reversing the rename. The 390 target-specific and merged sample C++ sources and the ChatBot app source match after accounting for the new braces, indentation and rename.
+
+Both dispatch builders still raise immediately when given an empty flag name, as verified by inspection. The four actual calls supply `unknownId`. Every protected default sets it and each raise follows the handlers. All 24 event switches per target reset suppression in `finally`. Event-free dispatchers raise directly.
+
+#### Three-client check
+
+From `<Workflow repo>/Test/UnitTest`, ran `& $execute -Mode CLI -Executable $app -Configuration Debug -Platform x64` with the resolved execution wrapper for ChatBotServer and three ChatBotClient sessions. Tom, Jerry and Spike joined in order. All four processes reported the same nine messages in three rounds and Jerry's departure. Stopping the server shut down Tom and Spike. All four exited with code 0.
+
+#### Debug verification
+
+The commands used resolved paths. From `<Workflow repo>`, set `$scripts = (Resolve-Path .github/Scripts).Path` and `$test = (Resolve-Path Test).Path`. The execution wrapper `$execute` is `"$scripts/copilotExecute.ps1"`. Run the following commands from `<Workflow repo>/Test/UnitTest` with `$platform` set to `Win32` and then `x64` for each step.
+
+1. `& "$scripts/copilotBuild.ps1" -Configuration Debug -Platform $platform` built the solution. Both platforms also rebuilt successfully after C++ regeneration, with zero errors and warnings.
+2. `& $execute -Mode UnitTest -Executable $name -Configuration Debug -Platform $platform` ran the projects in the table in order. CompilerTest_LoadAndCompile ran on the x64 host for both targets. Its second run, after the test refinement, produced identical merged sources. Both compiler summaries precede the merge log. All final Debug unit test invocations returned zero with no skipped test files or leak dumps.
+3. `& "$test/StartRpcStdio.ps1" "$test/StartRpcStdio_SharedMemspSkipList.txt" -Configuration Debug -Platform $platform` passed all 127 cross-process cases on each matching driver and service pair. Only the three shared-memory fixtures were skipped.
+4. From `<Workflow repo>/Test/TypeScript`, `& "$test/TypeScript/prepare.ps1"` followed by `npm run build` passed with no TypeScript diagnostics.
+
+| Project | Win32 | x64 |
+| --- | ---: | ---: |
+| LibraryTest | 21/21 | 21/21 |
+| CompilerTest_GenerateMetadata | 2/2 | 2/2 |
+| CompilerTest_LoadAndCompile, by target | 875/875 | 875/875 |
+| RuntimeTest | 287/287 | 287/287 |
+| CppTest | 252/252 | 252/252 |
+| CppTest_Metaonly | 252/252 | 252/252 |
+| CppTest_Reflection | 252/252 | 252/252 |
+
+`Event` produced `[clientMain:A][serviceMain:B]`. The two inheritance exception cases returned `[][DoNotSetOneValue][][DoNotSetTwoValue]` and `[][1:CrashedAtServer;][][2:CrashedAtClient;]`. The JSON values and request captures confirmed `system::RpcException` for both method failures and event maps keyed by receiver 1 or 2, with integer keys of the target width. `RequestService` returned `Hello`, `StructTraversal` returned `28` and `PrimitiveTypes` matched its complete indexed result including `false`. The invalid-ID tests passed in both VMs for normal and JSON operations, including event cleanup and the direct raise without events.
+
+#### Full build and release
+
+After Debug tests and TypeScript verification, ran `$build = (Resolve-Path ../Tools/Tools/Build.ps1).Path` and `& $build -Project Workflow` from `<Workflow repo>` without `-Fast`. The script exited 0.
+
+- Imported Vlpp, VlppOS, VlppRegex, VlppReflection and VlppParser2 and regenerated the parser. Neither step changed tracked files.
+- Rebuilt Release Win32 and x64 and passed all 14 unit test invocations, one for each of the seven projects on each platform. The TypeScript package prepared, installed and compiled successfully.
+- Release x64 stdio passed 127 cases and skipped only the three shared-memory cases. CodePack released Workflow and the build completed the Release x86 CppMerge rebuild.
+- Repeated the wrapper, schema, assembly, C++ and exception capture comparisons. The merged RPC and ChatBot source hashes matched the Debug build. No changes to sample inputs, baselines, schemas or protocol captures were needed.
+- The generated `<Workflow repo>/Release/VlppWorkflowCompiler.cpp` and `<Workflow repo>/Release/VlppWorkflowCompiler.h` also package the previously committed string-printing work in `<Workflow repo>/Source/Parser/WfExpression.cpp` from `63daaeb21` and `2248c5da2`. The multiset of all 443 added and removed release lines exactly matched the source delta since the previous package at `7d0fd11ec`. The printer source itself is unchanged by this task.
+
+### CONFIRMED
+
+The generator now constructs the block shapes required by the grammar before linking. The normal and JSON modules passed the structural assertions for all 130 cases on both targets, including empty switches and absent defaults. Lowering preserved the case blocks and instruction maps, while the renamed local resolved successfully in field accesses, returns and arguments. Existing blocks were reused and the original control-flow order was preserved. Local invalid-ID errors remained separate from transported exceptions, and the event handler reset suppression before raising. The final Debug and Release checks above passed. This was the sole proposal, and its implementation was retained.
