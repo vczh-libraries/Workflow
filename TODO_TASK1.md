@@ -18,6 +18,23 @@ Check `_If`, `_ElseStat`, `_SwitchCase`, `switch` and `try` in `<Workflow repo>/
 - [ ] In `<Workflow repo>/Source/Analyzer/Rpc/WfAnalyzer_GenerateRpc_JsonSerialization.cpp` check assignments, raises and returns near lines 295–298, 338–344, 797–825 and 1121–1124. Check the protected dispatch switches at 1170 and 1229.
 - [ ] Exercise success and failure paths. Preserve the distinction between raising an unknown-ID error and setting `unknownId` for later handling. Verify early returns, exception propagation and cleanup still execute in the intended order.
 
+### DETAILS
+
+`CreateTryCatch` delegates to `CreateTry`. Apply the block rule once there. Both type-ID predicates assign case bodies directly, and all six switch defaults bypass `AddSwitchCase`. The method and event case builders already return blocks. Preserve their statements and order.
+
+All four calls to `BuildDispatchChain` and `BuildDispatchChainJson` supply `unknownId`. The default sets the flag inside the protected block. Keep the raise after the entire `try` statement so an invalid ID cannot become a transported exception. Check the builders' unused empty-name path by inspection. It raises immediately.
+
+### VERIFICATION
+
+In `<Workflow repo>/Test/UnitTest/CompilerTest_LoadAndCompile/TestRpcCompile.cpp`, `LinkRpcSample` passes the original wrapper trees to the analyzer. A successful link can therefore miss malformed printed Workflow.
+
+- [ ] Check both trees against the table before linking. Use `PrimitiveTypes` to check both Boolean assignment branches and the enum and struct switches without defaults.
+- [ ] For each entry in `<Workflow repo>/Test/Resources/IndexRpc.txt`, inspect `Wrapper_<case>.txt` and `Wrapper_<case>_Json.txt` in `<Workflow repo>/Test/Generated/RpcMetadata{32,64}`. Both wrappers currently print `try` followed directly by `switch` in all 130 cases per target. Expect a single block around each protected switch. Leave synthetic names such as `Value<Cached>` and signed spellings such as `-100` intact.
+- [ ] After `Rebuild`, check that switch expansion preserves each case block in the resulting `if` chain. In `GenerateAssembly`, check that `insBeforeCodegen` preserves available input positions and `insAfterCodegen` maps instructions to the emitted text. Synthetic nodes can lack input positions.
+- [ ] Compare `Event`, `Inheritance_MethodException` and `Inheritance_EventException` with their indexed results. Check that method exceptions travel as `RpcException` and event exceptions as maps keyed by receiver ID.
+- [ ] Check unknown IDs separately in normal and JSON dispatch. Expect a local raise and, for events, a reset of the suppression flag in `finally` before the raise. In `RequestService`, which declares no events, `InvokeEvent` should still raise directly.
+- [ ] Include the Debug Win32 runs specified in `<Workflow repo>/Project.md` alongside Debug x64. Use `-Platform Win32` for the matching stdio pair. The final build runs stdio in Release x64.
+
 ## 2. Remove the JSON wrapper's keyword collision
 
 The lexer reserves `object` as `TYPE_OBJECT`. A variable declaration requires `NAME` after `var`, so `var object = ...;` cannot be parsed.
@@ -25,6 +42,15 @@ The lexer reserves `object` as `TYPE_OBJECT`. A variable declaration requires `N
 - [ ] In `<Workflow repo>/Source/Analyzer/Rpc/WfAnalyzer_GenerateRpc_JsonSerialization.cpp` rename the generated local variable `object` to `jsonObject` in both serialization and deserialization. Check lines 663–678, 690–715, 767–773, 824, 831, 844 and 879–894.
 - [ ] Update every reference to that local, including names passed as strings to helpers such as `AddRpcJsonStructFields`. For example, `rpcjson_Deserialize` should declare `var jsonObject = (node as (system::JsonObject^));`, test `jsonObject is not null` and iterate over `jsonObject.fields`.
 - [ ] Preserve `object` in type positions, including the return type of `rpcjson_Deserialize`. Keep JSON keys such as `$` and `values`, serialized field names and protocol values unchanged.
+
+### DETAILS
+
+The generator currently has six local declarations and 17 uses spelled `L"object"`. The list and map helpers at lines 686–716 and 827–856 have no callers. Audit their names in the source too. Keep the existing delegation to `JsonSerializePredefinedTypes` and `JsonDeserializePredefinedTypes`. Leave C++ parameter names and the `JSON object field not found` diagnostic alone.
+
+### VERIFICATION
+
+- [ ] Check each regenerated JSON wrapper against its previous output. The current index produces 142 `var object` declarations per target, four in `PrimitiveTypes`, ten in `StructTraversal` and one in each remaining case. Expect a one-for-one rename and no stale local references. Confirm that field accesses, returns and arguments resolve to the corresponding `jsonObject` after linking.
+- [ ] In `RequestService`, check the weak cast, optional `$` lookup and fallback to predefined deserialization. In `StructTraversal`, check the typed struct casts, required field checks and tagged struct calls. Preserve the indexed results `Hello` and `28`, respectively. Compare `Metadata_<case>.txt` and `Serialization_<case>.d.ts` for both targets. Neither change should alter IDs or schemas.
 
 ## Acceptance
 
@@ -35,3 +61,5 @@ Run both stages for this task, in order, on the final implementation. Record the
    - Run `RuntimeTest`, `CppTest`, `CppTest_Metaonly` and `CppTest_Reflection`. Run the Debug x64 `RpcStdioTest_Driver` with its matching `RpcStdioTest_Service` through `<Workflow repo>/Test/StartRpcStdio.ps1` using `<Workflow repo>/Test/StartRpcStdio_SharedMemspSkipList.txt`. Run `<Workflow repo>/Test/TypeScript/prepare.ps1` followed by `npm run build` in `<Workflow repo>/Test/TypeScript`.
    - Inspect failures, diagnostics and generated differences. Regenerate artifacts through the owning tools and verify the reason for each baseline change.
 2. **Then pass `<Tools repo>/Tools/Build.ps1 -Project Workflow`** without `-Fast`. Invoke the script with `&` and its resolved absolute path. Verify the complete run succeeds, including dependency import, parser regeneration, tests and release. A passing Debug run alone leaves the task open.
+
+## REVIEW COMMENTS
