@@ -1,4 +1,5 @@
 #include "../../Source/Helper.h"
+#include "../../Source/RpcDualLifecycleMock.h"
 
 bool DecodeCodegenName(const WString& codegenName, WString& itemName, WString& itemResult, bool& cppCodegen)
 {
@@ -223,6 +224,39 @@ func GetEmptyCallback() : func():string
 			{
 				TEST_ASSERT(WString(exception.Description()) == L"Unsupported RPC JSON serialization value.");
 			});
+		}
+	});
+
+	TEST_CASE(L"Unknown RPC ids raise locally and leave event delivery enabled")
+	{
+		using namespace vl::rpc_controller;
+		for (auto sample : { L"Event", L"RequestService" })
+		{
+			Ptr<WfAssembly> assembly;
+			LoadSampleAssemblyBinary(L"Rpc", sample, assembly);
+			auto context = Ptr(new WfRuntimeGlobalContext(assembly));
+			LoadFunction<void()>(context, L"<initialize>")();
+			auto lifecycle = Ptr(new rpc_controller_test::RpcDualLifecycleMock(1));
+			for (WString suffix : { L"", L"Json" })
+			{
+				auto objectOps = LoadFunction<Ptr<IRpcObjectOps>(IRpcLifecycle*)>(context, L"rpcops_IRpcObjectOps" + suffix)(lifecycle.Obj());
+				auto eventOps = LoadFunction<Ptr<IRpcObjectEventOps>(IRpcLifecycle*)>(context, L"rpcops_IRpcObjectEventOps" + suffix)(lifecycle.Obj());
+				RpcObjectReference ref;
+				constexpr vint unknownId = -100;
+				auto arguments = IValueArray::Create();
+				TEST_EXCEPTION(objectOps->InvokeMethod(ref, unknownId, arguments), WfRuntimeException, [](const WfRuntimeException& ex)
+				{
+					TEST_ASSERT(!ex.IsFatal());
+					TEST_ASSERT(ex.Message() == L"Unknown RPC method id.");
+				});
+				TEST_EXCEPTION(eventOps->InvokeEvent(ref, unknownId, arguments), WfRuntimeException, [](const WfRuntimeException& ex)
+				{
+					TEST_ASSERT(!ex.IsFatal());
+					TEST_ASSERT(ex.Message() == L"Unknown RPC event id.");
+				});
+				TEST_ASSERT(!lifecycle->GetController()->GetEventSuppressedFlag(ref, unknownId));
+			}
+			lifecycle->Finalize();
 		}
 	});
 

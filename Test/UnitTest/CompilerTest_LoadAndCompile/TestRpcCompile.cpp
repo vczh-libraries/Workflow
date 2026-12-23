@@ -259,6 +259,50 @@ static Ptr<WfModule> CreateRpcTestModuleForLink(Ptr<WfModule> definitionModule, 
 	return module;
 }
 
+class RpcWrapperVisitor : public traverse_visitor::AstVisitor
+{
+public:
+	List<WfSwitchStatement*>			switches;
+	List<WfReferenceExpression*>		jsonObjectReferences;
+
+	void Traverse(WfIfStatement* node)override
+	{
+		TEST_ASSERT(node->trueBranch.Cast<WfBlockStatement>());
+		TEST_ASSERT(!node->falseBranch || node->falseBranch.Cast<WfBlockStatement>() || node->falseBranch.Cast<WfIfStatement>());
+	}
+
+	void Traverse(WfSwitchStatement* node)override
+	{
+		for (auto switchCase : node->caseBranches)
+		{
+			TEST_ASSERT(switchCase->statement.Cast<WfBlockStatement>());
+		}
+		TEST_ASSERT(!node->defaultBranch || node->defaultBranch.Cast<WfBlockStatement>());
+		switches.Add(node);
+	}
+
+	void Traverse(WfTryStatement* node)override
+	{
+		TEST_ASSERT(node->protectedStatement.Cast<WfBlockStatement>());
+		TEST_ASSERT(!node->catchStatement || node->catchStatement.Cast<WfBlockStatement>());
+		TEST_ASSERT(!node->finallyStatement || node->finallyStatement.Cast<WfBlockStatement>());
+	}
+
+	void Traverse(WfVariableDeclaration* node)override
+	{
+		TEST_ASSERT(node->name.value != L"object");
+	}
+
+	void Traverse(WfReferenceExpression* node)override
+	{
+		TEST_ASSERT(node->name.value != L"object");
+		if (node->name.value == L"jsonObject")
+		{
+			jsonObjectReferences.Add(node);
+		}
+	}
+};
+
 static void LinkRpcSample(
 	WfLexicalScopeManager& manager,
 	const WString& itemName,
@@ -285,6 +329,11 @@ static void LinkRpcSample(
 	TEST_ASSERT(wrapperModule);
 	TEST_ASSERT(wrapperJsonModule);
 
+	// Linking consumes the trees directly and cannot detect invalid printed statement bodies.
+	RpcWrapperVisitor visitor;
+	visitor.InspectInto(wrapperModule.Obj());
+	visitor.InspectInto(wrapperJsonModule.Obj());
+
 	manager.AddModule(CreateRpcDefinitionModuleForLink(definitionModule));
 	manager.AddModule(CreateRpcTestModuleForLink(definitionModule, clientModule, serviceModule));
 	manager.AddModule(wrapperModule);
@@ -298,6 +347,33 @@ static void LinkRpcSample(
 		&manager
 	);
 	TEST_ASSERT(manager.errors.Count() == 0);
+
+	for (auto node : visitor.switches)
+	{
+		auto expanded = node->expandedStatement.Cast<WfBlockStatement>();
+		TEST_ASSERT(expanded);
+		// An empty switch only evaluates the selector.
+		auto branch = expanded->statements.Count() == 2 ? expanded->statements[1] : nullptr;
+		for (auto switchCase : node->caseBranches)
+		{
+			auto ifStat = branch.Cast<WfIfStatement>();
+			TEST_ASSERT(ifStat);
+			auto body = ifStat->trueBranch.Cast<WfBlockStatement>();
+			TEST_ASSERT(body);
+			TEST_ASSERT(body->statements.Count() == switchCase->statement.Cast<WfBlockStatement>()->statements.Count());
+			branch = ifStat->falseBranch;
+		}
+		TEST_ASSERT(node->defaultBranch ? branch.Cast<WfBlockStatement>() != nullptr : !branch);
+	}
+
+	TEST_ASSERT(visitor.jsonObjectReferences.Count() > 0);
+	for (auto reference : visitor.jsonObjectReferences)
+	{
+		auto symbol = manager.expressionResolvings[reference].symbol;
+		TEST_ASSERT(symbol);
+		auto variable = symbol->creatorNode.Cast<WfVariableDeclaration>();
+		TEST_ASSERT(variable && variable->name.value == L"jsonObject");
+	}
 }
 
 TEST_FILE
@@ -408,6 +484,32 @@ TEST_FILE
 
 				auto assembly = GenerateAssembly(&manager);
 				TEST_ASSERT(assembly);
+				auto&& before = assembly->insBeforeCodegen->instructionCodeMapping;
+				auto&& after = assembly->insAfterCodegen->instructionCodeMapping;
+				TEST_ASSERT(before.Count() == assembly->instructions.Count());
+				TEST_ASSERT(after.Count() == assembly->instructions.Count());
+				if (itemName == L"RequestService")
+				{
+					bool foundServiceLiteral = false;
+					bool foundJsonLocal = false;
+					for (auto&& [range, index] : indexed(after))
+					{
+						if (range.codeIndex == -1) continue;
+						auto&& code = assembly->insAfterCodegen->moduleCodes[range.codeIndex];
+						auto text = code.Sub(range.start.index, range.end.index - range.start.index + 1);
+						if (text == L"\"Hello\"")
+						{
+							auto&& original = before[index];
+							TEST_ASSERT(serviceSample.Sub(original.start.index, original.end.index - original.start.index + 1) == text);
+							foundServiceLiteral = true;
+						}
+						if (text == L"jsonObject")
+						{
+							foundJsonLocal = true;
+						}
+					}
+					TEST_ASSERT(foundServiceLiteral && foundJsonLocal);
+				}
 
 #ifdef VCZH_MSVC
 				{
