@@ -1,0 +1,104 @@
+module test;
+using system::*;
+
+class BindLetLeaf
+{
+  prop c : int = 1 {}
+}
+
+class BindLetParent
+{
+  prop b : BindLetLeaf^ = new BindLetLeaf^() {}
+}
+
+class ObservableRoot
+{
+  prop a : BindLetParent^ = new BindLetParent^() {}
+}
+
+class StableRoot
+{
+  prop a : BindLetParent^ = new BindLetParent^() {not observe}
+}
+
+class BindLetDestination
+{
+  prop Value : int = 0 {}
+  var trace : string = "";
+
+  func Check(expected : int) : void
+  {
+    if (Value != expected)
+    {
+      raise $"Expected $(expected), got $(Value) after $(trace).";
+    }
+  }
+}
+
+func F(n : int) : int
+{
+  return n + 10;
+}
+
+func TraceBinding(parent : BindLetParent^, subscription : Subscription^) : string
+{
+  var first = new BindLetLeaf^();
+  parent.b = first;
+  var destination = new BindLetDestination^();
+  attach(subscription.ValueChanged, func(value : object) : void
+  {
+    var n = cast int value;
+    destination.trace = destination.trace & $"[$(n)]";
+    if (destination.Value != n)
+    {
+      destination.Value = n;
+    }
+  });
+
+  subscription.Open();
+  destination.Check(0);
+  subscription.Update();
+  destination.Check(11);
+  first.c = 2;
+  destination.Check(12);
+
+  var second = new BindLetLeaf^();
+  second.c = 3;
+  parent.b = second;
+  destination.Check(13);
+  first.c = 9;
+  destination.Check(13);
+  second.c = 4;
+  destination.Check(14);
+  subscription.Close();
+  second.c = 5;
+  destination.Check(14);
+  return destination.trace;
+}
+
+func TraceObservable() : string
+{
+  var Y = new ObservableRoot^();
+  var plain = let X = Y in (F(X.a.b.c));
+  var direct = TraceBinding(Y.a, bind(F(Y.a.b.c)));
+  var inner = TraceBinding(Y.a, bind(F((let X = Y.a.b in (X)).c)));
+  var bare = TraceBinding(Y.a, bind(let X = Y in (F(X.a.b.c))));
+  var property = TraceBinding(Y.a, bind((let X = Y in (F(X.a.b.c))) of int));
+  return $"$(plain)/$(direct)/$(inner)/$(bare)/$(property)";
+}
+
+func TraceStable() : string
+{
+  var Y = new StableRoot^();
+  var plain = let X = Y in (F(X.a.b.c));
+  var direct = TraceBinding(Y.a, bind(F(Y.a.b.c)));
+  var inner = TraceBinding(Y.a, bind(F((let X = Y.a.b in (X)).c)));
+  var bare = TraceBinding(Y.a, bind(let X = Y in (F(X.a.b.c))));
+  var property = TraceBinding(Y.a, bind((let X = Y in (F(X.a.b.c))) of int));
+  return $"$(plain)/$(direct)/$(inner)/$(bare)/$(property)";
+}
+
+func main() : string
+{
+  return TraceObservable() & "/" & TraceStable();
+}

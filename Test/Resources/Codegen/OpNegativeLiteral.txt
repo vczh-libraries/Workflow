@@ -1,0 +1,50 @@
+module test;
+using system::*;
+
+func main():string
+{
+  var integer = -7;
+  var floating = -7.0;
+  if ((integer is not int) or (floating is not Double) or integer + 7 != 0 or floating + 7.0 != 0.0)
+  {
+    raise "Incorrect default negative literal type or value.";
+  }
+
+  var positive : Int8 = 7;
+  var negative : Int8 = -7;
+  var zero : Int8 = -0;
+  var maximum : Int8 = 127;
+  if (positive != 7 or negative + 7 != 0 or zero != 0 or maximum != 127)
+  {
+    raise "Incorrect Int8 literal.";
+  }
+
+  var typedResult = (-7) of Int8;
+  var typedOperand = -7 of Int8;
+  if ((typedResult is not Int8) or (typedOperand is not Int8) or typedResult != negative or typedOperand != negative)
+  {
+    raise "Incorrect negative literal with an explicit type.";
+  }
+
+  var fromInteger : Single = -7;
+  var fromFloating : Single = -7.0;
+  if (fromInteger != floating or fromFloating != floating)
+  {
+    raise "Incorrect Single literal.";
+  }
+
+  var min8 : Int8 = -128;
+  var min16 : Int16 = -32768;
+  var min32 : Int32 = -2147483648;
+  var min64 : Int64 = -9223372036854775808;
+  var n : int = -2147483648;
+
+  var boxed : object = (-7) of Int8;
+  var boxedMinimum : object = (-128) of Int8;
+  if (not ((boxed is Int8) and (boxedMinimum is Int8)))
+  {
+    raise "Boxing changed the negative literal type.";
+  }
+  return min8 & ", " & min16 & ", " & min32 & ", " & min64 & ", " & n & ", " &
+    (cast Int8 boxed) & ", " & (cast Int8 boxedMinimum);
+}
