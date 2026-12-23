@@ -120,39 +120,23 @@ WorkflowEscapeVisitor
 		class WorkflowEscapeVisitor : public traverse_visitor::AstVisitor
 		{
 		protected:
-			List<Pair<glr::ParsingToken*, WString>>		originals;
-
-			void Escape(glr::ParsingToken& raw, const WString& text, bool formatString)
+			WString Escape(const WString& text, bool formatString)
 			{
-				auto spelling = stream::GenerateToStream([&](stream::StreamWriter& writer)
+				return stream::GenerateToStream([&](stream::StreamWriter& writer)
 				{
 					if (formatString) writer.WriteChar(L'$');
 					EscapeString(text, writer);
 				});
-				if (raw.value != spelling)
-				{
-					originals.Add({ &raw, raw.value });
-					raw.value = spelling;
-				}
 			}
 
 			void Traverse(WfStringExpression* node) override
 			{
-				Escape(node->valueRaw, node->value.value, false);
+				node->valueRaw.value = Escape(node->value.value, false);
 			}
 
 			void Traverse(WfFormatExpression* node) override
 			{
-				Escape(node->valueRaw, node->value.value, true);
-			}
-		public:
-			~WorkflowEscapeVisitor()
-			{
-				// ParsingWriter records the original nodes, so restore their source spellings in place.
-				for (auto&& [token, spelling] : originals)
-				{
-					token->value = spelling;
-				}
+				node->valueRaw.value = Escape(node->value.value, true);
 			}
 		};
 
@@ -2155,43 +2139,37 @@ WfPrint
 
 		void WfPrint(Ptr<WfAttribute> node, const WString& indent, glr::ParsingWriter& writer)
 		{
-			WorkflowEscapeVisitor escape;
-			escape.InspectInto(node.Obj());
+			WorkflowEscapeVisitor().InspectInto(node.Obj());
 			WfPrintInternal(node, indent, writer);
 		}
 
 		void WfPrint(Ptr<WfType> node, const WString& indent, glr::ParsingWriter& writer)
 		{
-			WorkflowEscapeVisitor escape;
-			escape.InspectInto(node.Obj());
+			WorkflowEscapeVisitor().InspectInto(node.Obj());
 			WfPrintInternal(node, indent, writer);
 		}
 
 		void WfPrint(Ptr<WfExpression> node, const WString& indent, glr::ParsingWriter& writer)
 		{
-			WorkflowEscapeVisitor escape;
-			escape.InspectInto(node.Obj());
+			WorkflowEscapeVisitor().InspectInto(node.Obj());
 			WfPrintInternal(node, indent, writer);
 		}
 
 		void WfPrint(Ptr<WfStatement> node, const WString& indent, glr::ParsingWriter& writer)
 		{
-			WorkflowEscapeVisitor escape;
-			escape.InspectInto(node.Obj());
+			WorkflowEscapeVisitor().InspectInto(node.Obj());
 			WfPrintInternal(node, indent, writer);
 		}
 
 		void WfPrint(Ptr<WfDeclaration> node, const WString& indent, glr::ParsingWriter& writer)
 		{
-			WorkflowEscapeVisitor escape;
-			escape.InspectInto(node.Obj());
+			WorkflowEscapeVisitor().InspectInto(node.Obj());
 			WfPrintInternal(node, indent, writer);
 		}
 
 		void WfPrint(Ptr<WfModule> node, const WString& indent, glr::ParsingWriter& writer)
 		{
-			WorkflowEscapeVisitor escape;
-			escape.InspectInto(node.Obj());
+			WorkflowEscapeVisitor().InspectInto(node.Obj());
 			WfPrintInternal(node, indent, writer);
 		}
 
