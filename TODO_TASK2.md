@@ -27,6 +27,21 @@ In a module beginning with `module M; using system::*;` compile each of these in
 
 This issue occurs in parsed source. In `(-7) of Int8`, the expected type applies to the whole unary expression. In `-7 of Int8`, it applies to `7` before negation. Preserve both parse trees. Compiler-built literals may already store `"-7"` in a single token. Leave those producers unchanged.
 
+### DETAILS
+
+- Limit contextual handling to unary minus directly over a numeric literal. An intervening `of` or cast resolves its own operand. In `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic.cpp`, `GetExpressionType` can return the requested type even after reporting an error. Check the diagnostics and the unary node's actual `expressionResolvings` entry. Keep the operand and unary resolutions consistent without resolving either node twice.
+- Preserve integer `-0`. The signed deserializer in `<Workflow repo>/Import/VlppReflection.h` uses `wtoi64_test` in `<Workflow repo>/Import/Vlpp.cpp`, which converts zero back to `"0"` and rejects the spelling `"-0"`.
+- Trace both emitters for signed minima. `<Workflow repo>/Source/Emitter/WfEmitter_Expression.cpp` deserializes the positive token before negating it. For a minimum, load the checked signed value directly. In `<Workflow repo>/Source/Cpp/WfCpp_Expression.cpp`, keep the result in the resolved type after C++ integer promotion and use a representable expression such as `(-9223372036854775807LL - 1)` for the `Int64` minimum.
+
+### VERIFICATION
+
+- [ ] Check unconstrained `-7` (`Int32` on x86, `Int64` on x64) and `-7.0` (`Double` on both). Check `-0` and `127` as `Int8` and both `-7` and `-7.0` as `Single`.
+- [ ] Check the minimum of each signed width from `Int8` through `Int64`. Include `var n : int = -2147483648;` to exercise a minimum on x86 and an ordinary value on x64. Verify the two C++ outputs still merge.
+- [ ] Box the expression directly with `var boxed : object = (-7) of Int8;`. Check `boxed is Int8` and the unboxed value. An intermediate `Int8` variable could hide a promoted result. Repeat for `(-128) of Int8` and keep `OpNegative=-1, -2, -4, -8` passing.
+- [ ] Isolate each failure and check the offending expression. `<Workflow repo>/Test/UnitTest/CompilerTest_LoadAndCompile/TestAnalyzer.cpp` checks only the first error code against the filename prefix.
+  - A13 for `-129` and `128` in an `Int8` context, `-9223372036854775809` in an `Int64` context and the positive operand of `-128 of Int8`.
+  - A16 for `-(7 of UInt8)`, A12 for `-7 as Int8` and A10 when assigning the negation of an `Int32` variable to `Int8`.
+
 ## 2. Keep a let-bound name in scope in a property binding
 
 The reported property value `let X = Y in (F(X.a.b.c))` produces `X does not exist in the current scope`. The historical comparison `F((let X = Y.a.b).c)` omits the `in (...)` required by the current grammar. Use legal controls to separate syntax, scope resolution and binding expansion.
@@ -39,6 +54,30 @@ The reported property value `let X = Y in (F(X.a.b.c))` produces `X does not exi
 
 Register executable cases in `<Workflow repo>/Test/Resources/IndexCodegen.txt` and expected semantic failures in `<Workflow repo>/Test/Resources/IndexAnalyzerError.txt` following `<Workflow repo>/.github/Rules/new-sample.md`.
 
+### DETAILS
+
+- Reproduce the property wrapper inside Workflow. For an `int` destination, `<GacUI repo>/Source/Compiler/GuiInstanceLoader_PredefinedInstanceBinders.cpp` applies the getter type to the entire parsed value before binding. Test `bind((let X = Y in (F(X.a.b.c))) of int)` alongside the bare binding.
+- Keep the fully observable chain and try the same input with a stable `a` declared `{not observe}` and no `aChanged` event. Keep `b` and `c` observable. With observable `a`, the first receiver `X` can resolve through the rename to cached `Y`. Otherwise the first receiver cached for `b` is `X.a`. Check whether `CreateBindCacheAssignStatement` copies a free `X` into `Open()` when `Y` has no cache entry.
+- Confirm that parsing succeeds and the original `X` resolves to the let declaration before inspecting the expanded subscription. Check cache assignments, callbacks and the activator when the analyzer rebuilds their scopes. Preserve symbol identity and dependency order. If all forms already pass, record the controls and retain the regression without a speculative compiler change.
+
+### VERIFICATION
+
+- [ ] Use `F(n) = n + 10`, initial `c = 1` and a destination initialized to `0`. The plain let must evaluate to `11`. Attach `ValueChanged` before opening each subscription. Record every callback, cast the value to `int` and assign it only if the destination differs.
+- [ ] Follow the `Open()`, `Update()` sequence in `<GacUI repo>/Source/Application/Controls/GuiInstanceRootObject.cpp`. Run the steps below for each binding on both chains. Require exactly `[11][12][13][14]` with no further manual updates.
+
+| Step | New callback | Destination |
+| --- | --- | --- |
+| Call `Open()`. | None | 0 |
+| Call `Update()` once. | 11 | 11 |
+| Set `c` to 2. | 12 | 12 |
+| Replace `Y.a.b` with an object whose `c` is already 3. | 13 | 13 |
+| Set the detached object's `c` to 9. | None | 13 |
+| Set the new object's `c` to 4. | 14 | 14 |
+| Call `Close()` and set the new object's `c` to 5. | None | 14 |
+
+- [ ] In a separate `F2_...` sample, use `X` in a statement after a valid let and verify that only the out-of-scope use fails.
+- [ ] For both issues keep the new Codegen entries enabled in the VM and all three C++ suites. The x64 compiler generates both target datasets. Confirm actual Win32 and x64 execution in the full build below.
+
 ## Acceptance
 
 Run both stages for this task, in order, on the final implementation. Record the commands, configurations and results. If a fix changes the implementation, repeat the affected tests and the final build.
@@ -48,3 +87,5 @@ Run both stages for this task, in order, on the final implementation. Record the
    - Run `RuntimeTest`, `CppTest`, `CppTest_Metaonly` and `CppTest_Reflection`. Run the Debug x64 `RpcStdioTest_Driver` with its matching `RpcStdioTest_Service` through `<Workflow repo>/Test/StartRpcStdio.ps1` using `<Workflow repo>/Test/StartRpcStdio_SharedMemspSkipList.txt`. Run `<Workflow repo>/Test/TypeScript/prepare.ps1` followed by `npm run build` in `<Workflow repo>/Test/TypeScript`.
    - Inspect failures, diagnostics and generated differences. Regenerate artifacts through the owning tools and verify the reason for each baseline change.
 2. **Then pass `<Tools repo>/Tools/Build.ps1 -Project Workflow`** without `-Fast`. Invoke the script with `&` and its resolved absolute path. Verify the complete run succeeds, including dependency import, parser regeneration, tests and release. A passing Debug run alone leaves the task open.
+
+## REVIEW COMMENTS
