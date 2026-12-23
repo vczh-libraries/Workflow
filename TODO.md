@@ -9,8 +9,6 @@ The trace execution failures observed with ambiguous `in` expressions are tracke
 
 ## Resolved compiler issues
 
-The original cases are in [the compiler task](TODO_TASK2.md).
-
 - Unary minus now preserves the signed or floating type of a direct literal. `(-128) of Int8` succeeds, while `-128 of Int8` still rejects the positive operand `128`.
 - Property bindings preserve the let declaration in `let X = Y in (F(X.a.b.c))` even when `a` has no change event.
 
