@@ -158,15 +158,23 @@ Global Functions
 	bool Rpc_CollectionDict_Interface_Nested_InByref_OutByval::rpcwrapper_IsInterfaceTypeId(::vl::vint64_t typeId)
 	{
 		if (((typeId >= static_cast<::vl::vint64_t>(-7L)) && (typeId <= static_cast<::vl::vint64_t>(-1L))))
+		{
 			return true;
+		}
 		{
 			auto __vwsn_switch_0 = typeId;
 			if ((__vwsn_switch_0 == GLOBAL_NAME rpctype_RpcCollectionDict__Interface__Nested__InByref__OutByval__IValue))
+			{
 				return true;
+			}
 			else if ((__vwsn_switch_0 == GLOBAL_NAME rpctype_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService))
+			{
 				return true;
+			}
 			else
+			{
 				return false;
+			}
 		}
 	}
 
@@ -175,9 +183,13 @@ Global Functions
 		{
 			auto __vwsn_switch_1 = typeId;
 			if ((__vwsn_switch_1 == GLOBAL_NAME rpctype_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService))
+			{
 				return true;
+			}
 			else
+			{
 				return false;
+			}
 		}
 	}
 
@@ -223,16 +235,22 @@ Global Functions
 				return ::vl::Ptr<::vl::rpc_controller::IRpcWrapperBase>(GLOBAL_NAME rpcwrapper_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService(lc, ref, ops));
 			}
 			else
+			{
 				throw ::vl::Exception(::vl::WString::Unmanaged(L"Unknown RPC type id for wrapper creation."));
+			}
 		}
 	}
 
 	::vl::vint64_t Rpc_CollectionDict_Interface_Nested_InByref_OutByval::rpcwrapper_GetTypeId(const ::vl::reflection::description::Value& obj)
 	{
 		if ([&](){ auto __vwsn_temp__ = obj; return !__vwsn_temp__.GetSharedPtr() && ::vl::__vwsn::RawPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IValue>(__vwsn_temp__.GetRawPtr()) != nullptr; }())
+		{
 			return GLOBAL_NAME rpctype_RpcCollectionDict__Interface__Nested__InByref__OutByval__IValue;
+		}
 		if ([&](){ auto __vwsn_temp__ = obj; return !__vwsn_temp__.GetSharedPtr() && ::vl::__vwsn::RawPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IService>(__vwsn_temp__.GetRawPtr()) != nullptr; }())
+		{
 			return GLOBAL_NAME rpctype_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService;
+		}
 		return static_cast<::vl::vint64_t>(-100L);
 	}
 
@@ -243,19 +261,21 @@ Global Functions
 
 	::vl::reflection::description::Value Rpc_CollectionDict_Interface_Nested_InByref_OutByval::rpcjson_Deserialize(::vl::Ptr<::vl::glr::json::JsonNode> node)
 	{
-		auto object = ::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj());
-		if (static_cast<bool>(object))
+		auto jsonObject = ::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj());
+		if (static_cast<bool>(jsonObject))
 		{
 			auto jsonFieldValue0 = ::vl::Ptr<::vl::glr::json::JsonNode>();
 			{
-				auto __vwsn_for_enumerable_jsonField1 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields));
+				auto __vwsn_for_enumerable_jsonField1 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields));
 				auto __vwsn_for_enumerator_jsonField1 = ::vl::__vwsn::This(__vwsn_for_enumerable_jsonField1.Obj())->CreateEnumerator();
 				while (::vl::__vwsn::This(__vwsn_for_enumerator_jsonField1.Obj())->Next())
 				{
 					auto jsonField1 = ::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonObjectField>>(::vl::__vwsn::This(__vwsn_for_enumerator_jsonField1.Obj())->GetCurrent());
 					{
 						if ((::vl::__vwsn::This(jsonField1.Obj())->name.value == ::vl::WString::Unmanaged(L"$")))
+						{
 							(jsonFieldValue0 = ::vl::__vwsn::This(jsonField1.Obj())->value);
+						}
 					}
 				}
 			}
@@ -440,31 +460,35 @@ Closures
 		try
 		{
 			{
-				auto __vwsn_switch_2 = methodId;
-				if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IValue_GetValue))
 				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IValue>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					return ::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->GetValue());
+					auto __vwsn_switch_2 = methodId;
+					if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IValue_GetValue))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IValue>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						return ::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->GetValue());
+					}
+					else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService_DoList))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->DoList(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueDictionary>(::vl::rpc_controller::RpcUnboxByref(::vl::__vwsn::Unbox<::vl::rpc_controller::RpcObjectReference>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L)))), _lc).Obj())))), _lc);
+						auto boxedReturnValue = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
+						auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->value = boxedReturnValue);
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
+						::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
+						(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
+						return ::vl::__vwsn::Box(byvalReturnValue);
+					}
+					else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService_GetServiceResult))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						return ::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->GetServiceResult());
+					}
+					else
+					{
+						(unknownId = true);
+					}
 				}
-				else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService_DoList))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->DoList(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueDictionary>(::vl::rpc_controller::RpcUnboxByref(::vl::__vwsn::Unbox<::vl::rpc_controller::RpcObjectReference>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L)))), _lc).Obj())))), _lc);
-					auto boxedReturnValue = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
-					auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->value = boxedReturnValue);
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
-					::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
-					(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
-					return ::vl::__vwsn::Box(byvalReturnValue);
-				}
-				else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService_GetServiceResult))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					return ::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->GetServiceResult());
-				}
-				else
-					(unknownId = true);
 			}
 		}
 		catch(const ::vl::Exception& __vwsne_0)
@@ -575,7 +599,9 @@ Closures
 	::vl::WString __vwsnc6_Rpc_CollectionDict_Interface_Nested_InByref_OutByval_rpcwrapper_RpcCollectionDict__Interface__Nested__InByref__OutByval__IValue__RpcCollectionDict_Interface_Nested_InByref_OutByval_IRpcWrapper_IValue::GetValue()
 	{
 		if ((_lc == nullptr))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"RPC wrapper has been disconnected from lifecycle."));
+		}
 		return ::vl::__vwsn::This(_ops.Obj())->InvokeMethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IValue_GetValue(_ref);
 	}
 
@@ -605,14 +631,18 @@ Closures
 	::vl::Ptr<::vl::reflection::description::IValueDictionary> __vwsnc7_Rpc_CollectionDict_Interface_Nested_InByref_OutByval_rpcwrapper_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService__RpcCollectionDict_Interface_Nested_InByref_OutByval_IRpcWrapper_IService::DoList(::vl::Ptr<::vl::reflection::description::IValueDictionary> xs)
 	{
 		if ((_lc == nullptr))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"RPC wrapper has been disconnected from lifecycle."));
+		}
 		return ::vl::__vwsn::This(_ops.Obj())->InvokeMethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService_DoList(_ref, xs);
 	}
 
 	::vl::WString __vwsnc7_Rpc_CollectionDict_Interface_Nested_InByref_OutByval_rpcwrapper_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService__RpcCollectionDict_Interface_Nested_InByref_OutByval_IRpcWrapper_IService::GetServiceResult()
 	{
 		if ((_lc == nullptr))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"RPC wrapper has been disconnected from lifecycle."));
+		}
 		return ::vl::__vwsn::This(_ops.Obj())->InvokeMethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService_GetServiceResult(_ref);
 	}
 
@@ -648,37 +678,41 @@ Closures
 		try
 		{
 			{
-				auto __vwsn_switch_5 = methodId;
-				if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IValue_GetValue))
 				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IValue>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto jsonString0 = ::vl::Ptr<::vl::glr::json::JsonString>(new ::vl::glr::json::JsonString());
-					(::vl::__vwsn::This(jsonString0.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::__vwsn::This(target.Obj())->GetValue(); return __vwsn_temp__; }());
-					return ::vl::__vwsn::Box(jsonString0);
+					auto __vwsn_switch_5 = methodId;
+					if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IValue_GetValue))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IValue>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto jsonString0 = ::vl::Ptr<::vl::glr::json::JsonString>(new ::vl::glr::json::JsonString());
+						(::vl::__vwsn::This(jsonString0.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::__vwsn::This(target.Obj())->GetValue(); return __vwsn_temp__; }());
+						return ::vl::__vwsn::Box(jsonString0);
+					}
+					else if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService_DoList))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::rpc_controller::RpcObjectReference>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L))))));
+						auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->DoList(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueDictionary>(::vl::rpc_controller::RpcUnboxByref(jsonValue0, _lc).Obj())))), _lc);
+						auto jsonValue1 = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
+						auto jsonNode2 = GLOBAL_NAME rpcjson_Serialize(jsonValue1);
+						auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->value = ::vl::__vwsn::Box(jsonNode2));
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
+						::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
+						(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
+						return ::vl::__vwsn::Box(byvalReturnValue);
+					}
+					else if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService_GetServiceResult))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto jsonString0 = ::vl::Ptr<::vl::glr::json::JsonString>(new ::vl::glr::json::JsonString());
+						(::vl::__vwsn::This(jsonString0.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::__vwsn::This(target.Obj())->GetServiceResult(); return __vwsn_temp__; }());
+						return ::vl::__vwsn::Box(jsonString0);
+					}
+					else
+					{
+						(unknownId = true);
+					}
 				}
-				else if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService_DoList))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::rpc_controller::RpcObjectReference>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L))))));
-					auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->DoList(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueDictionary>(::vl::rpc_controller::RpcUnboxByref(jsonValue0, _lc).Obj())))), _lc);
-					auto jsonValue1 = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
-					auto jsonNode2 = GLOBAL_NAME rpcjson_Serialize(jsonValue1);
-					auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->value = ::vl::__vwsn::Box(jsonNode2));
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
-					::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
-					(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
-					return ::vl::__vwsn::Box(byvalReturnValue);
-				}
-				else if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcCollectionDict__Interface__Nested__InByref__OutByval__IService_GetServiceResult))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcCollectionDict::Interface::Nested::InByref::OutByval::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto jsonString0 = ::vl::Ptr<::vl::glr::json::JsonString>(new ::vl::glr::json::JsonString());
-					(::vl::__vwsn::This(jsonString0.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::__vwsn::This(target.Obj())->GetServiceResult(); return __vwsn_temp__; }());
-					return ::vl::__vwsn::Box(jsonString0);
-				}
-				else
-					(unknownId = true);
 			}
 		}
 		catch(const ::vl::Exception& __vwsne_0)

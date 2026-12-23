@@ -72,13 +72,19 @@ Global Functions
 	bool ChatBotApp::rpcwrapper_IsInterfaceTypeId(::vl::vint typeId)
 	{
 		if (((typeId >= static_cast<::vl::vint>(-7)) && (typeId <= static_cast<::vl::vint>(-1))))
+		{
 			return true;
+		}
 		{
 			auto __vwsn_switch_0 = typeId;
 			if ((__vwsn_switch_0 == GLOBAL_NAME rpctype_chatapi__IChatServer))
+			{
 				return true;
+			}
 			else
+			{
 				return false;
+			}
 		}
 	}
 
@@ -86,7 +92,9 @@ Global Functions
 	{
 		{
 			auto __vwsn_switch_1 = typeId;
-			return false;
+			{
+				return false;
+			}
 		}
 	}
 
@@ -123,7 +131,9 @@ Global Functions
 				return;
 			}
 			else
+			{
 				throw ::vl::Exception(::vl::WString::Unmanaged(L"Unknown RPC type id for listener attachment."));
+			}
 		}
 	}
 
@@ -144,14 +154,18 @@ Global Functions
 				return ::vl::Ptr<::vl::rpc_controller::IRpcWrapperBase>(GLOBAL_NAME rpcwrapper_chatapi__IChatServer(lc, ref, ops));
 			}
 			else
+			{
 				throw ::vl::Exception(::vl::WString::Unmanaged(L"Unknown RPC type id for wrapper creation."));
+			}
 		}
 	}
 
 	::vl::vint ChatBotApp::rpcwrapper_GetTypeId(const ::vl::reflection::description::Value& obj)
 	{
 		if ([&](){ auto __vwsn_temp__ = obj; return !__vwsn_temp__.GetSharedPtr() && ::vl::__vwsn::RawPtrCast<::chatapi::IChatServer>(__vwsn_temp__.GetRawPtr()) != nullptr; }())
+		{
 			return GLOBAL_NAME rpctype_chatapi__IChatServer;
+		}
 		return static_cast<::vl::vint>(-100);
 	}
 
@@ -162,19 +176,21 @@ Global Functions
 
 	::vl::reflection::description::Value ChatBotApp::rpcjson_Deserialize(::vl::Ptr<::vl::glr::json::JsonNode> node)
 	{
-		auto object = ::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj());
-		if (static_cast<bool>(object))
+		auto jsonObject = ::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj());
+		if (static_cast<bool>(jsonObject))
 		{
 			auto jsonFieldValue0 = ::vl::Ptr<::vl::glr::json::JsonNode>();
 			{
-				auto __vwsn_for_enumerable_jsonField1 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields));
+				auto __vwsn_for_enumerable_jsonField1 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields));
 				auto __vwsn_for_enumerator_jsonField1 = ::vl::__vwsn::This(__vwsn_for_enumerable_jsonField1.Obj())->CreateEnumerator();
 				while (::vl::__vwsn::This(__vwsn_for_enumerator_jsonField1.Obj())->Next())
 				{
 					auto jsonField1 = ::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonObjectField>>(::vl::__vwsn::This(__vwsn_for_enumerator_jsonField1.Obj())->GetCurrent());
 					{
 						if ((::vl::__vwsn::This(jsonField1.Obj())->name.value == ::vl::WString::Unmanaged(L"$")))
+						{
 							(jsonFieldValue0 = ::vl::__vwsn::This(jsonField1.Obj())->value);
+						}
 					}
 				}
 			}
@@ -230,7 +246,9 @@ Closures
 	void __vwsnf1_ChatBotApp_rpclistener_chatapi__IChatServer_::operator()() const
 	{
 		if (::vl::__vwsn::This(::vl::__vwsn::This(lc)->GetController())->GetEventSuppressedFlag(ref, GLOBAL_NAME rpcevent_chatapi__IChatServer_OnServerShutdown))
+		{
 			return;
+		}
 		::vl::__vwsn::This(ops.Obj())->InvokeEvent_chatapi__IChatServer_OnServerShutdown(ref);
 	}
 
@@ -246,7 +264,9 @@ Closures
 	void __vwsnf2_ChatBotApp_rpclistener_chatapi__IChatServer_::operator()(const ::vl::WString& arg0, const ::vl::WString& arg1) const
 	{
 		if (::vl::__vwsn::This(::vl::__vwsn::This(lc)->GetController())->GetEventSuppressedFlag(ref, GLOBAL_NAME rpcevent_chatapi__IChatServer_OnSpoken))
+		{
 			return;
+		}
 		::vl::__vwsn::This(ops.Obj())->InvokeEvent_chatapi__IChatServer_OnSpoken(ref, arg0, arg1);
 	}
 
@@ -262,7 +282,9 @@ Closures
 	void __vwsnf3_ChatBotApp_rpclistener_chatapi__IChatServer_::operator()(const ::vl::WString& arg0) const
 	{
 		if (::vl::__vwsn::This(::vl::__vwsn::This(lc)->GetController())->GetEventSuppressedFlag(ref, GLOBAL_NAME rpcevent_chatapi__IChatServer_OnUserAdded))
+		{
 			return;
+		}
 		::vl::__vwsn::This(ops.Obj())->InvokeEvent_chatapi__IChatServer_OnUserAdded(ref, arg0);
 	}
 
@@ -278,7 +300,9 @@ Closures
 	void __vwsnf4_ChatBotApp_rpclistener_chatapi__IChatServer_::operator()(const ::vl::WString& arg0) const
 	{
 		if (::vl::__vwsn::This(::vl::__vwsn::This(lc)->GetController())->GetEventSuppressedFlag(ref, GLOBAL_NAME rpcevent_chatapi__IChatServer_OnUserRemoved))
+		{
 			return;
+		}
 		::vl::__vwsn::This(ops.Obj())->InvokeEvent_chatapi__IChatServer_OnUserRemoved(ref, arg0);
 	}
 
@@ -297,25 +321,29 @@ Closures
 		try
 		{
 			{
-				auto __vwsn_switch_2 = methodId;
-				if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_AddUser))
 				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					return ::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->AddUser(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
+					auto __vwsn_switch_2 = methodId;
+					if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_AddUser))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						return ::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->AddUser(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
+					}
+					else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_RemoveUser))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						return ::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->RemoveUser(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
+					}
+					else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_Speak))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						::vl::__vwsn::This(target.Obj())->Speak(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0)))), ::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(1)))));
+						return ::vl::reflection::description::Value();
+					}
+					else
+					{
+						(unknownId = true);
+					}
 				}
-				else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_RemoveUser))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					return ::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->RemoveUser(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
-				}
-				else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_Speak))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					::vl::__vwsn::This(target.Obj())->Speak(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0)))), ::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(1)))));
-					return ::vl::reflection::description::Value();
-				}
-				else
-					(unknownId = true);
 			}
 		}
 		catch(const ::vl::Exception& __vwsne_0)
@@ -371,29 +399,33 @@ Closures
 			try
 			{
 				{
-					auto __vwsn_switch_3 = eventId;
-					if ((__vwsn_switch_3 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnServerShutdown))
 					{
-						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-						::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnServerShutdown)();
+						auto __vwsn_switch_3 = eventId;
+						if ((__vwsn_switch_3 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnServerShutdown))
+						{
+							auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+							::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnServerShutdown)();
+						}
+						else if ((__vwsn_switch_3 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnSpoken))
+						{
+							auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+							::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnSpoken)(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0)))), ::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(1)))));
+						}
+						else if ((__vwsn_switch_3 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnUserAdded))
+						{
+							auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+							::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnUserAdded)(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0)))));
+						}
+						else if ((__vwsn_switch_3 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnUserRemoved))
+						{
+							auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+							::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnUserRemoved)(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0)))));
+						}
+						else
+						{
+							(unknownId = true);
+						}
 					}
-					else if ((__vwsn_switch_3 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnSpoken))
-					{
-						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-						::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnSpoken)(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0)))), ::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(1)))));
-					}
-					else if ((__vwsn_switch_3 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnUserAdded))
-					{
-						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-						::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnUserAdded)(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0)))));
-					}
-					else if ((__vwsn_switch_3 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnUserRemoved))
-					{
-						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-						::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnUserRemoved)(::vl::__vwsn::Unbox<::vl::WString>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0)))));
-					}
-					else
-						(unknownId = true);
 				}
 			}
 			catch(const ::vl::Exception& __vwsne_0)
@@ -513,21 +545,27 @@ Closures
 	bool __vwsnc4_ChatBotApp_rpcwrapper_chatapi__IChatServer__chatapi_IRpcWrapper_IChatServer::AddUser(const ::vl::WString& name)
 	{
 		if ((_lc == nullptr))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"RPC wrapper has been disconnected from lifecycle."));
+		}
 		return ::vl::__vwsn::This(_ops.Obj())->InvokeMethod_chatapi__IChatServer_AddUser(_ref, name);
 	}
 
 	bool __vwsnc4_ChatBotApp_rpcwrapper_chatapi__IChatServer__chatapi_IRpcWrapper_IChatServer::RemoveUser(const ::vl::WString& name)
 	{
 		if ((_lc == nullptr))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"RPC wrapper has been disconnected from lifecycle."));
+		}
 		return ::vl::__vwsn::This(_ops.Obj())->InvokeMethod_chatapi__IChatServer_RemoveUser(_ref, name);
 	}
 
 	void __vwsnc4_ChatBotApp_rpcwrapper_chatapi__IChatServer__chatapi_IRpcWrapper_IChatServer::Speak(const ::vl::WString& speakerName, const ::vl::WString& message)
 	{
 		if ((_lc == nullptr))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"RPC wrapper has been disconnected from lifecycle."));
+		}
 		::vl::__vwsn::This(_ops.Obj())->InvokeMethod_chatapi__IChatServer_Speak(_ref, speakerName, message);
 	}
 
@@ -563,41 +601,53 @@ Closures
 		try
 		{
 			{
-				auto __vwsn_switch_7 = methodId;
-				if ((__vwsn_switch_7 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_AddUser))
 				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
-					auto jsonLiteral1 = ::vl::Ptr<::vl::glr::json::JsonLiteral>(new ::vl::glr::json::JsonLiteral());
-					if (::vl::__vwsn::This(target.Obj())->AddUser(jsonValue0))
-						(::vl::__vwsn::This(jsonLiteral1.Obj())->value = ::vl::glr::json::JsonLiteralValue::True);
+					auto __vwsn_switch_7 = methodId;
+					if ((__vwsn_switch_7 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_AddUser))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
+						auto jsonLiteral1 = ::vl::Ptr<::vl::glr::json::JsonLiteral>(new ::vl::glr::json::JsonLiteral());
+						if (::vl::__vwsn::This(target.Obj())->AddUser(jsonValue0))
+						{
+							(::vl::__vwsn::This(jsonLiteral1.Obj())->value = ::vl::glr::json::JsonLiteralValue::True);
+						}
+						else
+						{
+							(::vl::__vwsn::This(jsonLiteral1.Obj())->value = ::vl::glr::json::JsonLiteralValue::False);
+						}
+						return ::vl::__vwsn::Box(jsonLiteral1);
+					}
+					else if ((__vwsn_switch_7 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_RemoveUser))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
+						auto jsonLiteral1 = ::vl::Ptr<::vl::glr::json::JsonLiteral>(new ::vl::glr::json::JsonLiteral());
+						if (::vl::__vwsn::This(target.Obj())->RemoveUser(jsonValue0))
+						{
+							(::vl::__vwsn::This(jsonLiteral1.Obj())->value = ::vl::glr::json::JsonLiteralValue::True);
+						}
+						else
+						{
+							(::vl::__vwsn::This(jsonLiteral1.Obj())->value = ::vl::glr::json::JsonLiteralValue::False);
+						}
+						return ::vl::__vwsn::Box(jsonLiteral1);
+					}
+					else if ((__vwsn_switch_7 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_Speak))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
+						auto jsonValue1 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(1))))));
+						::vl::__vwsn::This(target.Obj())->Speak(jsonValue0, jsonValue1);
+						auto jsonLiteral2 = ::vl::Ptr<::vl::glr::json::JsonLiteral>(new ::vl::glr::json::JsonLiteral());
+						(::vl::__vwsn::This(jsonLiteral2.Obj())->value = ::vl::glr::json::JsonLiteralValue::Null);
+						return ::vl::__vwsn::Box(jsonLiteral2);
+					}
 					else
-						(::vl::__vwsn::This(jsonLiteral1.Obj())->value = ::vl::glr::json::JsonLiteralValue::False);
-					return ::vl::__vwsn::Box(jsonLiteral1);
+					{
+						(unknownId = true);
+					}
 				}
-				else if ((__vwsn_switch_7 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_RemoveUser))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
-					auto jsonLiteral1 = ::vl::Ptr<::vl::glr::json::JsonLiteral>(new ::vl::glr::json::JsonLiteral());
-					if (::vl::__vwsn::This(target.Obj())->RemoveUser(jsonValue0))
-						(::vl::__vwsn::This(jsonLiteral1.Obj())->value = ::vl::glr::json::JsonLiteralValue::True);
-					else
-						(::vl::__vwsn::This(jsonLiteral1.Obj())->value = ::vl::glr::json::JsonLiteralValue::False);
-					return ::vl::__vwsn::Box(jsonLiteral1);
-				}
-				else if ((__vwsn_switch_7 == GLOBAL_NAME rpcmethod_chatapi__IChatServer_Speak))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
-					auto jsonValue1 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(1))))));
-					::vl::__vwsn::This(target.Obj())->Speak(jsonValue0, jsonValue1);
-					auto jsonLiteral2 = ::vl::Ptr<::vl::glr::json::JsonLiteral>(new ::vl::glr::json::JsonLiteral());
-					(::vl::__vwsn::This(jsonLiteral2.Obj())->value = ::vl::glr::json::JsonLiteralValue::Null);
-					return ::vl::__vwsn::Box(jsonLiteral2);
-				}
-				else
-					(unknownId = true);
 			}
 		}
 		catch(const ::vl::Exception& __vwsne_0)
@@ -653,33 +703,37 @@ Closures
 			try
 			{
 				{
-					auto __vwsn_switch_8 = eventId;
-					if ((__vwsn_switch_8 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnServerShutdown))
 					{
-						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-						::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnServerShutdown)();
+						auto __vwsn_switch_8 = eventId;
+						if ((__vwsn_switch_8 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnServerShutdown))
+						{
+							auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+							::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnServerShutdown)();
+						}
+						else if ((__vwsn_switch_8 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnSpoken))
+						{
+							auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+							auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
+							auto jsonValue1 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(1))))));
+							::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnSpoken)(jsonValue0, jsonValue1);
+						}
+						else if ((__vwsn_switch_8 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnUserAdded))
+						{
+							auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+							auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
+							::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnUserAdded)(jsonValue0);
+						}
+						else if ((__vwsn_switch_8 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnUserRemoved))
+						{
+							auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+							auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
+							::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnUserRemoved)(jsonValue0);
+						}
+						else
+						{
+							(unknownId = true);
+						}
 					}
-					else if ((__vwsn_switch_8 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnSpoken))
-					{
-						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-						auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
-						auto jsonValue1 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(1))))));
-						::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnSpoken)(jsonValue0, jsonValue1);
-					}
-					else if ((__vwsn_switch_8 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnUserAdded))
-					{
-						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-						auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
-						::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnUserAdded)(jsonValue0);
-					}
-					else if ((__vwsn_switch_8 == GLOBAL_NAME rpcevent_chatapi__IChatServer_OnUserRemoved))
-					{
-						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::chatapi::IChatServer>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-						auto jsonValue0 = ::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint>(0))))));
-						::vl::__vwsn::EventInvoke(::vl::__vwsn::This(target.Obj())->OnUserRemoved)(jsonValue0);
-					}
-					else
-						(unknownId = true);
 				}
 			}
 			catch(const ::vl::Exception& __vwsne_0)

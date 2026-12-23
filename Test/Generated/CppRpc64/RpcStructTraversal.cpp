@@ -101,13 +101,19 @@ Global Functions
 	bool Rpc_StructTraversal::rpcwrapper_IsInterfaceTypeId(::vl::vint64_t typeId)
 	{
 		if (((typeId >= static_cast<::vl::vint64_t>(-7L)) && (typeId <= static_cast<::vl::vint64_t>(-1L))))
+		{
 			return true;
+		}
 		{
 			auto __vwsn_switch_0 = typeId;
 			if ((__vwsn_switch_0 == GLOBAL_NAME rpctype_RpcStructTraversal__IService))
+			{
 				return true;
+			}
 			else
+			{
 				return false;
+			}
 		}
 	}
 
@@ -116,9 +122,13 @@ Global Functions
 		{
 			auto __vwsn_switch_1 = typeId;
 			if ((__vwsn_switch_1 == GLOBAL_NAME rpctype_RpcStructTraversal__IService))
+			{
 				return true;
+			}
 			else
+			{
 				return false;
+			}
 		}
 	}
 
@@ -153,93 +163,105 @@ Global Functions
 				return ::vl::Ptr<::vl::rpc_controller::IRpcWrapperBase>(GLOBAL_NAME rpcwrapper_RpcStructTraversal__IService(lc, ref, ops));
 			}
 			else
+			{
 				throw ::vl::Exception(::vl::WString::Unmanaged(L"Unknown RPC type id for wrapper creation."));
+			}
 		}
 	}
 
 	::vl::vint64_t Rpc_StructTraversal::rpcwrapper_GetTypeId(const ::vl::reflection::description::Value& obj)
 	{
 		if ([&](){ auto __vwsn_temp__ = obj; return !__vwsn_temp__.GetSharedPtr() && ::vl::__vwsn::RawPtrCast<::RpcStructTraversal::IService>(__vwsn_temp__.GetRawPtr()) != nullptr; }())
+		{
 			return GLOBAL_NAME rpctype_RpcStructTraversal__IService;
+		}
 		return static_cast<::vl::vint64_t>(-100L);
 	}
 
 	::vl::Ptr<::vl::glr::json::JsonNode> Rpc_StructTraversal::rpcjson_Serialize_Struct_RpcStructTraversal__Leaf(::RpcStructTraversal::Leaf value)
 	{
-		auto object = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
+		auto jsonObject = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
 		auto jsonNumber0 = ::vl::Ptr<::vl::glr::json::JsonNumber>(new ::vl::glr::json::JsonNumber());
 		(::vl::__vwsn::This(jsonNumber0.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::__vwsn::ToString(value.value); return __vwsn_temp__; }());
 		auto jsonField1 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 		(::vl::__vwsn::This(jsonField1.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"value"); return __vwsn_temp__; }());
 		(::vl::__vwsn::This(jsonField1.Obj())->value = ::vl::Ptr<::vl::glr::json::JsonNode>(jsonNumber0));
-		::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField1));
-		return ::vl::Ptr<::vl::glr::json::JsonNode>(object);
+		::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField1));
+		return ::vl::Ptr<::vl::glr::json::JsonNode>(jsonObject);
 	}
 
 	::RpcStructTraversal::Leaf Rpc_StructTraversal::rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf(::vl::Ptr<::vl::glr::json::JsonNode> node)
 	{
-		auto object = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj()));
+		auto jsonObject = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj()));
 		auto jsonFieldValue2 = ::vl::Ptr<::vl::glr::json::JsonNode>();
 		{
-			auto __vwsn_for_enumerable_jsonField3 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields));
+			auto __vwsn_for_enumerable_jsonField3 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields));
 			auto __vwsn_for_enumerator_jsonField3 = ::vl::__vwsn::This(__vwsn_for_enumerable_jsonField3.Obj())->CreateEnumerator();
 			while (::vl::__vwsn::This(__vwsn_for_enumerator_jsonField3.Obj())->Next())
 			{
 				auto jsonField3 = ::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonObjectField>>(::vl::__vwsn::This(__vwsn_for_enumerator_jsonField3.Obj())->GetCurrent());
 				{
 					if ((::vl::__vwsn::This(jsonField3.Obj())->name.value == ::vl::WString::Unmanaged(L"value")))
+					{
 						(jsonFieldValue2 = ::vl::__vwsn::This(jsonField3.Obj())->value);
+					}
 				}
 			}
 		}
 		if ((! static_cast<bool>(jsonFieldValue2)))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"JSON object field not found: value"));
+		}
 		auto jsonValue4 = ::vl::__vwsn::Parse<::vl::vint64_t>(::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(jsonFieldValue2)));
 		return [&](){ ::RpcStructTraversal::Leaf __vwsn_temp__; __vwsn_temp__.value = jsonValue4; return __vwsn_temp__; }();
 	}
 
 	::vl::Ptr<::vl::glr::json::JsonNode> Rpc_StructTraversal::rpcjson_Serialize_Struct_RpcStructTraversal__OptionalLeaf(::RpcStructTraversal::OptionalLeaf value)
 	{
-		auto object = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
+		auto jsonObject = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
 		auto jsonNumber5 = ::vl::Ptr<::vl::glr::json::JsonNumber>(new ::vl::glr::json::JsonNumber());
 		(::vl::__vwsn::This(jsonNumber5.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::__vwsn::ToString(value.value); return __vwsn_temp__; }());
 		auto jsonField6 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 		(::vl::__vwsn::This(jsonField6.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"value"); return __vwsn_temp__; }());
 		(::vl::__vwsn::This(jsonField6.Obj())->value = ::vl::Ptr<::vl::glr::json::JsonNode>(jsonNumber5));
-		::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField6));
-		return ::vl::Ptr<::vl::glr::json::JsonNode>(object);
+		::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField6));
+		return ::vl::Ptr<::vl::glr::json::JsonNode>(jsonObject);
 	}
 
 	::RpcStructTraversal::OptionalLeaf Rpc_StructTraversal::rpcjson_Deserialize_Struct_RpcStructTraversal__OptionalLeaf(::vl::Ptr<::vl::glr::json::JsonNode> node)
 	{
-		auto object = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj()));
+		auto jsonObject = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj()));
 		auto jsonFieldValue7 = ::vl::Ptr<::vl::glr::json::JsonNode>();
 		{
-			auto __vwsn_for_enumerable_jsonField8 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields));
+			auto __vwsn_for_enumerable_jsonField8 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields));
 			auto __vwsn_for_enumerator_jsonField8 = ::vl::__vwsn::This(__vwsn_for_enumerable_jsonField8.Obj())->CreateEnumerator();
 			while (::vl::__vwsn::This(__vwsn_for_enumerator_jsonField8.Obj())->Next())
 			{
 				auto jsonField8 = ::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonObjectField>>(::vl::__vwsn::This(__vwsn_for_enumerator_jsonField8.Obj())->GetCurrent());
 				{
 					if ((::vl::__vwsn::This(jsonField8.Obj())->name.value == ::vl::WString::Unmanaged(L"value")))
+					{
 						(jsonFieldValue7 = ::vl::__vwsn::This(jsonField8.Obj())->value);
+					}
 				}
 			}
 		}
 		if ((! static_cast<bool>(jsonFieldValue7)))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"JSON object field not found: value"));
+		}
 		auto jsonValue9 = ::vl::__vwsn::Parse<::vl::vint64_t>(::vl::__vwsn::Unbox<::vl::WString>(GLOBAL_NAME rpcjson_Deserialize(jsonFieldValue7)));
 		return [&](){ ::RpcStructTraversal::OptionalLeaf __vwsn_temp__; __vwsn_temp__.value = jsonValue9; return __vwsn_temp__; }();
 	}
 
 	::vl::Ptr<::vl::glr::json::JsonNode> Rpc_StructTraversal::rpcjson_Serialize_Struct_RpcStructTraversal__Node(::RpcStructTraversal::Node value)
 	{
-		auto object = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
+		auto jsonObject = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
 		auto jsonNode10 = GLOBAL_NAME rpcjson_Serialize_Struct_RpcStructTraversal__Leaf(value.first);
 		auto jsonField11 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 		(::vl::__vwsn::This(jsonField11.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"first"); return __vwsn_temp__; }());
 		(::vl::__vwsn::This(jsonField11.Obj())->value = jsonNode10);
-		::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField11));
+		::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField11));
 		auto jsonNode12 = ::vl::Ptr<::vl::glr::json::JsonNode>();
 		if ((! static_cast<bool>(value.optional)))
 		{
@@ -255,49 +277,57 @@ Global Functions
 		auto jsonField15 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 		(::vl::__vwsn::This(jsonField15.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"optional"); return __vwsn_temp__; }());
 		(::vl::__vwsn::This(jsonField15.Obj())->value = jsonNode12);
-		::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField15));
+		::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField15));
 		auto jsonNode16 = GLOBAL_NAME rpcjson_Serialize_Struct_RpcStructTraversal__Leaf(value.second);
 		auto jsonField17 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 		(::vl::__vwsn::This(jsonField17.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"second"); return __vwsn_temp__; }());
 		(::vl::__vwsn::This(jsonField17.Obj())->value = jsonNode16);
-		::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField17));
-		return ::vl::Ptr<::vl::glr::json::JsonNode>(object);
+		::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField17));
+		return ::vl::Ptr<::vl::glr::json::JsonNode>(jsonObject);
 	}
 
 	::RpcStructTraversal::Node Rpc_StructTraversal::rpcjson_Deserialize_Struct_RpcStructTraversal__Node(::vl::Ptr<::vl::glr::json::JsonNode> node)
 	{
-		auto object = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj()));
+		auto jsonObject = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj()));
 		auto jsonFieldValue18 = ::vl::Ptr<::vl::glr::json::JsonNode>();
 		{
-			auto __vwsn_for_enumerable_jsonField19 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields));
+			auto __vwsn_for_enumerable_jsonField19 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields));
 			auto __vwsn_for_enumerator_jsonField19 = ::vl::__vwsn::This(__vwsn_for_enumerable_jsonField19.Obj())->CreateEnumerator();
 			while (::vl::__vwsn::This(__vwsn_for_enumerator_jsonField19.Obj())->Next())
 			{
 				auto jsonField19 = ::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonObjectField>>(::vl::__vwsn::This(__vwsn_for_enumerator_jsonField19.Obj())->GetCurrent());
 				{
 					if ((::vl::__vwsn::This(jsonField19.Obj())->name.value == ::vl::WString::Unmanaged(L"first")))
+					{
 						(jsonFieldValue18 = ::vl::__vwsn::This(jsonField19.Obj())->value);
+					}
 				}
 			}
 		}
 		if ((! static_cast<bool>(jsonFieldValue18)))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"JSON object field not found: first"));
+		}
 		auto jsonValue20 = GLOBAL_NAME rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf(jsonFieldValue18);
 		auto jsonFieldValue21 = ::vl::Ptr<::vl::glr::json::JsonNode>();
 		{
-			auto __vwsn_for_enumerable_jsonField22 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields));
+			auto __vwsn_for_enumerable_jsonField22 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields));
 			auto __vwsn_for_enumerator_jsonField22 = ::vl::__vwsn::This(__vwsn_for_enumerable_jsonField22.Obj())->CreateEnumerator();
 			while (::vl::__vwsn::This(__vwsn_for_enumerator_jsonField22.Obj())->Next())
 			{
 				auto jsonField22 = ::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonObjectField>>(::vl::__vwsn::This(__vwsn_for_enumerator_jsonField22.Obj())->GetCurrent());
 				{
 					if ((::vl::__vwsn::This(jsonField22.Obj())->name.value == ::vl::WString::Unmanaged(L"optional")))
+					{
 						(jsonFieldValue21 = ::vl::__vwsn::This(jsonField22.Obj())->value);
+					}
 				}
 			}
 		}
 		if ((! static_cast<bool>(jsonFieldValue21)))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"JSON object field not found: optional"));
+		}
 		auto jsonValue23 = ::vl::Nullable<::RpcStructTraversal::OptionalLeaf>();
 		auto jsonLiteral24 = ::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonLiteral>(jsonFieldValue21.Obj());
 		if (((! static_cast<bool>(jsonLiteral24)) || (::vl::__vwsn::This(jsonLiteral24.Obj())->value != ::vl::glr::json::JsonLiteralValue::Null)))
@@ -307,19 +337,23 @@ Global Functions
 		}
 		auto jsonFieldValue26 = ::vl::Ptr<::vl::glr::json::JsonNode>();
 		{
-			auto __vwsn_for_enumerable_jsonField27 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields));
+			auto __vwsn_for_enumerable_jsonField27 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields));
 			auto __vwsn_for_enumerator_jsonField27 = ::vl::__vwsn::This(__vwsn_for_enumerable_jsonField27.Obj())->CreateEnumerator();
 			while (::vl::__vwsn::This(__vwsn_for_enumerator_jsonField27.Obj())->Next())
 			{
 				auto jsonField27 = ::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonObjectField>>(::vl::__vwsn::This(__vwsn_for_enumerator_jsonField27.Obj())->GetCurrent());
 				{
 					if ((::vl::__vwsn::This(jsonField27.Obj())->name.value == ::vl::WString::Unmanaged(L"second")))
+					{
 						(jsonFieldValue26 = ::vl::__vwsn::This(jsonField27.Obj())->value);
+					}
 				}
 			}
 		}
 		if ((! static_cast<bool>(jsonFieldValue26)))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"JSON object field not found: second"));
+		}
 		auto jsonValue28 = GLOBAL_NAME rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf(jsonFieldValue26);
 		return [&](){ ::RpcStructTraversal::Node __vwsn_temp__; __vwsn_temp__.first = jsonValue20; __vwsn_temp__.optional = jsonValue23; __vwsn_temp__.second = jsonValue28; return __vwsn_temp__; }();
 	}
@@ -329,57 +363,57 @@ Global Functions
 		auto value_RpcStructTraversal__Leaf = ::vl::__vwsn::UnboxWeak<::vl::Nullable<::RpcStructTraversal::Leaf>>(value);
 		if (static_cast<bool>(value_RpcStructTraversal__Leaf))
 		{
-			auto object = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
+			auto jsonObject = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
 			auto jsonString29 = ::vl::Ptr<::vl::glr::json::JsonString>(new ::vl::glr::json::JsonString());
 			(::vl::__vwsn::This(jsonString29.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"RpcStructTraversal::Leaf"); return __vwsn_temp__; }());
 			auto jsonField30 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 			(::vl::__vwsn::This(jsonField30.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"$"); return __vwsn_temp__; }());
 			(::vl::__vwsn::This(jsonField30.Obj())->value = ::vl::Ptr<::vl::glr::json::JsonNode>(jsonString29));
-			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField30));
+			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField30));
 			auto value31 = value_RpcStructTraversal__Leaf.Value();
 			auto jsonNumber32 = ::vl::Ptr<::vl::glr::json::JsonNumber>(new ::vl::glr::json::JsonNumber());
 			(::vl::__vwsn::This(jsonNumber32.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::__vwsn::ToString(value31.value); return __vwsn_temp__; }());
 			auto jsonField33 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 			(::vl::__vwsn::This(jsonField33.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"value"); return __vwsn_temp__; }());
 			(::vl::__vwsn::This(jsonField33.Obj())->value = ::vl::Ptr<::vl::glr::json::JsonNode>(jsonNumber32));
-			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField33));
-			return ::vl::Ptr<::vl::glr::json::JsonNode>(object);
+			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField33));
+			return ::vl::Ptr<::vl::glr::json::JsonNode>(jsonObject);
 		}
 		auto value_RpcStructTraversal__OptionalLeaf = ::vl::__vwsn::UnboxWeak<::vl::Nullable<::RpcStructTraversal::OptionalLeaf>>(value);
 		if (static_cast<bool>(value_RpcStructTraversal__OptionalLeaf))
 		{
-			auto object = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
+			auto jsonObject = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
 			auto jsonString34 = ::vl::Ptr<::vl::glr::json::JsonString>(new ::vl::glr::json::JsonString());
 			(::vl::__vwsn::This(jsonString34.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"RpcStructTraversal::OptionalLeaf"); return __vwsn_temp__; }());
 			auto jsonField35 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 			(::vl::__vwsn::This(jsonField35.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"$"); return __vwsn_temp__; }());
 			(::vl::__vwsn::This(jsonField35.Obj())->value = ::vl::Ptr<::vl::glr::json::JsonNode>(jsonString34));
-			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField35));
+			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField35));
 			auto value36 = value_RpcStructTraversal__OptionalLeaf.Value();
 			auto jsonNumber37 = ::vl::Ptr<::vl::glr::json::JsonNumber>(new ::vl::glr::json::JsonNumber());
 			(::vl::__vwsn::This(jsonNumber37.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::__vwsn::ToString(value36.value); return __vwsn_temp__; }());
 			auto jsonField38 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 			(::vl::__vwsn::This(jsonField38.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"value"); return __vwsn_temp__; }());
 			(::vl::__vwsn::This(jsonField38.Obj())->value = ::vl::Ptr<::vl::glr::json::JsonNode>(jsonNumber37));
-			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField38));
-			return ::vl::Ptr<::vl::glr::json::JsonNode>(object);
+			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField38));
+			return ::vl::Ptr<::vl::glr::json::JsonNode>(jsonObject);
 		}
 		auto value_RpcStructTraversal__Node = ::vl::__vwsn::UnboxWeak<::vl::Nullable<::RpcStructTraversal::Node>>(value);
 		if (static_cast<bool>(value_RpcStructTraversal__Node))
 		{
-			auto object = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
+			auto jsonObject = ::vl::Ptr<::vl::glr::json::JsonObject>(new ::vl::glr::json::JsonObject());
 			auto jsonString39 = ::vl::Ptr<::vl::glr::json::JsonString>(new ::vl::glr::json::JsonString());
 			(::vl::__vwsn::This(jsonString39.Obj())->content = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"RpcStructTraversal::Node"); return __vwsn_temp__; }());
 			auto jsonField40 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 			(::vl::__vwsn::This(jsonField40.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"$"); return __vwsn_temp__; }());
 			(::vl::__vwsn::This(jsonField40.Obj())->value = ::vl::Ptr<::vl::glr::json::JsonNode>(jsonString39));
-			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField40));
+			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField40));
 			auto value41 = value_RpcStructTraversal__Node.Value();
 			auto jsonNode42 = GLOBAL_NAME rpcjson_Serialize_Struct_RpcStructTraversal__Leaf(value41.first);
 			auto jsonField43 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 			(::vl::__vwsn::This(jsonField43.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"first"); return __vwsn_temp__; }());
 			(::vl::__vwsn::This(jsonField43.Obj())->value = jsonNode42);
-			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField43));
+			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField43));
 			auto jsonNode44 = ::vl::Ptr<::vl::glr::json::JsonNode>();
 			if ((! static_cast<bool>(value41.optional)))
 			{
@@ -395,32 +429,34 @@ Global Functions
 			auto jsonField47 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 			(::vl::__vwsn::This(jsonField47.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"optional"); return __vwsn_temp__; }());
 			(::vl::__vwsn::This(jsonField47.Obj())->value = jsonNode44);
-			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField47));
+			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField47));
 			auto jsonNode48 = GLOBAL_NAME rpcjson_Serialize_Struct_RpcStructTraversal__Leaf(value41.second);
 			auto jsonField49 = ::vl::Ptr<::vl::glr::json::JsonObjectField>(new ::vl::glr::json::JsonObjectField());
 			(::vl::__vwsn::This(jsonField49.Obj())->name = [&](){ ::vl::glr::ParsingToken __vwsn_temp__; __vwsn_temp__.value = ::vl::WString::Unmanaged(L"second"); return __vwsn_temp__; }());
 			(::vl::__vwsn::This(jsonField49.Obj())->value = jsonNode48);
-			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField49));
-			return ::vl::Ptr<::vl::glr::json::JsonNode>(object);
+			::vl::__vwsn::This(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields).Obj())->Add(::vl::__vwsn::Box(jsonField49));
+			return ::vl::Ptr<::vl::glr::json::JsonNode>(jsonObject);
 		}
 		return ::vl::rpc_controller::JsonSerializePredefinedTypes(value, ::vl::Func<::vl::Ptr<::vl::glr::json::JsonNode>(const ::vl::reflection::description::Value&)>(GLOBAL_OBJ, &GLOBAL_SYMBOL rpcjson_Serialize));
 	}
 
 	::vl::reflection::description::Value Rpc_StructTraversal::rpcjson_Deserialize(::vl::Ptr<::vl::glr::json::JsonNode> node)
 	{
-		auto object = ::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj());
-		if (static_cast<bool>(object))
+		auto jsonObject = ::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonObject>(node.Obj());
+		if (static_cast<bool>(jsonObject))
 		{
 			auto jsonFieldValue50 = ::vl::Ptr<::vl::glr::json::JsonNode>();
 			{
-				auto __vwsn_for_enumerable_jsonField51 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(object.Obj())->fields));
+				auto __vwsn_for_enumerable_jsonField51 = ::vl::Ptr<::vl::reflection::description::IValueEnumerable>(::vl::__vwsn::UnboxCollection<::vl::reflection::description::IValueList>(::vl::__vwsn::This(jsonObject.Obj())->fields));
 				auto __vwsn_for_enumerator_jsonField51 = ::vl::__vwsn::This(__vwsn_for_enumerable_jsonField51.Obj())->CreateEnumerator();
 				while (::vl::__vwsn::This(__vwsn_for_enumerator_jsonField51.Obj())->Next())
 				{
 					auto jsonField51 = ::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonObjectField>>(::vl::__vwsn::This(__vwsn_for_enumerator_jsonField51.Obj())->GetCurrent());
 					{
 						if ((::vl::__vwsn::This(jsonField51.Obj())->name.value == ::vl::WString::Unmanaged(L"$")))
+						{
 							(jsonFieldValue50 = ::vl::__vwsn::This(jsonField51.Obj())->value);
+						}
 					}
 				}
 			}
@@ -430,11 +466,17 @@ Global Functions
 				{
 					auto __vwsn_switch_4 = keyword;
 					if ((__vwsn_switch_4 == ::vl::WString::Unmanaged(L"RpcStructTraversal::Leaf")))
-						return ::vl::__vwsn::Box(GLOBAL_NAME rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf(::vl::Ptr<::vl::glr::json::JsonNode>(object)));
+					{
+						return ::vl::__vwsn::Box(GLOBAL_NAME rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf(::vl::Ptr<::vl::glr::json::JsonNode>(jsonObject)));
+					}
 					else if ((__vwsn_switch_4 == ::vl::WString::Unmanaged(L"RpcStructTraversal::OptionalLeaf")))
-						return ::vl::__vwsn::Box(GLOBAL_NAME rpcjson_Deserialize_Struct_RpcStructTraversal__OptionalLeaf(::vl::Ptr<::vl::glr::json::JsonNode>(object)));
+					{
+						return ::vl::__vwsn::Box(GLOBAL_NAME rpcjson_Deserialize_Struct_RpcStructTraversal__OptionalLeaf(::vl::Ptr<::vl::glr::json::JsonNode>(jsonObject)));
+					}
 					else if ((__vwsn_switch_4 == ::vl::WString::Unmanaged(L"RpcStructTraversal::Node")))
-						return ::vl::__vwsn::Box(GLOBAL_NAME rpcjson_Deserialize_Struct_RpcStructTraversal__Node(::vl::Ptr<::vl::glr::json::JsonNode>(object)));
+					{
+						return ::vl::__vwsn::Box(GLOBAL_NAME rpcjson_Deserialize_Struct_RpcStructTraversal__Node(::vl::Ptr<::vl::glr::json::JsonNode>(jsonObject)));
+					}
 				}
 			}
 		}
@@ -506,38 +548,42 @@ Closures
 		try
 		{
 			{
-				auto __vwsn_switch_2 = methodId;
-				if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_Echo))
 				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					return ::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->Echo(::vl::__vwsn::Unbox<::vl::Nullable<::RpcStructTraversal::Node>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L))))));
+					auto __vwsn_switch_2 = methodId;
+					if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_Echo))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						return ::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->Echo(::vl::__vwsn::Unbox<::vl::Nullable<::RpcStructTraversal::Node>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L))))));
+					}
+					else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_EchoList))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->EchoList(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueList>(::vl::rpc_controller::RpcUnboxByval(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L))), _lc).Obj())))), _lc);
+						auto boxedReturnValue = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
+						auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->value = boxedReturnValue);
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
+						::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
+						(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
+						return ::vl::__vwsn::Box(byvalReturnValue);
+					}
+					else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_EchoMap))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->EchoMap(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueDictionary>(::vl::rpc_controller::RpcUnboxByval(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L))), _lc).Obj())))), _lc);
+						auto boxedReturnValue = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
+						auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->value = boxedReturnValue);
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
+						::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
+						(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
+						return ::vl::__vwsn::Box(byvalReturnValue);
+					}
+					else
+					{
+						(unknownId = true);
+					}
 				}
-				else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_EchoList))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->EchoList(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueList>(::vl::rpc_controller::RpcUnboxByval(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L))), _lc).Obj())))), _lc);
-					auto boxedReturnValue = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
-					auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->value = boxedReturnValue);
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
-					::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
-					(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
-					return ::vl::__vwsn::Box(byvalReturnValue);
-				}
-				else if ((__vwsn_switch_2 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_EchoMap))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->EchoMap(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueDictionary>(::vl::rpc_controller::RpcUnboxByval(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L))), _lc).Obj())))), _lc);
-					auto boxedReturnValue = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
-					auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->value = boxedReturnValue);
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
-					::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
-					(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
-					return ::vl::__vwsn::Box(byvalReturnValue);
-				}
-				else
-					(unknownId = true);
 			}
 		}
 		catch(const ::vl::Exception& __vwsne_0)
@@ -654,21 +700,27 @@ Closures
 	::vl::Nullable<::RpcStructTraversal::Node> __vwsnc5_Rpc_StructTraversal_rpcwrapper_RpcStructTraversal__IService__RpcStructTraversal_IRpcWrapper_IService::Echo(::vl::Nullable<::RpcStructTraversal::Node> value)
 	{
 		if ((_lc == nullptr))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"RPC wrapper has been disconnected from lifecycle."));
+		}
 		return ::vl::__vwsn::This(_ops.Obj())->InvokeMethod_RpcStructTraversal__IService_Echo(_ref, value);
 	}
 
 	::vl::Ptr<::vl::reflection::description::IValueList> __vwsnc5_Rpc_StructTraversal_rpcwrapper_RpcStructTraversal__IService__RpcStructTraversal_IRpcWrapper_IService::EchoList(::vl::Ptr<::vl::reflection::description::IValueList> values)
 	{
 		if ((_lc == nullptr))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"RPC wrapper has been disconnected from lifecycle."));
+		}
 		return ::vl::__vwsn::This(_ops.Obj())->InvokeMethod_RpcStructTraversal__IService_EchoList(_ref, values);
 	}
 
 	::vl::Ptr<::vl::reflection::description::IValueDictionary> __vwsnc5_Rpc_StructTraversal_rpcwrapper_RpcStructTraversal__IService__RpcStructTraversal_IRpcWrapper_IService::EchoMap(::vl::Ptr<::vl::reflection::description::IValueDictionary> values)
 	{
 		if ((_lc == nullptr))
+		{
 			throw ::vl::Exception(::vl::WString::Unmanaged(L"RPC wrapper has been disconnected from lifecycle."));
+		}
 		return ::vl::__vwsn::This(_ops.Obj())->InvokeMethod_RpcStructTraversal__IService_EchoMap(_ref, values);
 	}
 
@@ -704,61 +756,65 @@ Closures
 		try
 		{
 			{
-				auto __vwsn_switch_5 = methodId;
-				if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_Echo))
 				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto jsonValue0 = ::vl::Nullable<::RpcStructTraversal::Node>();
-					auto jsonLiteral1 = ::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonLiteral>(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L)))).Obj());
-					if (((! static_cast<bool>(jsonLiteral1)) || (::vl::__vwsn::This(jsonLiteral1.Obj())->value != ::vl::glr::json::JsonLiteralValue::Null)))
+					auto __vwsn_switch_5 = methodId;
+					if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_Echo))
 					{
-						auto jsonValue2 = GLOBAL_NAME rpcjson_Deserialize_Struct_RpcStructTraversal__Node(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L)))));
-						(jsonValue0 = ::vl::Nullable<::RpcStructTraversal::Node>(jsonValue2));
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto jsonValue0 = ::vl::Nullable<::RpcStructTraversal::Node>();
+						auto jsonLiteral1 = ::vl::__vwsn::SharedPtrCast<::vl::glr::json::JsonLiteral>(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L)))).Obj());
+						if (((! static_cast<bool>(jsonLiteral1)) || (::vl::__vwsn::This(jsonLiteral1.Obj())->value != ::vl::glr::json::JsonLiteralValue::Null)))
+						{
+							auto jsonValue2 = GLOBAL_NAME rpcjson_Deserialize_Struct_RpcStructTraversal__Node(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L)))));
+							(jsonValue0 = ::vl::Nullable<::RpcStructTraversal::Node>(jsonValue2));
+						}
+						auto jsonNode3 = ::vl::Ptr<::vl::glr::json::JsonNode>();
+						if ((! static_cast<bool>(::vl::__vwsn::This(target.Obj())->Echo(jsonValue0))))
+						{
+							auto jsonLiteral4 = ::vl::Ptr<::vl::glr::json::JsonLiteral>(new ::vl::glr::json::JsonLiteral());
+							(::vl::__vwsn::This(jsonLiteral4.Obj())->value = ::vl::glr::json::JsonLiteralValue::Null);
+							(jsonNode3 = ::vl::Ptr<::vl::glr::json::JsonNode>(jsonLiteral4));
+						}
+						else
+						{
+							auto jsonNode5 = GLOBAL_NAME rpcjson_Serialize_Struct_RpcStructTraversal__Node(::vl::__vwsn::This(target.Obj())->Echo(jsonValue0).Value());
+							(jsonNode3 = jsonNode5);
+						}
+						return ::vl::__vwsn::Box(jsonNode3);
 					}
-					auto jsonNode3 = ::vl::Ptr<::vl::glr::json::JsonNode>();
-					if ((! static_cast<bool>(::vl::__vwsn::This(target.Obj())->Echo(jsonValue0))))
+					else if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_EchoList))
 					{
-						auto jsonLiteral4 = ::vl::Ptr<::vl::glr::json::JsonLiteral>(new ::vl::glr::json::JsonLiteral());
-						(::vl::__vwsn::This(jsonLiteral4.Obj())->value = ::vl::glr::json::JsonLiteralValue::Null);
-						(jsonNode3 = ::vl::Ptr<::vl::glr::json::JsonNode>(jsonLiteral4));
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto jsonValue0 = GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L)))));
+						auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->EchoList(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueList>(::vl::rpc_controller::RpcUnboxByval(jsonValue0, _lc).Obj())))), _lc);
+						auto jsonValue1 = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
+						auto jsonNode2 = GLOBAL_NAME rpcjson_Serialize(jsonValue1);
+						auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->value = ::vl::__vwsn::Box(jsonNode2));
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
+						::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
+						(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
+						return ::vl::__vwsn::Box(byvalReturnValue);
+					}
+					else if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_EchoMap))
+					{
+						auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
+						auto jsonValue0 = GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L)))));
+						auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->EchoMap(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueDictionary>(::vl::rpc_controller::RpcUnboxByval(jsonValue0, _lc).Obj())))), _lc);
+						auto jsonValue1 = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
+						auto jsonNode2 = GLOBAL_NAME rpcjson_Serialize(jsonValue1);
+						auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->value = ::vl::__vwsn::Box(jsonNode2));
+						(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
+						::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
+						(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
+						return ::vl::__vwsn::Box(byvalReturnValue);
 					}
 					else
 					{
-						auto jsonNode5 = GLOBAL_NAME rpcjson_Serialize_Struct_RpcStructTraversal__Node(::vl::__vwsn::This(target.Obj())->Echo(jsonValue0).Value());
-						(jsonNode3 = jsonNode5);
+						(unknownId = true);
 					}
-					return ::vl::__vwsn::Box(jsonNode3);
 				}
-				else if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_EchoList))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto jsonValue0 = GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L)))));
-					auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->EchoList(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueList>(::vl::rpc_controller::RpcUnboxByval(jsonValue0, _lc).Obj())))), _lc);
-					auto jsonValue1 = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
-					auto jsonNode2 = GLOBAL_NAME rpcjson_Serialize(jsonValue1);
-					auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->value = ::vl::__vwsn::Box(jsonNode2));
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
-					::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
-					(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
-					return ::vl::__vwsn::Box(byvalReturnValue);
-				}
-				else if ((__vwsn_switch_5 == GLOBAL_NAME rpcmethod_RpcStructTraversal__IService_EchoMap))
-				{
-					auto target = ::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::RpcStructTraversal::IService>(::vl::__vwsn::This(_lc)->RefToPtr(ref).Obj()));
-					auto jsonValue0 = GLOBAL_NAME rpcjson_Deserialize(::vl::__vwsn::Unbox<::vl::Ptr<::vl::glr::json::JsonNode>>(::vl::__vwsn::Unbox<::vl::reflection::description::Value>(::vl::__vwsn::This(arguments.Obj())->Get(static_cast<::vl::vint64_t>(0L)))));
-					auto copiedReturnValue = ::vl::rpc_controller::RpcCopyByval(::vl::__vwsn::Box(::vl::__vwsn::This(target.Obj())->EchoMap(::vl::__vwsn::Ensure(::vl::__vwsn::SharedPtrCast<::vl::reflection::description::IValueDictionary>(::vl::rpc_controller::RpcUnboxByval(jsonValue0, _lc).Obj())))), _lc);
-					auto jsonValue1 = ::vl::rpc_controller::RpcBoxByval(copiedReturnValue, _lc);
-					auto jsonNode2 = GLOBAL_NAME rpcjson_Serialize(jsonValue1);
-					auto byvalReturnValue = ::vl::Ptr<::vl::rpc_controller::RpcByvalReturnValue>(new ::vl::rpc_controller::RpcByvalReturnValue());
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->value = ::vl::__vwsn::Box(jsonNode2));
-					(::vl::__vwsn::This(byvalReturnValue.Obj())->slot = _slot);
-					::vl::__vwsn::This(_byvalReturnValues.Obj())->Set(::vl::__vwsn::Box(_slot), copiedReturnValue);
-					(_slot = (_slot + static_cast<::vl::vint64_t>(1L)));
-					return ::vl::__vwsn::Box(byvalReturnValue);
-				}
-				else
-					(unknownId = true);
 			}
 		}
 		catch(const ::vl::Exception& __vwsne_0)
