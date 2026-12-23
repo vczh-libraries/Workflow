@@ -21,13 +21,19 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcCollectionOblist__Nested__InByref__PropByref__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -36,9 +42,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcCollectionOblist__Nested__InByref__PropByref__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -65,26 +75,30 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcCollectionOblist__Nested__InByref__PropByref__IService_GetList:
+                switch (methodId)
                 {
-                    var target = (cast (RpcCollectionOblist::Nested::InByref::PropByref::IService^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByref(target.GetList(), _lc);
+                    case rpcmethod_RpcCollectionOblist__Nested__InByref__PropByref__IService_GetList:
+                    {
+                        var target = (cast (RpcCollectionOblist::Nested::InByref::PropByref::IService^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByref(target.GetList(), _lc);
+                    }
+                    case rpcmethod_RpcCollectionOblist__Nested__InByref__PropByref__IService_GetServiceResult:
+                    {
+                        var target = (cast (RpcCollectionOblist::Nested::InByref::PropByref::IService^) _lc.RefToPtr(ref));
+                        return target.GetServiceResult();
+                    }
+                    case rpcmethod_RpcCollectionOblist__Nested__InByref__PropByref__IService_SetList:
+                    {
+                        var target = (cast (RpcCollectionOblist::Nested::InByref::PropByref::IService^) _lc.RefToPtr(ref));
+                        target.SetList((cast (observe observe ::system::Int32[][]) system::IRpcLifecycle::RpcUnboxByref((cast (system::RpcObjectReference) arguments[0]), _lc)));
+                        return null;
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcCollectionOblist__Nested__InByref__PropByref__IService_GetServiceResult:
-                {
-                    var target = (cast (RpcCollectionOblist::Nested::InByref::PropByref::IService^) _lc.RefToPtr(ref));
-                    return target.GetServiceResult();
-                }
-                case rpcmethod_RpcCollectionOblist__Nested__InByref__PropByref__IService_SetList:
-                {
-                    var target = (cast (RpcCollectionOblist::Nested::InByref::PropByref::IService^) _lc.RefToPtr(ref));
-                    target.SetList((cast (observe observe ::system::Int32[][]) system::IRpcLifecycle::RpcUnboxByref((cast (system::RpcObjectReference) arguments[0]), _lc)));
-                    return null;
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -207,21 +221,27 @@ func rpcwrapper_RpcCollectionOblist__Nested__InByref__PropByref__IService(lc : s
         override func GetList() : (observe observe ::system::Int32[][])
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcCollectionOblist__Nested__InByref__PropByref__IService_GetList(_ref);
         }
 
         override func GetServiceResult() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcCollectionOblist__Nested__InByref__PropByref__IService_GetServiceResult(_ref);
         }
 
         override func SetList(<value> : observe observe ::system::Int32[][]) : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcCollectionOblist__Nested__InByref__PropByref__IService_SetList(_ref, <value>);
         }
     };
@@ -238,13 +258,17 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcCollectionOblist__Nested__InByref__PropByref__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcCollectionOblist::Nested::InByref::PropByref::IService*))
-    return rpctype_RpcCollectionOblist__Nested__InByref__PropByref__IService;
+    {
+        return rpctype_RpcCollectionOblist__Nested__InByref__PropByref__IService;
+    }
     return -100;
 }

@@ -36,21 +36,35 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcInheritanceEventException__IValue:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcInheritanceEventException__IOne:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcInheritanceEventException__ITwo:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcInheritanceEventException__IDerived:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcInheritanceEventException__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -59,9 +73,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcInheritanceEventException__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -90,20 +108,24 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcInheritanceEventException__IDerived_GuardCrashAtClient:
+                switch (methodId)
                 {
-                    var target = (cast (RpcInheritanceEventException::IDerived^) _lc.RefToPtr(ref));
-                    return target.GuardCrashAtClient();
+                    case rpcmethod_RpcInheritanceEventException__IDerived_GuardCrashAtClient:
+                    {
+                        var target = (cast (RpcInheritanceEventException::IDerived^) _lc.RefToPtr(ref));
+                        return target.GuardCrashAtClient();
+                    }
+                    case rpcmethod_RpcInheritanceEventException__IService_CreateDerived:
+                    {
+                        var target = (cast (RpcInheritanceEventException::IService^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByval(target.CreateDerived(), _lc);
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcInheritanceEventException__IService_CreateDerived:
-                {
-                    var target = (cast (RpcInheritanceEventException::IService^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByval(target.CreateDerived(), _lc);
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -147,20 +169,24 @@ func rpcops_IRpcObjectEventOps(lc : system::IRpcLifecycle*) : (system::IRpcObjec
             var rpcEventExceptions : system::RpcException[int] = {};
             _lc.Controller.SetEventSuppressedFlag(ref, eventId, true);
             try
-            switch (eventId)
             {
-                case rpcevent_RpcInheritanceEventException__IOne_CrashAtServer:
+                switch (eventId)
                 {
-                    var target = (cast (RpcInheritanceEventException::IOne^) _lc.RefToPtr(ref));
-                    target.CrashAtServer();
+                    case rpcevent_RpcInheritanceEventException__IOne_CrashAtServer:
+                    {
+                        var target = (cast (RpcInheritanceEventException::IOne^) _lc.RefToPtr(ref));
+                        target.CrashAtServer();
+                    }
+                    case rpcevent_RpcInheritanceEventException__ITwo_CrashAtClient:
+                    {
+                        var target = (cast (RpcInheritanceEventException::ITwo^) _lc.RefToPtr(ref));
+                        target.CrashAtClient();
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcevent_RpcInheritanceEventException__ITwo_CrashAtClient:
-                {
-                    var target = (cast (RpcInheritanceEventException::ITwo^) _lc.RefToPtr(ref));
-                    target.CrashAtClient();
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -254,7 +280,9 @@ func rpclistener_RpcInheritanceEventException__IOne(lc : system::IRpcLifecycle*,
     attach(target.CrashAtServer, func () : (void)
     {
         if (lc.Controller.GetEventSuppressedFlag(ref, rpcevent_RpcInheritanceEventException__IOne_CrashAtServer))
-        return;
+        {
+            return;
+        }
         ops.InvokeEvent_RpcInheritanceEventException__IOne_CrashAtServer(ref);
     });
 }
@@ -264,7 +292,9 @@ func rpclistener_RpcInheritanceEventException__ITwo(lc : system::IRpcLifecycle*,
     attach(target.CrashAtClient, func () : (void)
     {
         if (lc.Controller.GetEventSuppressedFlag(ref, rpcevent_RpcInheritanceEventException__ITwo_CrashAtClient))
-        return;
+        {
+            return;
+        }
         ops.InvokeEvent_RpcInheritanceEventException__ITwo_CrashAtClient(ref);
     });
 }
@@ -274,13 +304,17 @@ func rpclistener_RpcInheritanceEventException__IDerived(lc : system::IRpcLifecyc
     attach(target.CrashAtServer, func () : (void)
     {
         if (lc.Controller.GetEventSuppressedFlag(ref, rpcevent_RpcInheritanceEventException__IOne_CrashAtServer))
-        return;
+        {
+            return;
+        }
         ops.InvokeEvent_RpcInheritanceEventException__IOne_CrashAtServer(ref);
     });
     attach(target.CrashAtClient, func () : (void)
     {
         if (lc.Controller.GetEventSuppressedFlag(ref, rpcevent_RpcInheritanceEventException__ITwo_CrashAtClient))
-        return;
+        {
+            return;
+        }
         ops.InvokeEvent_RpcInheritanceEventException__ITwo_CrashAtClient(ref);
     });
 }
@@ -313,7 +347,9 @@ func rpclistener_Attach(typeId : int, lc : system::IRpcLifecycle*, ref : system:
             return;
         }
         default:
-        raise "Unknown RPC type id for listener attachment.";
+        {
+            raise "Unknown RPC type id for listener attachment.";
+        }
     }
 }
 
@@ -430,7 +466,9 @@ func rpcwrapper_RpcInheritanceEventException__IDerived(lc : system::IRpcLifecycl
         override func GuardCrashAtClient() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcInheritanceEventException__IDerived_GuardCrashAtClient(_ref);
         }
     };
@@ -466,7 +504,9 @@ func rpcwrapper_RpcInheritanceEventException__IService(lc : system::IRpcLifecycl
         override func CreateDerived() : (::RpcInheritanceEventException::IDerived^)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcInheritanceEventException__IService_CreateDerived(_ref);
         }
     };
@@ -499,21 +539,33 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcInheritanceEventException__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcInheritanceEventException::IDerived*))
-    return rpctype_RpcInheritanceEventException__IDerived;
+    {
+        return rpctype_RpcInheritanceEventException__IDerived;
+    }
     if (obj is (RpcInheritanceEventException::IOne*))
-    return rpctype_RpcInheritanceEventException__IOne;
+    {
+        return rpctype_RpcInheritanceEventException__IOne;
+    }
     if (obj is (RpcInheritanceEventException::ITwo*))
-    return rpctype_RpcInheritanceEventException__ITwo;
+    {
+        return rpctype_RpcInheritanceEventException__ITwo;
+    }
     if (obj is (RpcInheritanceEventException::IValue*))
-    return rpctype_RpcInheritanceEventException__IValue;
+    {
+        return rpctype_RpcInheritanceEventException__IValue;
+    }
     if (obj is (RpcInheritanceEventException::IService*))
-    return rpctype_RpcInheritanceEventException__IService;
+    {
+        return rpctype_RpcInheritanceEventException__IService;
+    }
     return -100;
 }

@@ -36,13 +36,19 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcPrimitiveTest__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -51,9 +57,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcPrimitiveTest__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -90,50 +100,54 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessBool:
+                switch (methodId)
                 {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    return target.ProcessBool((cast (::system::Boolean) arguments[0]));
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessBool:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        return target.ProcessBool((cast (::system::Boolean) arguments[0]));
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessDouble:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        return target.ProcessDouble((cast (::system::Double) arguments[0]));
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessEnum:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        return target.ProcessEnum((cast (::RpcPrimitiveTest::Season) arguments[0]));
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessFloat:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        return target.ProcessFloat((cast (::system::Single) arguments[0]));
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessInt:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        return target.ProcessInt((cast (::system::Int32) arguments[0]));
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessString:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        return target.ProcessString((cast (::system::String) arguments[0]));
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessStruct:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        return target.ProcessStruct((cast (::test::Point) arguments[0]));
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessUInt:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        return target.ProcessUInt((cast (::system::UInt32) arguments[0]));
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessDouble:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    return target.ProcessDouble((cast (::system::Double) arguments[0]));
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessEnum:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    return target.ProcessEnum((cast (::RpcPrimitiveTest::Season) arguments[0]));
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessFloat:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    return target.ProcessFloat((cast (::system::Single) arguments[0]));
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessInt:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    return target.ProcessInt((cast (::system::Int32) arguments[0]));
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessString:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    return target.ProcessString((cast (::system::String) arguments[0]));
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessStruct:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    return target.ProcessStruct((cast (::test::Point) arguments[0]));
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessUInt:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    return target.ProcessUInt((cast (::system::UInt32) arguments[0]));
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -300,56 +314,72 @@ func rpcwrapper_RpcPrimitiveTest__IService(lc : system::IRpcLifecycle*, proxyRef
         override func ProcessBool(value : ::system::Boolean) : (::system::Boolean)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcPrimitiveTest__IService_ProcessBool(_ref, value);
         }
 
         override func ProcessDouble(value : ::system::Double) : (::system::Double)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcPrimitiveTest__IService_ProcessDouble(_ref, value);
         }
 
         override func ProcessEnum(value : ::RpcPrimitiveTest::Season) : (::RpcPrimitiveTest::Season)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcPrimitiveTest__IService_ProcessEnum(_ref, value);
         }
 
         override func ProcessFloat(value : ::system::Single) : (::system::Single)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcPrimitiveTest__IService_ProcessFloat(_ref, value);
         }
 
         override func ProcessInt(value : ::system::Int32) : (::system::Int32)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcPrimitiveTest__IService_ProcessInt(_ref, value);
         }
 
         override func ProcessString(value : ::system::String) : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcPrimitiveTest__IService_ProcessString(_ref, value);
         }
 
         override func ProcessStruct(value : ::test::Point) : (::test::Point)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcPrimitiveTest__IService_ProcessStruct(_ref, value);
         }
 
         override func ProcessUInt(value : ::system::UInt32) : (::system::UInt32)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcPrimitiveTest__IService_ProcessUInt(_ref, value);
         }
     };
@@ -366,13 +396,17 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcPrimitiveTest__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcPrimitiveTest::IService*))
-    return rpctype_RpcPrimitiveTest__IService;
+    {
+        return rpctype_RpcPrimitiveTest__IService;
+    }
     return -100;
 }

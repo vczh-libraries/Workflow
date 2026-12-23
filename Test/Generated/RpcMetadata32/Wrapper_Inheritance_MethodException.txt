@@ -33,21 +33,35 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcInheritanceMethodException__IValue:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcInheritanceMethodException__IOne:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcInheritanceMethodException__ITwo:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcInheritanceMethodException__IDerived:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcInheritanceMethodException__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -56,9 +70,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcInheritanceMethodException__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -85,27 +103,31 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcInheritanceMethodException__IOne_SetOneValue:
+                switch (methodId)
                 {
-                    var target = (cast (RpcInheritanceMethodException::IOne^) _lc.RefToPtr(ref));
-                    target.SetOneValue();
-                    return null;
+                    case rpcmethod_RpcInheritanceMethodException__IOne_SetOneValue:
+                    {
+                        var target = (cast (RpcInheritanceMethodException::IOne^) _lc.RefToPtr(ref));
+                        target.SetOneValue();
+                        return null;
+                    }
+                    case rpcmethod_RpcInheritanceMethodException__ITwo_SetTwoValue:
+                    {
+                        var target = (cast (RpcInheritanceMethodException::ITwo^) _lc.RefToPtr(ref));
+                        target.SetTwoValue();
+                        return null;
+                    }
+                    case rpcmethod_RpcInheritanceMethodException__IService_CreateDerived:
+                    {
+                        var target = (cast (RpcInheritanceMethodException::IService^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByval(target.CreateDerived(), _lc);
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcInheritanceMethodException__ITwo_SetTwoValue:
-                {
-                    var target = (cast (RpcInheritanceMethodException::ITwo^) _lc.RefToPtr(ref));
-                    target.SetTwoValue();
-                    return null;
-                }
-                case rpcmethod_RpcInheritanceMethodException__IService_CreateDerived:
-                {
-                    var target = (cast (RpcInheritanceMethodException::IService^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByval(target.CreateDerived(), _lc);
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -261,7 +283,9 @@ func rpcwrapper_RpcInheritanceMethodException__IOne(lc : system::IRpcLifecycle*,
         override func SetOneValue() : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcInheritanceMethodException__IOne_SetOneValue(_ref);
         }
     };
@@ -296,7 +320,9 @@ func rpcwrapper_RpcInheritanceMethodException__ITwo(lc : system::IRpcLifecycle*,
         override func SetTwoValue() : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcInheritanceMethodException__ITwo_SetTwoValue(_ref);
         }
     };
@@ -331,14 +357,18 @@ func rpcwrapper_RpcInheritanceMethodException__IDerived(lc : system::IRpcLifecyc
         override func SetOneValue() : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcInheritanceMethodException__IOne_SetOneValue(_ref);
         }
 
         override func SetTwoValue() : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcInheritanceMethodException__ITwo_SetTwoValue(_ref);
         }
     };
@@ -373,7 +403,9 @@ func rpcwrapper_RpcInheritanceMethodException__IService(lc : system::IRpcLifecyc
         override func CreateDerived() : (::RpcInheritanceMethodException::IDerived^)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcInheritanceMethodException__IService_CreateDerived(_ref);
         }
     };
@@ -406,21 +438,33 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcInheritanceMethodException__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcInheritanceMethodException::IDerived*))
-    return rpctype_RpcInheritanceMethodException__IDerived;
+    {
+        return rpctype_RpcInheritanceMethodException__IDerived;
+    }
     if (obj is (RpcInheritanceMethodException::IOne*))
-    return rpctype_RpcInheritanceMethodException__IOne;
+    {
+        return rpctype_RpcInheritanceMethodException__IOne;
+    }
     if (obj is (RpcInheritanceMethodException::ITwo*))
-    return rpctype_RpcInheritanceMethodException__ITwo;
+    {
+        return rpctype_RpcInheritanceMethodException__ITwo;
+    }
     if (obj is (RpcInheritanceMethodException::IValue*))
-    return rpctype_RpcInheritanceMethodException__IValue;
+    {
+        return rpctype_RpcInheritanceMethodException__IValue;
+    }
     if (obj is (RpcInheritanceMethodException::IService*))
-    return rpctype_RpcInheritanceMethodException__IService;
+    {
+        return rpctype_RpcInheritanceMethodException__IService;
+    }
     return -100;
 }

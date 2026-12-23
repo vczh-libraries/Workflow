@@ -33,15 +33,23 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcOverloadingTest__IStringRepresentable:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcOverloadingTest__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -50,9 +58,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcOverloadingTest__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -85,40 +97,44 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcOverloadingTest__IStringRepresentable_GetStringValue:
+                switch (methodId)
                 {
-                    var target = (cast (RpcOverloadingTest::IStringRepresentable^) _lc.RefToPtr(ref));
-                    return target.GetStringValue();
+                    case rpcmethod_RpcOverloadingTest__IStringRepresentable_GetStringValue:
+                    {
+                        var target = (cast (RpcOverloadingTest::IStringRepresentable^) _lc.RefToPtr(ref));
+                        return target.GetStringValue();
+                    }
+                    case rpcmethod_RpcOverloadingTest__IService_ToString_value__1:
+                    {
+                        var target = (cast (RpcOverloadingTest::IService^) _lc.RefToPtr(ref));
+                        return target.ToString((cast (::system::Boolean) arguments[0]));
+                    }
+                    case rpcmethod_RpcOverloadingTest__IService_ToString_value__2:
+                    {
+                        var target = (cast (RpcOverloadingTest::IService^) _lc.RefToPtr(ref));
+                        return target.ToString((cast (::system::String) arguments[0]));
+                    }
+                    case rpcmethod_RpcOverloadingTest__IService_ToString_value__3:
+                    {
+                        var target = (cast (RpcOverloadingTest::IService^) _lc.RefToPtr(ref));
+                        return target.ToString((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcOverloadingTest::IStringRepresentable^)));
+                    }
+                    case rpcmethod_RpcOverloadingTest__IService_ToString_value1_value2_value3_value4_:
+                    {
+                        var target = (cast (RpcOverloadingTest::IService^) _lc.RefToPtr(ref));
+                        return target.ToString((cast (::system::Int64) arguments[0]), (cast (::system::Boolean) arguments[1]), (cast (::system::String) arguments[2]), (system::IRpcLifecycle::RpcUnboxByval(arguments[3], _lc) as (::RpcOverloadingTest::IStringRepresentable^)));
+                    }
+                    case rpcmethod_RpcOverloadingTest__IService_ToStringInt:
+                    {
+                        var target = (cast (RpcOverloadingTest::IService^) _lc.RefToPtr(ref));
+                        return target.ToStringInt((cast (::system::Int64) arguments[0]));
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcOverloadingTest__IService_ToString_value__1:
-                {
-                    var target = (cast (RpcOverloadingTest::IService^) _lc.RefToPtr(ref));
-                    return target.ToString((cast (::system::Boolean) arguments[0]));
-                }
-                case rpcmethod_RpcOverloadingTest__IService_ToString_value__2:
-                {
-                    var target = (cast (RpcOverloadingTest::IService^) _lc.RefToPtr(ref));
-                    return target.ToString((cast (::system::String) arguments[0]));
-                }
-                case rpcmethod_RpcOverloadingTest__IService_ToString_value__3:
-                {
-                    var target = (cast (RpcOverloadingTest::IService^) _lc.RefToPtr(ref));
-                    return target.ToString((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcOverloadingTest::IStringRepresentable^)));
-                }
-                case rpcmethod_RpcOverloadingTest__IService_ToString_value1_value2_value3_value4_:
-                {
-                    var target = (cast (RpcOverloadingTest::IService^) _lc.RefToPtr(ref));
-                    return target.ToString((cast (::system::Int64) arguments[0]), (cast (::system::Boolean) arguments[1]), (cast (::system::String) arguments[2]), (system::IRpcLifecycle::RpcUnboxByval(arguments[3], _lc) as (::RpcOverloadingTest::IStringRepresentable^)));
-                }
-                case rpcmethod_RpcOverloadingTest__IService_ToStringInt:
-                {
-                    var target = (cast (RpcOverloadingTest::IService^) _lc.RefToPtr(ref));
-                    return target.ToStringInt((cast (::system::Int64) arguments[0]));
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -271,7 +287,9 @@ func rpcwrapper_RpcOverloadingTest__IStringRepresentable(lc : system::IRpcLifecy
         override func GetStringValue() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcOverloadingTest__IStringRepresentable_GetStringValue(_ref);
         }
     };
@@ -306,35 +324,45 @@ func rpcwrapper_RpcOverloadingTest__IService(lc : system::IRpcLifecycle*, proxyR
         override func ToString(value : ::system::Boolean) : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcOverloadingTest__IService_ToString_value__1(_ref, value);
         }
 
         override func ToString(value : ::system::String) : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcOverloadingTest__IService_ToString_value__2(_ref, value);
         }
 
         override func ToString(value : ::RpcOverloadingTest::IStringRepresentable^) : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcOverloadingTest__IService_ToString_value__3(_ref, value);
         }
 
         override func ToString(value1 : ::system::Int64, value2 : ::system::Boolean, value3 : ::system::String, value4 : ::RpcOverloadingTest::IStringRepresentable^) : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcOverloadingTest__IService_ToString_value1_value2_value3_value4_(_ref, value1, value2, value3, value4);
         }
 
         override func ToStringInt(value : ::system::Int64) : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcOverloadingTest__IService_ToStringInt(_ref, value);
         }
     };
@@ -355,15 +383,21 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcOverloadingTest__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcOverloadingTest::IStringRepresentable*))
-    return rpctype_RpcOverloadingTest__IStringRepresentable;
+    {
+        return rpctype_RpcOverloadingTest__IStringRepresentable;
+    }
     if (obj is (RpcOverloadingTest::IService*))
-    return rpctype_RpcOverloadingTest__IService;
+    {
+        return rpctype_RpcOverloadingTest__IService;
+    }
     return -100;
 }

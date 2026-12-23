@@ -27,15 +27,23 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcDtorList__IValue:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcDtorList__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -44,9 +52,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcDtorList__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -75,34 +87,38 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcDtorList__IService_Clear:
+                switch (methodId)
                 {
-                    var target = (cast (RpcDtorList::IService^) _lc.RefToPtr(ref));
-                    target.Clear();
-                    return null;
+                    case rpcmethod_RpcDtorList__IService_Clear:
+                    {
+                        var target = (cast (RpcDtorList::IService^) _lc.RefToPtr(ref));
+                        target.Clear();
+                        return null;
+                    }
+                    case rpcmethod_RpcDtorList__IService_Hold:
+                    {
+                        var target = (cast (RpcDtorList::IService^) _lc.RefToPtr(ref));
+                        target.Hold();
+                        return null;
+                    }
+                    case rpcmethod_RpcDtorList__IService_Set:
+                    {
+                        var target = (cast (RpcDtorList::IService^) _lc.RefToPtr(ref));
+                        target.Set((cast (::RpcDtorList::IValue^[]) system::IRpcLifecycle::RpcUnboxByref((cast (system::RpcObjectReference) arguments[0]), _lc)));
+                        return null;
+                    }
+                    case rpcmethod_RpcDtorList__IService_Unhold:
+                    {
+                        var target = (cast (RpcDtorList::IService^) _lc.RefToPtr(ref));
+                        target.Unhold();
+                        return null;
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcDtorList__IService_Hold:
-                {
-                    var target = (cast (RpcDtorList::IService^) _lc.RefToPtr(ref));
-                    target.Hold();
-                    return null;
-                }
-                case rpcmethod_RpcDtorList__IService_Set:
-                {
-                    var target = (cast (RpcDtorList::IService^) _lc.RefToPtr(ref));
-                    target.Set((cast (::RpcDtorList::IValue^[]) system::IRpcLifecycle::RpcUnboxByref((cast (system::RpcObjectReference) arguments[0]), _lc)));
-                    return null;
-                }
-                case rpcmethod_RpcDtorList__IService_Unhold:
-                {
-                    var target = (cast (RpcDtorList::IService^) _lc.RefToPtr(ref));
-                    target.Unhold();
-                    return null;
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -254,28 +270,36 @@ func rpcwrapper_RpcDtorList__IService(lc : system::IRpcLifecycle*, proxyRef : sy
         override func Clear() : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcDtorList__IService_Clear(_ref);
         }
 
         override func Hold() : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcDtorList__IService_Hold(_ref);
         }
 
         override func Set(xs : ::RpcDtorList::IValue^[]) : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcDtorList__IService_Set(_ref, xs);
         }
 
         override func Unhold() : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcDtorList__IService_Unhold(_ref);
         }
     };
@@ -296,15 +320,21 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcDtorList__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcDtorList::IValue*))
-    return rpctype_RpcDtorList__IValue;
+    {
+        return rpctype_RpcDtorList__IValue;
+    }
     if (obj is (RpcDtorList::IService*))
-    return rpctype_RpcDtorList__IService;
+    {
+        return rpctype_RpcDtorList__IService;
+    }
     return -100;
 }

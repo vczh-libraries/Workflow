@@ -14,42 +14,50 @@ func rpcjson_Deserialize_Enum_RpcPrimitiveTest__Season(node : system::JsonNode^)
 
 func rpcjson_Serialize_Struct_test__Point(value : ::test::Point) : (system::JsonNode^)
 {
-    var object = new (system::JsonObject^)();
+    var jsonObject = new (system::JsonObject^)();
     var jsonNumber1 = new (system::JsonNumber^)();
     (jsonNumber1.content = {value : (cast (string) value.x);});
     var jsonField2 = new (system::JsonObjectField^)();
     (jsonField2.name = {value : "x";});
     (jsonField2.value = jsonNumber1);
-    object.fields.Add(jsonField2);
+    jsonObject.fields.Add(jsonField2);
     var jsonNumber3 = new (system::JsonNumber^)();
     (jsonNumber3.content = {value : (cast (string) value.y);});
     var jsonField4 = new (system::JsonObjectField^)();
     (jsonField4.name = {value : "y";});
     (jsonField4.value = jsonNumber3);
-    object.fields.Add(jsonField4);
-    return object;
+    jsonObject.fields.Add(jsonField4);
+    return jsonObject;
 }
 
 func rpcjson_Deserialize_Struct_test__Point(node : system::JsonNode^) : (::test::Point)
 {
-    var object = (cast (system::JsonObject^) node);
+    var jsonObject = (cast (system::JsonObject^) node);
     var jsonFieldValue5 : system::JsonNode^ = null;
-    for (jsonField6 in object.fields)
+    for (jsonField6 in jsonObject.fields)
     {
         if ((jsonField6.name.value == "x"))
-        (jsonFieldValue5 = jsonField6.value);
+        {
+            (jsonFieldValue5 = jsonField6.value);
+        }
     }
     if (jsonFieldValue5 is null)
-    raise "JSON object field not found: x";
+    {
+        raise "JSON object field not found: x";
+    }
     var jsonValue7 = (cast (::system::Int64) (cast (string) rpcjson_Deserialize(jsonFieldValue5)));
     var jsonFieldValue8 : system::JsonNode^ = null;
-    for (jsonField9 in object.fields)
+    for (jsonField9 in jsonObject.fields)
     {
         if ((jsonField9.name.value == "y"))
-        (jsonFieldValue8 = jsonField9.value);
+        {
+            (jsonFieldValue8 = jsonField9.value);
+        }
     }
     if (jsonFieldValue8 is null)
-    raise "JSON object field not found: y";
+    {
+        raise "JSON object field not found: y";
+    }
     var jsonValue10 = (cast (::system::Int64) (cast (string) rpcjson_Deserialize(jsonFieldValue8)));
     return {x : jsonValue7; y : jsonValue10;};
 }
@@ -70,27 +78,27 @@ func rpcjson_Serialize(value : object) : (system::JsonNode^)
     var value_test__Point = (value as (::test::Point?));
     if (value_test__Point is not null)
     {
-        var object = new (system::JsonObject^)();
+        var jsonObject = new (system::JsonObject^)();
         var jsonString14 = new (system::JsonString^)();
         (jsonString14.content = {value : "test::Point";});
         var jsonField15 = new (system::JsonObjectField^)();
         (jsonField15.name = {value : "$";});
         (jsonField15.value = jsonString14);
-        object.fields.Add(jsonField15);
+        jsonObject.fields.Add(jsonField15);
         var value16 = (cast (::test::Point) value_test__Point);
         var jsonNumber17 = new (system::JsonNumber^)();
         (jsonNumber17.content = {value : (cast (string) value16.x);});
         var jsonField18 = new (system::JsonObjectField^)();
         (jsonField18.name = {value : "x";});
         (jsonField18.value = jsonNumber17);
-        object.fields.Add(jsonField18);
+        jsonObject.fields.Add(jsonField18);
         var jsonNumber19 = new (system::JsonNumber^)();
         (jsonNumber19.content = {value : (cast (string) value16.y);});
         var jsonField20 = new (system::JsonObjectField^)();
         (jsonField20.name = {value : "y";});
         (jsonField20.value = jsonNumber19);
-        object.fields.Add(jsonField20);
-        return object;
+        jsonObject.fields.Add(jsonField20);
+        return jsonObject;
     }
     return system::IRpcLifecycle::JsonSerializePredefinedTypes(value, rpcjson_Serialize);
 }
@@ -104,17 +112,21 @@ func rpcjson_Deserialize(node : system::JsonNode^) : (object)
         switch (keyword)
         {
             case "RpcPrimitiveTest::Season":
-            return rpcjson_Deserialize_Enum_RpcPrimitiveTest__Season(array.items[1]);
+            {
+                return rpcjson_Deserialize_Enum_RpcPrimitiveTest__Season(array.items[1]);
+            }
         }
     }
-    var object = (node as (system::JsonObject^));
-    if (object is not null)
+    var jsonObject = (node as (system::JsonObject^));
+    if (jsonObject is not null)
     {
         var jsonFieldValue21 : system::JsonNode^ = null;
-        for (jsonField22 in object.fields)
+        for (jsonField22 in jsonObject.fields)
         {
             if ((jsonField22.name.value == "$"))
-            (jsonFieldValue21 = jsonField22.value);
+            {
+                (jsonFieldValue21 = jsonField22.value);
+            }
         }
         if (jsonFieldValue21 is not null)
         {
@@ -122,7 +134,9 @@ func rpcjson_Deserialize(node : system::JsonNode^) : (object)
             switch (keyword)
             {
                 case "test::Point":
-                return rpcjson_Deserialize_Struct_test__Point(object);
+                {
+                    return rpcjson_Deserialize_Struct_test__Point(jsonObject);
+                }
             }
         }
     }
@@ -160,75 +174,83 @@ func rpcops_IRpcObjectOpsJson(lc : system::IRpcLifecycle*) : (system::IRpcObject
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessBool:
+                switch (methodId)
                 {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = (cast (::system::Boolean) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0])));
-                    var jsonLiteral1 = new (system::JsonLiteral^)();
-                    if (target.ProcessBool(jsonValue0))
-                    (jsonLiteral1.value = system::JsonLiteralValue::True);
-                    else
-                    (jsonLiteral1.value = system::JsonLiteralValue::False);
-                    return jsonLiteral1;
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessBool:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = (cast (::system::Boolean) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0])));
+                        var jsonLiteral1 = new (system::JsonLiteral^)();
+                        if (target.ProcessBool(jsonValue0))
+                        {
+                            (jsonLiteral1.value = system::JsonLiteralValue::True);
+                        }
+                        else
+                        {
+                            (jsonLiteral1.value = system::JsonLiteralValue::False);
+                        }
+                        return jsonLiteral1;
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessDouble:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = (cast (::system::Double) (cast (string) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]))));
+                        var jsonNumber1 = new (system::JsonNumber^)();
+                        (jsonNumber1.content = {value : (cast (string) target.ProcessDouble(jsonValue0));});
+                        return jsonNumber1;
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessEnum:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = rpcjson_Deserialize_Enum_RpcPrimitiveTest__Season((cast (system::JsonNode^) arguments[0]));
+                        var jsonNode1 = rpcjson_Serialize_Enum_RpcPrimitiveTest__Season(target.ProcessEnum(jsonValue0));
+                        return jsonNode1;
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessFloat:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = (cast (::system::Single) (cast (string) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]))));
+                        var jsonNumber1 = new (system::JsonNumber^)();
+                        (jsonNumber1.content = {value : (cast (string) target.ProcessFloat(jsonValue0));});
+                        return jsonNumber1;
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessInt:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = (cast (::system::Int64) (cast (string) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]))));
+                        var jsonNumber1 = new (system::JsonNumber^)();
+                        (jsonNumber1.content = {value : (cast (string) target.ProcessInt(jsonValue0));});
+                        return jsonNumber1;
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessString:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = (cast (::system::String) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0])));
+                        var jsonString1 = new (system::JsonString^)();
+                        (jsonString1.content = {value : (cast (string) target.ProcessString(jsonValue0));});
+                        return jsonString1;
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessStruct:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = rpcjson_Deserialize_Struct_test__Point((cast (system::JsonNode^) arguments[0]));
+                        var jsonNode1 = rpcjson_Serialize_Struct_test__Point(target.ProcessStruct(jsonValue0));
+                        return jsonNode1;
+                    }
+                    case rpcmethod_RpcPrimitiveTest__IService_ProcessUInt:
+                    {
+                        var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = (cast (::system::UInt64) (cast (string) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]))));
+                        var jsonNumber1 = new (system::JsonNumber^)();
+                        (jsonNumber1.content = {value : (cast (string) target.ProcessUInt(jsonValue0));});
+                        return jsonNumber1;
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessDouble:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = (cast (::system::Double) (cast (string) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]))));
-                    var jsonNumber1 = new (system::JsonNumber^)();
-                    (jsonNumber1.content = {value : (cast (string) target.ProcessDouble(jsonValue0));});
-                    return jsonNumber1;
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessEnum:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = rpcjson_Deserialize_Enum_RpcPrimitiveTest__Season((cast (system::JsonNode^) arguments[0]));
-                    var jsonNode1 = rpcjson_Serialize_Enum_RpcPrimitiveTest__Season(target.ProcessEnum(jsonValue0));
-                    return jsonNode1;
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessFloat:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = (cast (::system::Single) (cast (string) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]))));
-                    var jsonNumber1 = new (system::JsonNumber^)();
-                    (jsonNumber1.content = {value : (cast (string) target.ProcessFloat(jsonValue0));});
-                    return jsonNumber1;
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessInt:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = (cast (::system::Int64) (cast (string) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]))));
-                    var jsonNumber1 = new (system::JsonNumber^)();
-                    (jsonNumber1.content = {value : (cast (string) target.ProcessInt(jsonValue0));});
-                    return jsonNumber1;
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessString:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = (cast (::system::String) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0])));
-                    var jsonString1 = new (system::JsonString^)();
-                    (jsonString1.content = {value : (cast (string) target.ProcessString(jsonValue0));});
-                    return jsonString1;
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessStruct:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = rpcjson_Deserialize_Struct_test__Point((cast (system::JsonNode^) arguments[0]));
-                    var jsonNode1 = rpcjson_Serialize_Struct_test__Point(target.ProcessStruct(jsonValue0));
-                    return jsonNode1;
-                }
-                case rpcmethod_RpcPrimitiveTest__IService_ProcessUInt:
-                {
-                    var target = (cast (RpcPrimitiveTest::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = (cast (::system::UInt64) (cast (string) rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]))));
-                    var jsonNumber1 = new (system::JsonNumber^)();
-                    (jsonNumber1.content = {value : (cast (string) target.ProcessUInt(jsonValue0));});
-                    return jsonNumber1;
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -285,9 +307,13 @@ func rpcops_IOps_CreateJson(lc : system::IRpcLifecycle*) : (rpcops_IOps_Rpc_Prim
             arguments.Resize(1);
             var jsonLiteral0 = new (system::JsonLiteral^)();
             if (arg_value)
-            (jsonLiteral0.value = system::JsonLiteralValue::True);
+            {
+                (jsonLiteral0.value = system::JsonLiteralValue::True);
+            }
             else
-            (jsonLiteral0.value = system::JsonLiteralValue::False);
+            {
+                (jsonLiteral0.value = system::JsonLiteralValue::False);
+            }
             arguments.Set(0, jsonLiteral0);
             var invokeResult = _lc.Dispatcher.SendToClient_ObjectOps(ref.clientId).InvokeMethod(ref, rpcmethod_RpcPrimitiveTest__IService_ProcessBool, arguments);
             var jsonResult = (cast (system::JsonNode^) invokeResult);

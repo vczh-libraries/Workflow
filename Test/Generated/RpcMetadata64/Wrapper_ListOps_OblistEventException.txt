@@ -15,13 +15,19 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcListOpsOblistEventException__IServer:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -30,9 +36,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcListOpsOblistEventException__IServer:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -55,15 +65,19 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcListOpsOblistEventException__IServer_GetOblist:
+                switch (methodId)
                 {
-                    var target = (cast (RpcListOpsOblistEventException::IServer^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByref(target.GetOblist(), _lc);
+                    case rpcmethod_RpcListOpsOblistEventException__IServer_GetOblist:
+                    {
+                        var target = (cast (RpcListOpsOblistEventException::IServer^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByref(target.GetOblist(), _lc);
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -159,7 +173,9 @@ func rpcwrapper_RpcListOpsOblistEventException__IServer(lc : system::IRpcLifecyc
         override func GetOblist() : (observe ::system::Int64[])
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcListOpsOblistEventException__IServer_GetOblist(_ref);
         }
     };
@@ -176,13 +192,17 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcListOpsOblistEventException__IServer(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcListOpsOblistEventException::IServer*))
-    return rpctype_RpcListOpsOblistEventException__IServer;
+    {
+        return rpctype_RpcListOpsOblistEventException__IServer;
+    }
     return -100;
 }

@@ -27,17 +27,27 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcWrapperTest__IObj1:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcWrapperTest__IObj2:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcWrapperTest__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -46,9 +56,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcWrapperTest__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -75,25 +89,29 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcWrapperTest__IService_Exchange1:
+                switch (methodId)
                 {
-                    var target = (cast (RpcWrapperTest::IService^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByval(target.Exchange1((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcWrapperTest::IObj1^))), _lc);
+                    case rpcmethod_RpcWrapperTest__IService_Exchange1:
+                    {
+                        var target = (cast (RpcWrapperTest::IService^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByval(target.Exchange1((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcWrapperTest::IObj1^))), _lc);
+                    }
+                    case rpcmethod_RpcWrapperTest__IService_Exchange2:
+                    {
+                        var target = (cast (RpcWrapperTest::IService^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByval(target.Exchange2((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcWrapperTest::IObj2^))), _lc);
+                    }
+                    case rpcmethod_RpcWrapperTest__IService_GetServiceResult:
+                    {
+                        var target = (cast (RpcWrapperTest::IService^) _lc.RefToPtr(ref));
+                        return target.GetServiceResult();
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcWrapperTest__IService_Exchange2:
-                {
-                    var target = (cast (RpcWrapperTest::IService^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByval(target.Exchange2((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcWrapperTest::IObj2^))), _lc);
-                }
-                case rpcmethod_RpcWrapperTest__IService_GetServiceResult:
-                {
-                    var target = (cast (RpcWrapperTest::IService^) _lc.RefToPtr(ref));
-                    return target.GetServiceResult();
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -273,21 +291,27 @@ func rpcwrapper_RpcWrapperTest__IService(lc : system::IRpcLifecycle*, proxyRef :
         override func Exchange1(o : ::RpcWrapperTest::IObj1^) : (::RpcWrapperTest::IObj2^)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcWrapperTest__IService_Exchange1(_ref, o);
         }
 
         override func Exchange2(o : ::RpcWrapperTest::IObj2^) : (::RpcWrapperTest::IObj1^)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcWrapperTest__IService_Exchange2(_ref, o);
         }
 
         override func GetServiceResult() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcWrapperTest__IService_GetServiceResult(_ref);
         }
     };
@@ -312,17 +336,25 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcWrapperTest__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcWrapperTest::IObj1*))
-    return rpctype_RpcWrapperTest__IObj1;
+    {
+        return rpctype_RpcWrapperTest__IObj1;
+    }
     if (obj is (RpcWrapperTest::IObj2*))
-    return rpctype_RpcWrapperTest__IObj2;
+    {
+        return rpctype_RpcWrapperTest__IObj2;
+    }
     if (obj is (RpcWrapperTest::IService*))
-    return rpctype_RpcWrapperTest__IService;
+    {
+        return rpctype_RpcWrapperTest__IService;
+    }
     return -100;
 }

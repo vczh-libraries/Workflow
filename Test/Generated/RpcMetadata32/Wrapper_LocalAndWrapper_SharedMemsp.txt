@@ -27,17 +27,27 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcWrapperSharedMemspTest__IObj1:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcWrapperSharedMemspTest__IObj2:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcWrapperSharedMemspTest__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -46,9 +56,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcWrapperSharedMemspTest__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -75,25 +89,29 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcWrapperSharedMemspTest__IService_Exchange1:
+                switch (methodId)
                 {
-                    var target = (cast (RpcWrapperSharedMemspTest::IService^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByval(target.Exchange1((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcWrapperSharedMemspTest::IObj1^))), _lc);
+                    case rpcmethod_RpcWrapperSharedMemspTest__IService_Exchange1:
+                    {
+                        var target = (cast (RpcWrapperSharedMemspTest::IService^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByval(target.Exchange1((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcWrapperSharedMemspTest::IObj1^))), _lc);
+                    }
+                    case rpcmethod_RpcWrapperSharedMemspTest__IService_Exchange2:
+                    {
+                        var target = (cast (RpcWrapperSharedMemspTest::IService^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByval(target.Exchange2((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcWrapperSharedMemspTest::IObj2^))), _lc);
+                    }
+                    case rpcmethod_RpcWrapperSharedMemspTest__IService_GetServiceResult:
+                    {
+                        var target = (cast (RpcWrapperSharedMemspTest::IService^) _lc.RefToPtr(ref));
+                        return target.GetServiceResult();
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcWrapperSharedMemspTest__IService_Exchange2:
-                {
-                    var target = (cast (RpcWrapperSharedMemspTest::IService^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByval(target.Exchange2((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcWrapperSharedMemspTest::IObj2^))), _lc);
-                }
-                case rpcmethod_RpcWrapperSharedMemspTest__IService_GetServiceResult:
-                {
-                    var target = (cast (RpcWrapperSharedMemspTest::IService^) _lc.RefToPtr(ref));
-                    return target.GetServiceResult();
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -273,21 +291,27 @@ func rpcwrapper_RpcWrapperSharedMemspTest__IService(lc : system::IRpcLifecycle*,
         override func Exchange1(o : ::RpcWrapperSharedMemspTest::IObj1^) : (::RpcWrapperSharedMemspTest::IObj2^)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcWrapperSharedMemspTest__IService_Exchange1(_ref, o);
         }
 
         override func Exchange2(o : ::RpcWrapperSharedMemspTest::IObj2^) : (::RpcWrapperSharedMemspTest::IObj1^)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcWrapperSharedMemspTest__IService_Exchange2(_ref, o);
         }
 
         override func GetServiceResult() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcWrapperSharedMemspTest__IService_GetServiceResult(_ref);
         }
     };
@@ -312,17 +336,25 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcWrapperSharedMemspTest__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcWrapperSharedMemspTest::IObj1*))
-    return rpctype_RpcWrapperSharedMemspTest__IObj1;
+    {
+        return rpctype_RpcWrapperSharedMemspTest__IObj1;
+    }
     if (obj is (RpcWrapperSharedMemspTest::IObj2*))
-    return rpctype_RpcWrapperSharedMemspTest__IObj2;
+    {
+        return rpctype_RpcWrapperSharedMemspTest__IObj2;
+    }
     if (obj is (RpcWrapperSharedMemspTest::IService*))
-    return rpctype_RpcWrapperSharedMemspTest__IService;
+    {
+        return rpctype_RpcWrapperSharedMemspTest__IService;
+    }
     return -100;
 }

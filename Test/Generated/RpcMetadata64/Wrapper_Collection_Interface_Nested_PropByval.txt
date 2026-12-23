@@ -27,15 +27,23 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcCollection__Interface__Nested__InByval__PropByval__IValue:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcCollection__Interface__Nested__InByval__PropByval__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -44,9 +52,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcCollection__Interface__Nested__InByval__PropByval__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -75,38 +87,42 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcCollection__Interface__Nested__InByval__PropByval__IValue_GetValue:
+                switch (methodId)
                 {
-                    var target = (cast (RpcCollection::Interface::Nested::InByval::PropByval::IValue^) _lc.RefToPtr(ref));
-                    return target.GetValue();
+                    case rpcmethod_RpcCollection__Interface__Nested__InByval__PropByval__IValue_GetValue:
+                    {
+                        var target = (cast (RpcCollection::Interface::Nested::InByval::PropByval::IValue^) _lc.RefToPtr(ref));
+                        return target.GetValue();
+                    }
+                    case rpcmethod_RpcCollection__Interface__Nested__InByval__PropByval__IService_GetList:
+                    {
+                        var target = (cast (RpcCollection::Interface::Nested::InByval::PropByval::IService^) _lc.RefToPtr(ref));
+                        var copiedReturnValue = system::IRpcLifecycle::RpcCopyByval(target.GetList(), _lc);
+                        var boxedReturnValue = system::IRpcLifecycle::RpcBoxByval(copiedReturnValue, _lc);
+                        var byvalReturnValue = new (system::RpcByvalReturnValue^)();
+                        (byvalReturnValue.value = boxedReturnValue);
+                        (byvalReturnValue.slot = _slot);
+                        _byvalReturnValues.Set(_slot, copiedReturnValue);
+                        (_slot = (_slot + 1));
+                        return byvalReturnValue;
+                    }
+                    case rpcmethod_RpcCollection__Interface__Nested__InByval__PropByval__IService_GetServiceResult:
+                    {
+                        var target = (cast (RpcCollection::Interface::Nested::InByval::PropByval::IService^) _lc.RefToPtr(ref));
+                        return target.GetServiceResult();
+                    }
+                    case rpcmethod_RpcCollection__Interface__Nested__InByval__PropByval__IService_SetList:
+                    {
+                        var target = (cast (RpcCollection::Interface::Nested::InByval::PropByval::IService^) _lc.RefToPtr(ref));
+                        target.SetList((cast (::RpcCollection::Interface::Nested::InByval::PropByval::IValue^[][::system::Int64]) system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc)));
+                        return null;
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcCollection__Interface__Nested__InByval__PropByval__IService_GetList:
-                {
-                    var target = (cast (RpcCollection::Interface::Nested::InByval::PropByval::IService^) _lc.RefToPtr(ref));
-                    var copiedReturnValue = system::IRpcLifecycle::RpcCopyByval(target.GetList(), _lc);
-                    var boxedReturnValue = system::IRpcLifecycle::RpcBoxByval(copiedReturnValue, _lc);
-                    var byvalReturnValue = new (system::RpcByvalReturnValue^)();
-                    (byvalReturnValue.value = boxedReturnValue);
-                    (byvalReturnValue.slot = _slot);
-                    _byvalReturnValues.Set(_slot, copiedReturnValue);
-                    (_slot = (_slot + 1));
-                    return byvalReturnValue;
-                }
-                case rpcmethod_RpcCollection__Interface__Nested__InByval__PropByval__IService_GetServiceResult:
-                {
-                    var target = (cast (RpcCollection::Interface::Nested::InByval::PropByval::IService^) _lc.RefToPtr(ref));
-                    return target.GetServiceResult();
-                }
-                case rpcmethod_RpcCollection__Interface__Nested__InByval__PropByval__IService_SetList:
-                {
-                    var target = (cast (RpcCollection::Interface::Nested::InByval::PropByval::IService^) _lc.RefToPtr(ref));
-                    target.SetList((cast (::RpcCollection::Interface::Nested::InByval::PropByval::IValue^[][::system::Int64]) system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc)));
-                    return null;
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -249,7 +265,9 @@ func rpcwrapper_RpcCollection__Interface__Nested__InByval__PropByval__IValue(lc 
         override func GetValue() : (::system::Int64)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcCollection__Interface__Nested__InByval__PropByval__IValue_GetValue(_ref);
         }
     };
@@ -284,21 +302,27 @@ func rpcwrapper_RpcCollection__Interface__Nested__InByval__PropByval__IService(l
         override func GetList() : (::RpcCollection::Interface::Nested::InByval::PropByval::IValue^[][::system::Int64])
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcCollection__Interface__Nested__InByval__PropByval__IService_GetList(_ref);
         }
 
         override func GetServiceResult() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcCollection__Interface__Nested__InByval__PropByval__IService_GetServiceResult(_ref);
         }
 
         override func SetList(<value> : ::RpcCollection::Interface::Nested::InByval::PropByval::IValue^[][::system::Int64]) : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcCollection__Interface__Nested__InByval__PropByval__IService_SetList(_ref, <value>);
         }
     };
@@ -319,15 +343,21 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcCollection__Interface__Nested__InByval__PropByval__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcCollection::Interface::Nested::InByval::PropByval::IValue*))
-    return rpctype_RpcCollection__Interface__Nested__InByval__PropByval__IValue;
+    {
+        return rpctype_RpcCollection__Interface__Nested__InByval__PropByval__IValue;
+    }
     if (obj is (RpcCollection::Interface::Nested::InByval::PropByval::IService*))
-    return rpctype_RpcCollection__Interface__Nested__InByval__PropByval__IService;
+    {
+        return rpctype_RpcCollection__Interface__Nested__InByval__PropByval__IService;
+    }
     return -100;
 }

@@ -7,14 +7,16 @@ func rpcjson_Serialize(value : object) : (system::JsonNode^)
 
 func rpcjson_Deserialize(node : system::JsonNode^) : (object)
 {
-    var object = (node as (system::JsonObject^));
-    if (object is not null)
+    var jsonObject = (node as (system::JsonObject^));
+    if (jsonObject is not null)
     {
         var jsonFieldValue0 : system::JsonNode^ = null;
-        for (jsonField1 in object.fields)
+        for (jsonField1 in jsonObject.fields)
         {
             if ((jsonField1.name.value == "$"))
-            (jsonFieldValue0 = jsonField1.value);
+            {
+                (jsonFieldValue0 = jsonField1.value);
+            }
         }
         if (jsonFieldValue0 is not null)
         {
@@ -58,32 +60,36 @@ func rpcops_IRpcObjectOpsJson(lc : system::IRpcLifecycle*) : (system::IRpcObject
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcCollectionOblist__Interface__Nested__InByval__OutByref__IValue_GetValue:
+                switch (methodId)
                 {
-                    var target = (cast (RpcCollectionOblist::Interface::Nested::InByval::OutByref::IValue^) _lc.RefToPtr(ref));
-                    var jsonNumber0 = new (system::JsonNumber^)();
-                    (jsonNumber0.content = {value : (cast (string) target.GetValue());});
-                    return jsonNumber0;
+                    case rpcmethod_RpcCollectionOblist__Interface__Nested__InByval__OutByref__IValue_GetValue:
+                    {
+                        var target = (cast (RpcCollectionOblist::Interface::Nested::InByval::OutByref::IValue^) _lc.RefToPtr(ref));
+                        var jsonNumber0 = new (system::JsonNumber^)();
+                        (jsonNumber0.content = {value : (cast (string) target.GetValue());});
+                        return jsonNumber0;
+                    }
+                    case rpcmethod_RpcCollectionOblist__Interface__Nested__InByval__OutByref__IService_DoList:
+                    {
+                        var target = (cast (RpcCollectionOblist::Interface::Nested::InByval::OutByref::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]));
+                        var jsonValue1 = system::IRpcLifecycle::RpcBoxByref(target.DoList((cast (observe ::RpcCollectionOblist::Interface::Nested::InByval::OutByref::IValue^[][::system::Int64]) system::IRpcLifecycle::RpcUnboxByval(jsonValue0, _lc))), _lc);
+                        var jsonNode2 = rpcjson_Serialize(jsonValue1);
+                        return jsonNode2;
+                    }
+                    case rpcmethod_RpcCollectionOblist__Interface__Nested__InByval__OutByref__IService_GetServiceResult:
+                    {
+                        var target = (cast (RpcCollectionOblist::Interface::Nested::InByval::OutByref::IService^) _lc.RefToPtr(ref));
+                        var jsonString0 = new (system::JsonString^)();
+                        (jsonString0.content = {value : (cast (string) target.GetServiceResult());});
+                        return jsonString0;
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcCollectionOblist__Interface__Nested__InByval__OutByref__IService_DoList:
-                {
-                    var target = (cast (RpcCollectionOblist::Interface::Nested::InByval::OutByref::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]));
-                    var jsonValue1 = system::IRpcLifecycle::RpcBoxByref(target.DoList((cast (observe ::RpcCollectionOblist::Interface::Nested::InByval::OutByref::IValue^[][::system::Int64]) system::IRpcLifecycle::RpcUnboxByval(jsonValue0, _lc))), _lc);
-                    var jsonNode2 = rpcjson_Serialize(jsonValue1);
-                    return jsonNode2;
-                }
-                case rpcmethod_RpcCollectionOblist__Interface__Nested__InByval__OutByref__IService_GetServiceResult:
-                {
-                    var target = (cast (RpcCollectionOblist::Interface::Nested::InByval::OutByref::IService^) _lc.RefToPtr(ref));
-                    var jsonString0 = new (system::JsonString^)();
-                    (jsonString0.content = {value : (cast (string) target.GetServiceResult());});
-                    return jsonString0;
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {

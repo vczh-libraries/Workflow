@@ -21,15 +21,23 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcFailDoubleRegistrationSharedMemspTest__IObject:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcFailDoubleRegistrationSharedMemspTest__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -38,9 +46,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcFailDoubleRegistrationSharedMemspTest__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -65,20 +77,24 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcFailDoubleRegistrationSharedMemspTest__IObject_GetName:
+                switch (methodId)
                 {
-                    var target = (cast (RpcFailDoubleRegistrationSharedMemspTest::IObject^) _lc.RefToPtr(ref));
-                    return target.GetName();
+                    case rpcmethod_RpcFailDoubleRegistrationSharedMemspTest__IObject_GetName:
+                    {
+                        var target = (cast (RpcFailDoubleRegistrationSharedMemspTest::IObject^) _lc.RefToPtr(ref));
+                        return target.GetName();
+                    }
+                    case rpcmethod_RpcFailDoubleRegistrationSharedMemspTest__IService_SetObject:
+                    {
+                        var target = (cast (RpcFailDoubleRegistrationSharedMemspTest::IService^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByval(target.SetObject((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcFailDoubleRegistrationSharedMemspTest::IObject^)), (cast (::system::Int32) arguments[1])), _lc);
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcFailDoubleRegistrationSharedMemspTest__IService_SetObject:
-                {
-                    var target = (cast (RpcFailDoubleRegistrationSharedMemspTest::IService^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByval(target.SetObject((system::IRpcLifecycle::RpcUnboxByval(arguments[0], _lc) as (::RpcFailDoubleRegistrationSharedMemspTest::IObject^)), (cast (::system::Int32) arguments[1])), _lc);
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -189,7 +205,9 @@ func rpcwrapper_RpcFailDoubleRegistrationSharedMemspTest__IObject(lc : system::I
         override func GetName() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcFailDoubleRegistrationSharedMemspTest__IObject_GetName(_ref);
         }
     };
@@ -224,7 +242,9 @@ func rpcwrapper_RpcFailDoubleRegistrationSharedMemspTest__IService(lc : system::
         override func SetObject(obj : ::RpcFailDoubleRegistrationSharedMemspTest::IObject^, index : ::system::Int32) : (::RpcFailDoubleRegistrationSharedMemspTest::IObject^)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcFailDoubleRegistrationSharedMemspTest__IService_SetObject(_ref, obj, index);
         }
     };
@@ -245,15 +265,21 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcFailDoubleRegistrationSharedMemspTest__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcFailDoubleRegistrationSharedMemspTest::IObject*))
-    return rpctype_RpcFailDoubleRegistrationSharedMemspTest__IObject;
+    {
+        return rpctype_RpcFailDoubleRegistrationSharedMemspTest__IObject;
+    }
     if (obj is (RpcFailDoubleRegistrationSharedMemspTest::IService*))
-    return rpctype_RpcFailDoubleRegistrationSharedMemspTest__IService;
+    {
+        return rpctype_RpcFailDoubleRegistrationSharedMemspTest__IService;
+    }
     return -100;
 }

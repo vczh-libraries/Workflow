@@ -7,14 +7,16 @@ func rpcjson_Serialize(value : object) : (system::JsonNode^)
 
 func rpcjson_Deserialize(node : system::JsonNode^) : (object)
 {
-    var object = (node as (system::JsonObject^));
-    if (object is not null)
+    var jsonObject = (node as (system::JsonObject^));
+    if (jsonObject is not null)
     {
         var jsonFieldValue0 : system::JsonNode^ = null;
-        for (jsonField1 in object.fields)
+        for (jsonField1 in jsonObject.fields)
         {
             if ((jsonField1.name.value == "$"))
-            (jsonFieldValue0 = jsonField1.value);
+            {
+                (jsonFieldValue0 = jsonField1.value);
+            }
         }
         if (jsonFieldValue0 is not null)
         {
@@ -58,40 +60,44 @@ func rpcops_IRpcObjectOpsJson(lc : system::IRpcLifecycle*) : (system::IRpcObject
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcPropDefaultList__IService_GetValue:
+                switch (methodId)
                 {
-                    var target = (cast (RpcPropDefaultList::IService^) _lc.RefToPtr(ref));
-                    var copiedReturnValue = system::IRpcLifecycle::RpcCopyByval(target.GetValue(), _lc);
-                    var jsonValue0 = system::IRpcLifecycle::RpcBoxByval(copiedReturnValue, _lc);
-                    var jsonNode1 = rpcjson_Serialize(jsonValue0);
-                    var byvalReturnValue = new (system::RpcByvalReturnValue^)();
-                    (byvalReturnValue.value = jsonNode1);
-                    (byvalReturnValue.slot = _slot);
-                    _byvalReturnValues.Set(_slot, copiedReturnValue);
-                    (_slot = (_slot + 1));
-                    return byvalReturnValue;
+                    case rpcmethod_RpcPropDefaultList__IService_GetValue:
+                    {
+                        var target = (cast (RpcPropDefaultList::IService^) _lc.RefToPtr(ref));
+                        var copiedReturnValue = system::IRpcLifecycle::RpcCopyByval(target.GetValue(), _lc);
+                        var jsonValue0 = system::IRpcLifecycle::RpcBoxByval(copiedReturnValue, _lc);
+                        var jsonNode1 = rpcjson_Serialize(jsonValue0);
+                        var byvalReturnValue = new (system::RpcByvalReturnValue^)();
+                        (byvalReturnValue.value = jsonNode1);
+                        (byvalReturnValue.slot = _slot);
+                        _byvalReturnValues.Set(_slot, copiedReturnValue);
+                        (_slot = (_slot + 1));
+                        return byvalReturnValue;
+                    }
+                    case rpcmethod_RpcPropDefaultList__IService_SetValue:
+                    {
+                        var target = (cast (RpcPropDefaultList::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]));
+                        target.SetValue((cast (::system::String[]) system::IRpcLifecycle::RpcUnboxByval(jsonValue0, _lc)));
+                        var jsonLiteral1 = new (system::JsonLiteral^)();
+                        (jsonLiteral1.value = system::JsonLiteralValue::Null);
+                        return jsonLiteral1;
+                    }
+                    case rpcmethod_RpcPropDefaultList__IService_Signal:
+                    {
+                        var target = (cast (RpcPropDefaultList::IService^) _lc.RefToPtr(ref));
+                        target.Signal();
+                        var jsonLiteral0 = new (system::JsonLiteral^)();
+                        (jsonLiteral0.value = system::JsonLiteralValue::Null);
+                        return jsonLiteral0;
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcPropDefaultList__IService_SetValue:
-                {
-                    var target = (cast (RpcPropDefaultList::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = rpcjson_Deserialize((cast (system::JsonNode^) arguments[0]));
-                    target.SetValue((cast (::system::String[]) system::IRpcLifecycle::RpcUnboxByval(jsonValue0, _lc)));
-                    var jsonLiteral1 = new (system::JsonLiteral^)();
-                    (jsonLiteral1.value = system::JsonLiteralValue::Null);
-                    return jsonLiteral1;
-                }
-                case rpcmethod_RpcPropDefaultList__IService_Signal:
-                {
-                    var target = (cast (RpcPropDefaultList::IService^) _lc.RefToPtr(ref));
-                    target.Signal();
-                    var jsonLiteral0 = new (system::JsonLiteral^)();
-                    (jsonLiteral0.value = system::JsonLiteralValue::Null);
-                    return jsonLiteral0;
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -135,15 +141,19 @@ func rpcops_IRpcObjectEventOpsJson(lc : system::IRpcLifecycle*) : (system::IRpcO
             var rpcEventExceptions : system::RpcException[int] = {};
             _lc.Controller.SetEventSuppressedFlag(ref, eventId, true);
             try
-            switch (eventId)
             {
-                case rpcevent_RpcPropDefaultList__IService_ValueChanged:
+                switch (eventId)
                 {
-                    var target = (cast (RpcPropDefaultList::IService^) _lc.RefToPtr(ref));
-                    target.ValueChanged();
+                    case rpcevent_RpcPropDefaultList__IService_ValueChanged:
+                    {
+                        var target = (cast (RpcPropDefaultList::IService^) _lc.RefToPtr(ref));
+                        target.ValueChanged();
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {

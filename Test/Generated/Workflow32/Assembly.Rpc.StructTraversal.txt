@@ -98,7 +98,7 @@ rpcjson_Serialize_Struct_RpcStructTraversal__Leaf (774 .. 814)
         value
     Captured Variables:
     Local Variables:
-        object
+        jsonObject
         jsonNumber0
         jsonField1
 
@@ -107,7 +107,7 @@ rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf (815 .. 867)
         node
     Captured Variables:
     Local Variables:
-        object
+        jsonObject
         jsonFieldValue2
         <for-enumerable>jsonField3
         <for-enumerator>jsonField3
@@ -119,7 +119,7 @@ rpcjson_Serialize_Struct_RpcStructTraversal__OptionalLeaf (868 .. 908)
         value
     Captured Variables:
     Local Variables:
-        object
+        jsonObject
         jsonNumber5
         jsonField6
 
@@ -128,7 +128,7 @@ rpcjson_Deserialize_Struct_RpcStructTraversal__OptionalLeaf (909 .. 961)
         node
     Captured Variables:
     Local Variables:
-        object
+        jsonObject
         jsonFieldValue7
         <for-enumerable>jsonField8
         <for-enumerator>jsonField8
@@ -140,7 +140,7 @@ rpcjson_Serialize_Struct_RpcStructTraversal__Node (962 .. 1068)
         value
     Captured Variables:
     Local Variables:
-        object
+        jsonObject
         jsonNode10
         jsonField11
         jsonNode12
@@ -155,7 +155,7 @@ rpcjson_Deserialize_Struct_RpcStructTraversal__Node (1069 .. 1235)
         node
     Captured Variables:
     Local Variables:
-        object
+        jsonObject
         jsonFieldValue18
         <for-enumerable>jsonField19
         <for-enumerator>jsonField19
@@ -180,21 +180,21 @@ rpcjson_Serialize (1236 .. 1577)
     Captured Variables:
     Local Variables:
         value_RpcStructTraversal__Leaf
-        object
+        jsonObject
         jsonString29
         jsonField30
         value31
         jsonNumber32
         jsonField33
         value_RpcStructTraversal__OptionalLeaf
-        object
+        jsonObject
         jsonString34
         jsonField35
         value36
         jsonNumber37
         jsonField38
         value_RpcStructTraversal__Node
-        object
+        jsonObject
         jsonString39
         jsonField40
         value41
@@ -212,7 +212,7 @@ rpcjson_Deserialize (1578 .. 1671)
         node
     Captured Variables:
     Local Variables:
-        object
+        jsonObject
         jsonFieldValue50
         <for-enumerable>jsonField51
         <for-enumerator>jsonField51
@@ -2105,8 +2105,8 @@ Instructions:
 774  :     LoadValue     : value = <null>
 //  new (system::JsonObject^)()
 775  :     InvokeMethod  : methodInfo = <system::JsonObject>, stackPatternCount = 0
-//  var object = new (system::JsonObject^)();
-776  :     StoreLocalVar : var = 1(object)
+//  var jsonObject = new (system::JsonObject^)();
+776  :     StoreLocalVar : var = 1(jsonObject)
 //  new (system::JsonNumber^)()
 777  :     LoadValue     : value = <null>
 //  new (system::JsonNumber^)()
@@ -2165,19 +2165,19 @@ Instructions:
 804  :     Pop           
 //  jsonField1
 805  :     LoadLocalVar  : var = 3(jsonField1)
-//  object
-806  :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+806  :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 807  :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField1)
+//  jsonObject.fields.Add(jsonField1)
 808  :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField1);
+//  jsonObject.fields.Add(jsonField1);
 809  :     Pop           
-//  object
-810  :     LoadLocalVar  : var = 1(object)
-//  object
+//  jsonObject
+810  :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject
 811  :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonNode
-//  return object;
+//  return jsonObject;
 812  :     Return        
 //  func rpcjson_Serialize_Struct_RpcStructTraversal__Leaf(value : ::RpcStructTraversal::Leaf) : (system::JsonNode^)
 813  :     LoadValue     : value = <null>
@@ -2187,19 +2187,19 @@ Instructions:
 815  :     LoadLocalVar  : var = 0(node)
 //  node
 816  :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonObject
-//  var object = (cast (system::JsonObject^) node);
-817  :     StoreLocalVar : var = 1(object)
+//  var jsonObject = (cast (system::JsonObject^) node);
+817  :     StoreLocalVar : var = 1(jsonObject)
 //  null
 818  :     LoadValue     : value = <null>
 //  var jsonFieldValue2 : system::JsonNode^ = null;
 819  :     StoreLocalVar : var = 2(jsonFieldValue2)
-//  object
-820  :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+820  :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 821  :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields
+//  jsonObject.fields
 822  :     ConvertToType : flag = SharedPtr, typeDescriptor = system::Enumerable
-//  var <for-enumerable>jsonField3 = object.fields of (::system::Enumerable^);
+//  var <for-enumerable>jsonField3 = jsonObject.fields of (::system::Enumerable^);
 823  :     StoreLocalVar : var = 3(<for-enumerable>jsonField3)
 //  <for-enumerable>jsonField3
 824  :     LoadLocalVar  : var = 3(<for-enumerable>jsonField3)
@@ -2293,8 +2293,8 @@ Instructions:
 868  :     LoadValue     : value = <null>
 //  new (system::JsonObject^)()
 869  :     InvokeMethod  : methodInfo = <system::JsonObject>, stackPatternCount = 0
-//  var object = new (system::JsonObject^)();
-870  :     StoreLocalVar : var = 1(object)
+//  var jsonObject = new (system::JsonObject^)();
+870  :     StoreLocalVar : var = 1(jsonObject)
 //  new (system::JsonNumber^)()
 871  :     LoadValue     : value = <null>
 //  new (system::JsonNumber^)()
@@ -2353,19 +2353,19 @@ Instructions:
 898  :     Pop           
 //  jsonField6
 899  :     LoadLocalVar  : var = 3(jsonField6)
-//  object
-900  :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+900  :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 901  :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField6)
+//  jsonObject.fields.Add(jsonField6)
 902  :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField6);
+//  jsonObject.fields.Add(jsonField6);
 903  :     Pop           
-//  object
-904  :     LoadLocalVar  : var = 1(object)
-//  object
+//  jsonObject
+904  :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject
 905  :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonNode
-//  return object;
+//  return jsonObject;
 906  :     Return        
 //  func rpcjson_Serialize_Struct_RpcStructTraversal__OptionalLeaf(value : ::RpcStructTraversal::OptionalLeaf) : (system::JsonNode^)
 907  :     LoadValue     : value = <null>
@@ -2375,19 +2375,19 @@ Instructions:
 909  :     LoadLocalVar  : var = 0(node)
 //  node
 910  :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonObject
-//  var object = (cast (system::JsonObject^) node);
-911  :     StoreLocalVar : var = 1(object)
+//  var jsonObject = (cast (system::JsonObject^) node);
+911  :     StoreLocalVar : var = 1(jsonObject)
 //  null
 912  :     LoadValue     : value = <null>
 //  var jsonFieldValue7 : system::JsonNode^ = null;
 913  :     StoreLocalVar : var = 2(jsonFieldValue7)
-//  object
-914  :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+914  :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 915  :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields
+//  jsonObject.fields
 916  :     ConvertToType : flag = SharedPtr, typeDescriptor = system::Enumerable
-//  var <for-enumerable>jsonField8 = object.fields of (::system::Enumerable^);
+//  var <for-enumerable>jsonField8 = jsonObject.fields of (::system::Enumerable^);
 917  :     StoreLocalVar : var = 3(<for-enumerable>jsonField8)
 //  <for-enumerable>jsonField8
 918  :     LoadLocalVar  : var = 3(<for-enumerable>jsonField8)
@@ -2481,8 +2481,8 @@ Instructions:
 962  :     LoadValue     : value = <null>
 //  new (system::JsonObject^)()
 963  :     InvokeMethod  : methodInfo = <system::JsonObject>, stackPatternCount = 0
-//  var object = new (system::JsonObject^)();
-964  :     StoreLocalVar : var = 1(object)
+//  var jsonObject = new (system::JsonObject^)();
+964  :     StoreLocalVar : var = 1(jsonObject)
 //  value
 965  :     LoadLocalVar  : var = 0(value)
 //  value.first
@@ -2523,13 +2523,13 @@ Instructions:
 983  :     Pop           
 //  jsonField11
 984  :     LoadLocalVar  : var = 3(jsonField11)
-//  object
-985  :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+985  :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 986  :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField11)
+//  jsonObject.fields.Add(jsonField11)
 987  :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField11);
+//  jsonObject.fields.Add(jsonField11);
 988  :     Pop           
 //  null
 989  :     LoadValue     : value = <null>
@@ -2625,13 +2625,13 @@ Instructions:
 1034 :     Pop           
 //  jsonField15
 1035 :     LoadLocalVar  : var = 7(jsonField15)
-//  object
-1036 :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+1036 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 1037 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField15)
+//  jsonObject.fields.Add(jsonField15)
 1038 :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField15);
+//  jsonObject.fields.Add(jsonField15);
 1039 :     Pop           
 //  value
 1040 :     LoadLocalVar  : var = 0(value)
@@ -2673,19 +2673,19 @@ Instructions:
 1058 :     Pop           
 //  jsonField17
 1059 :     LoadLocalVar  : var = 9(jsonField17)
-//  object
-1060 :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+1060 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 1061 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField17)
+//  jsonObject.fields.Add(jsonField17)
 1062 :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField17);
+//  jsonObject.fields.Add(jsonField17);
 1063 :     Pop           
-//  object
-1064 :     LoadLocalVar  : var = 1(object)
-//  object
+//  jsonObject
+1064 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject
 1065 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonNode
-//  return object;
+//  return jsonObject;
 1066 :     Return        
 //  func rpcjson_Serialize_Struct_RpcStructTraversal__Node(value : ::RpcStructTraversal::Node) : (system::JsonNode^)
 1067 :     LoadValue     : value = <null>
@@ -2695,19 +2695,19 @@ Instructions:
 1069 :     LoadLocalVar  : var = 0(node)
 //  node
 1070 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonObject
-//  var object = (cast (system::JsonObject^) node);
-1071 :     StoreLocalVar : var = 1(object)
+//  var jsonObject = (cast (system::JsonObject^) node);
+1071 :     StoreLocalVar : var = 1(jsonObject)
 //  null
 1072 :     LoadValue     : value = <null>
 //  var jsonFieldValue18 : system::JsonNode^ = null;
 1073 :     StoreLocalVar : var = 2(jsonFieldValue18)
-//  object
-1074 :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+1074 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 1075 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields
+//  jsonObject.fields
 1076 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::Enumerable
-//  var <for-enumerable>jsonField19 = object.fields of (::system::Enumerable^);
+//  var <for-enumerable>jsonField19 = jsonObject.fields of (::system::Enumerable^);
 1077 :     StoreLocalVar : var = 3(<for-enumerable>jsonField19)
 //  <for-enumerable>jsonField19
 1078 :     LoadLocalVar  : var = 3(<for-enumerable>jsonField19)
@@ -2785,13 +2785,13 @@ Instructions:
 1114 :     LoadValue     : value = <null>
 //  var jsonFieldValue21 : system::JsonNode^ = null;
 1115 :     StoreLocalVar : var = 7(jsonFieldValue21)
-//  object
-1116 :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+1116 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 1117 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields
+//  jsonObject.fields
 1118 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::Enumerable
-//  var <for-enumerable>jsonField22 = object.fields of (::system::Enumerable^);
+//  var <for-enumerable>jsonField22 = jsonObject.fields of (::system::Enumerable^);
 1119 :     StoreLocalVar : var = 8(<for-enumerable>jsonField22)
 //  <for-enumerable>jsonField22
 1120 :     LoadLocalVar  : var = 8(<for-enumerable>jsonField22)
@@ -2925,13 +2925,13 @@ Instructions:
 1184 :     LoadValue     : value = <null>
 //  var jsonFieldValue26 : system::JsonNode^ = null;
 1185 :     StoreLocalVar : var = 14(jsonFieldValue26)
-//  object
-1186 :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+1186 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 1187 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields
+//  jsonObject.fields
 1188 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::Enumerable
-//  var <for-enumerable>jsonField27 = object.fields of (::system::Enumerable^);
+//  var <for-enumerable>jsonField27 = jsonObject.fields of (::system::Enumerable^);
 1189 :     StoreLocalVar : var = 15(<for-enumerable>jsonField27)
 //  <for-enumerable>jsonField27
 1190 :     LoadLocalVar  : var = 15(<for-enumerable>jsonField27)
@@ -3059,8 +3059,8 @@ Instructions:
 1251 :     LoadValue     : value = <null>
 //  new (system::JsonObject^)()
 1252 :     InvokeMethod  : methodInfo = <system::JsonObject>, stackPatternCount = 0
-//  var object = new (system::JsonObject^)();
-1253 :     StoreLocalVar : var = 2(object)
+//  var jsonObject = new (system::JsonObject^)();
+1253 :     StoreLocalVar : var = 2(jsonObject)
 //  new (system::JsonString^)()
 1254 :     LoadValue     : value = <null>
 //  new (system::JsonString^)()
@@ -3115,13 +3115,13 @@ Instructions:
 1279 :     Pop           
 //  jsonField30
 1280 :     LoadLocalVar  : var = 4(jsonField30)
-//  object
-1281 :     LoadLocalVar  : var = 2(object)
-//  object.fields
+//  jsonObject
+1281 :     LoadLocalVar  : var = 2(jsonObject)
+//  jsonObject.fields
 1282 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField30)
+//  jsonObject.fields.Add(jsonField30)
 1283 :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField30);
+//  jsonObject.fields.Add(jsonField30);
 1284 :     Pop           
 //  value_RpcStructTraversal__Leaf
 1285 :     LoadLocalVar  : var = 1(value_RpcStructTraversal__Leaf)
@@ -3187,19 +3187,19 @@ Instructions:
 1315 :     Pop           
 //  jsonField33
 1316 :     LoadLocalVar  : var = 7(jsonField33)
-//  object
-1317 :     LoadLocalVar  : var = 2(object)
-//  object.fields
+//  jsonObject
+1317 :     LoadLocalVar  : var = 2(jsonObject)
+//  jsonObject.fields
 1318 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField33)
+//  jsonObject.fields.Add(jsonField33)
 1319 :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField33);
+//  jsonObject.fields.Add(jsonField33);
 1320 :     Pop           
-//  object
-1321 :     LoadLocalVar  : var = 2(object)
-//  object
+//  jsonObject
+1321 :     LoadLocalVar  : var = 2(jsonObject)
+//  jsonObject
 1322 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonNode
-//  return object;
+//  return jsonObject;
 1323 :     Return        
 //  if (value_RpcStructTraversal__Leaf is not null)
 1324 :     Jump          : label = 1325
@@ -3237,8 +3237,8 @@ Instructions:
 1340 :     LoadValue     : value = <null>
 //  new (system::JsonObject^)()
 1341 :     InvokeMethod  : methodInfo = <system::JsonObject>, stackPatternCount = 0
-//  var object = new (system::JsonObject^)();
-1342 :     StoreLocalVar : var = 9(object)
+//  var jsonObject = new (system::JsonObject^)();
+1342 :     StoreLocalVar : var = 9(jsonObject)
 //  new (system::JsonString^)()
 1343 :     LoadValue     : value = <null>
 //  new (system::JsonString^)()
@@ -3293,13 +3293,13 @@ Instructions:
 1368 :     Pop           
 //  jsonField35
 1369 :     LoadLocalVar  : var = 11(jsonField35)
-//  object
-1370 :     LoadLocalVar  : var = 9(object)
-//  object.fields
+//  jsonObject
+1370 :     LoadLocalVar  : var = 9(jsonObject)
+//  jsonObject.fields
 1371 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField35)
+//  jsonObject.fields.Add(jsonField35)
 1372 :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField35);
+//  jsonObject.fields.Add(jsonField35);
 1373 :     Pop           
 //  value_RpcStructTraversal__OptionalLeaf
 1374 :     LoadLocalVar  : var = 8(value_RpcStructTraversal__OptionalLeaf)
@@ -3365,19 +3365,19 @@ Instructions:
 1404 :     Pop           
 //  jsonField38
 1405 :     LoadLocalVar  : var = 14(jsonField38)
-//  object
-1406 :     LoadLocalVar  : var = 9(object)
-//  object.fields
+//  jsonObject
+1406 :     LoadLocalVar  : var = 9(jsonObject)
+//  jsonObject.fields
 1407 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField38)
+//  jsonObject.fields.Add(jsonField38)
 1408 :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField38);
+//  jsonObject.fields.Add(jsonField38);
 1409 :     Pop           
-//  object
-1410 :     LoadLocalVar  : var = 9(object)
-//  object
+//  jsonObject
+1410 :     LoadLocalVar  : var = 9(jsonObject)
+//  jsonObject
 1411 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonNode
-//  return object;
+//  return jsonObject;
 1412 :     Return        
 //  if (value_RpcStructTraversal__OptionalLeaf is not null)
 1413 :     Jump          : label = 1414
@@ -3415,8 +3415,8 @@ Instructions:
 1429 :     LoadValue     : value = <null>
 //  new (system::JsonObject^)()
 1430 :     InvokeMethod  : methodInfo = <system::JsonObject>, stackPatternCount = 0
-//  var object = new (system::JsonObject^)();
-1431 :     StoreLocalVar : var = 16(object)
+//  var jsonObject = new (system::JsonObject^)();
+1431 :     StoreLocalVar : var = 16(jsonObject)
 //  new (system::JsonString^)()
 1432 :     LoadValue     : value = <null>
 //  new (system::JsonString^)()
@@ -3471,13 +3471,13 @@ Instructions:
 1457 :     Pop           
 //  jsonField40
 1458 :     LoadLocalVar  : var = 18(jsonField40)
-//  object
-1459 :     LoadLocalVar  : var = 16(object)
-//  object.fields
+//  jsonObject
+1459 :     LoadLocalVar  : var = 16(jsonObject)
+//  jsonObject.fields
 1460 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField40)
+//  jsonObject.fields.Add(jsonField40)
 1461 :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField40);
+//  jsonObject.fields.Add(jsonField40);
 1462 :     Pop           
 //  value_RpcStructTraversal__Node
 1463 :     LoadLocalVar  : var = 15(value_RpcStructTraversal__Node)
@@ -3525,13 +3525,13 @@ Instructions:
 1484 :     Pop           
 //  jsonField43
 1485 :     LoadLocalVar  : var = 21(jsonField43)
-//  object
-1486 :     LoadLocalVar  : var = 16(object)
-//  object.fields
+//  jsonObject
+1486 :     LoadLocalVar  : var = 16(jsonObject)
+//  jsonObject.fields
 1487 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField43)
+//  jsonObject.fields.Add(jsonField43)
 1488 :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField43);
+//  jsonObject.fields.Add(jsonField43);
 1489 :     Pop           
 //  null
 1490 :     LoadValue     : value = <null>
@@ -3627,13 +3627,13 @@ Instructions:
 1535 :     Pop           
 //  jsonField47
 1536 :     LoadLocalVar  : var = 25(jsonField47)
-//  object
-1537 :     LoadLocalVar  : var = 16(object)
-//  object.fields
+//  jsonObject
+1537 :     LoadLocalVar  : var = 16(jsonObject)
+//  jsonObject.fields
 1538 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField47)
+//  jsonObject.fields.Add(jsonField47)
 1539 :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField47);
+//  jsonObject.fields.Add(jsonField47);
 1540 :     Pop           
 //  value41
 1541 :     LoadLocalVar  : var = 19(value41)
@@ -3675,19 +3675,19 @@ Instructions:
 1559 :     Pop           
 //  jsonField49
 1560 :     LoadLocalVar  : var = 27(jsonField49)
-//  object
-1561 :     LoadLocalVar  : var = 16(object)
-//  object.fields
+//  jsonObject
+1561 :     LoadLocalVar  : var = 16(jsonObject)
+//  jsonObject.fields
 1562 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields.Add(jsonField49)
+//  jsonObject.fields.Add(jsonField49)
 1563 :     InvokeMethod  : methodInfo = Add<system::List>, stackPatternCount = 1
-//  object.fields.Add(jsonField49);
+//  jsonObject.fields.Add(jsonField49);
 1564 :     Pop           
-//  object
-1565 :     LoadLocalVar  : var = 16(object)
-//  object
+//  jsonObject
+1565 :     LoadLocalVar  : var = 16(jsonObject)
+//  jsonObject
 1566 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonNode
-//  return object;
+//  return jsonObject;
 1567 :     Return        
 //  if (value_RpcStructTraversal__Node is not null)
 1568 :     Jump          : label = 1569
@@ -3713,31 +3713,31 @@ Instructions:
 1578 :     LoadLocalVar  : var = 0(node)
 //  (node as (system::JsonObject^))
 1579 :     TryConvertToType: flag = SharedPtr, typeDescriptor = system::JsonObject
-//  var object = (node as (system::JsonObject^));
-1580 :     StoreLocalVar : var = 1(object)
-//  object
-1581 :     LoadLocalVar  : var = 1(object)
-//  object is not null
+//  var jsonObject = (node as (system::JsonObject^));
+1580 :     StoreLocalVar : var = 1(jsonObject)
+//  jsonObject
+1581 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject is not null
 1582 :     LoadValue     : value = <null>
-//  object is not null
+//  jsonObject is not null
 1583 :     CompareReference
-//  object is not null
+//  jsonObject is not null
 1584 :     OpNot         : type = Bool
-//  if (object is not null)
+//  if (jsonObject is not null)
 1585 :     OpNot         : type = Bool
-//  if (object is not null)
+//  if (jsonObject is not null)
 1586 :     JumpIf        : label = 1663
 //  null
 1587 :     LoadValue     : value = <null>
 //  var jsonFieldValue50 : system::JsonNode^ = null;
 1588 :     StoreLocalVar : var = 2(jsonFieldValue50)
-//  object
-1589 :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+1589 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 1590 :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields
+//  jsonObject.fields
 1591 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::Enumerable
-//  var <for-enumerable>jsonField51 = object.fields of (::system::Enumerable^);
+//  var <for-enumerable>jsonField51 = jsonObject.fields of (::system::Enumerable^);
 1592 :     StoreLocalVar : var = 3(<for-enumerable>jsonField51)
 //  <for-enumerable>jsonField51
 1593 :     LoadLocalVar  : var = 3(<for-enumerable>jsonField51)
@@ -3825,13 +3825,13 @@ Instructions:
 1634 :     OpNot         : type = Bool
 //  if ((<switch>4 == "RpcStructTraversal::Leaf" of (::system::String)))
 1635 :     JumpIf        : label = 1641
-//  object
-1636 :     LoadLocalVar  : var = 1(object)
-//  object
+//  jsonObject
+1636 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject
 1637 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonNode
-//  rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf(object)
+//  rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf(jsonObject)
 1638 :     Invoke        : func = 12(rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf), stackPatternCount = 1
-//  return rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf(object);
+//  return rpcjson_Deserialize_Struct_RpcStructTraversal__Leaf(jsonObject);
 1639 :     Return        
 //  if ((<switch>4 == "RpcStructTraversal::Leaf" of (::system::String)))
 1640 :     Jump          : label = 1661
@@ -3845,13 +3845,13 @@ Instructions:
 1644 :     OpNot         : type = Bool
 //  if ((<switch>4 == "RpcStructTraversal::OptionalLeaf" of (::system::String)))
 1645 :     JumpIf        : label = 1651
-//  object
-1646 :     LoadLocalVar  : var = 1(object)
-//  object
+//  jsonObject
+1646 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject
 1647 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonNode
-//  rpcjson_Deserialize_Struct_RpcStructTraversal__OptionalLeaf(object)
+//  rpcjson_Deserialize_Struct_RpcStructTraversal__OptionalLeaf(jsonObject)
 1648 :     Invoke        : func = 14(rpcjson_Deserialize_Struct_RpcStructTraversal__OptionalLeaf), stackPatternCount = 1
-//  return rpcjson_Deserialize_Struct_RpcStructTraversal__OptionalLeaf(object);
+//  return rpcjson_Deserialize_Struct_RpcStructTraversal__OptionalLeaf(jsonObject);
 1649 :     Return        
 //  if ((<switch>4 == "RpcStructTraversal::OptionalLeaf" of (::system::String)))
 1650 :     Jump          : label = 1661
@@ -3865,19 +3865,19 @@ Instructions:
 1654 :     OpNot         : type = Bool
 //  if ((<switch>4 == "RpcStructTraversal::Node" of (::system::String)))
 1655 :     JumpIf        : label = 1661
-//  object
-1656 :     LoadLocalVar  : var = 1(object)
-//  object
+//  jsonObject
+1656 :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject
 1657 :     ConvertToType : flag = SharedPtr, typeDescriptor = system::JsonNode
-//  rpcjson_Deserialize_Struct_RpcStructTraversal__Node(object)
+//  rpcjson_Deserialize_Struct_RpcStructTraversal__Node(jsonObject)
 1658 :     Invoke        : func = 16(rpcjson_Deserialize_Struct_RpcStructTraversal__Node), stackPatternCount = 1
-//  return rpcjson_Deserialize_Struct_RpcStructTraversal__Node(object);
+//  return rpcjson_Deserialize_Struct_RpcStructTraversal__Node(jsonObject);
 1659 :     Return        
 //  if ((<switch>4 == "RpcStructTraversal::Node" of (::system::String)))
 1660 :     Jump          : label = 1661
 //  if (jsonFieldValue50 is not null)
 1661 :     Jump          : label = 1662
-//  if (object is not null)
+//  if (jsonObject is not null)
 1662 :     Jump          : label = 1663
 //  node
 1663 :     LoadLocalVar  : var = 0(node)

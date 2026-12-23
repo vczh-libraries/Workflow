@@ -24,13 +24,19 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcEvent__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -39,9 +45,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcEvent__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -70,27 +80,31 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcEvent__IService_GetServiceResult:
+                switch (methodId)
                 {
-                    var target = (cast (RpcEvent::IService^) _lc.RefToPtr(ref));
-                    return target.GetServiceResult();
+                    case rpcmethod_RpcEvent__IService_GetServiceResult:
+                    {
+                        var target = (cast (RpcEvent::IService^) _lc.RefToPtr(ref));
+                        return target.GetServiceResult();
+                    }
+                    case rpcmethod_RpcEvent__IService_MakeItHappen:
+                    {
+                        var target = (cast (RpcEvent::IService^) _lc.RefToPtr(ref));
+                        target.MakeItHappen();
+                        return null;
+                    }
+                    case rpcmethod_RpcEvent__IService_Watch:
+                    {
+                        var target = (cast (RpcEvent::IService^) _lc.RefToPtr(ref));
+                        target.Watch();
+                        return null;
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcEvent__IService_MakeItHappen:
-                {
-                    var target = (cast (RpcEvent::IService^) _lc.RefToPtr(ref));
-                    target.MakeItHappen();
-                    return null;
-                }
-                case rpcmethod_RpcEvent__IService_Watch:
-                {
-                    var target = (cast (RpcEvent::IService^) _lc.RefToPtr(ref));
-                    target.Watch();
-                    return null;
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -134,15 +148,19 @@ func rpcops_IRpcObjectEventOps(lc : system::IRpcLifecycle*) : (system::IRpcObjec
             var rpcEventExceptions : system::RpcException[int] = {};
             _lc.Controller.SetEventSuppressedFlag(ref, eventId, true);
             try
-            switch (eventId)
             {
-                case rpcevent_RpcEvent__IService_SomethingHappened:
+                switch (eventId)
                 {
-                    var target = (cast (RpcEvent::IService^) _lc.RefToPtr(ref));
-                    target.SomethingHappened((cast (::system::String) arguments[0]));
+                    case rpcevent_RpcEvent__IService_SomethingHappened:
+                    {
+                        var target = (cast (RpcEvent::IService^) _lc.RefToPtr(ref));
+                        target.SomethingHappened((cast (::system::String) arguments[0]));
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -221,7 +239,9 @@ func rpclistener_RpcEvent__IService(lc : system::IRpcLifecycle*, ref : system::R
     attach(target.SomethingHappened, func (arg0 : ::system::String) : (void)
     {
         if (lc.Controller.GetEventSuppressedFlag(ref, rpcevent_RpcEvent__IService_SomethingHappened))
-        return;
+        {
+            return;
+        }
         ops.InvokeEvent_RpcEvent__IService_SomethingHappened(ref, arg0);
     });
 }
@@ -236,7 +256,9 @@ func rpclistener_Attach(typeId : int, lc : system::IRpcLifecycle*, ref : system:
             return;
         }
         default:
-        raise "Unknown RPC type id for listener attachment.";
+        {
+            raise "Unknown RPC type id for listener attachment.";
+        }
     }
 }
 
@@ -267,21 +289,27 @@ func rpcwrapper_RpcEvent__IService(lc : system::IRpcLifecycle*, proxyRef : syste
         override func GetServiceResult() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcEvent__IService_GetServiceResult(_ref);
         }
 
         override func MakeItHappen() : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcEvent__IService_MakeItHappen(_ref);
         }
 
         override func Watch() : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcEvent__IService_Watch(_ref);
         }
     };
@@ -299,13 +327,17 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcEvent__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcEvent::IService*))
-    return rpctype_RpcEvent__IService;
+    {
+        return rpctype_RpcEvent__IService;
+    }
     return -100;
 }

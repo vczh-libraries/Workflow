@@ -30,15 +30,23 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcPropDefaultInterfaceList__IValue:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcPropDefaultInterfaceList__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -47,9 +55,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcPropDefaultInterfaceList__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -80,32 +92,36 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcPropDefaultInterfaceList__IValue_GetValue:
+                switch (methodId)
                 {
-                    var target = (cast (RpcPropDefaultInterfaceList::IValue^) _lc.RefToPtr(ref));
-                    return target.GetValue();
+                    case rpcmethod_RpcPropDefaultInterfaceList__IValue_GetValue:
+                    {
+                        var target = (cast (RpcPropDefaultInterfaceList::IValue^) _lc.RefToPtr(ref));
+                        return target.GetValue();
+                    }
+                    case rpcmethod_RpcPropDefaultInterfaceList__IService_GetValue:
+                    {
+                        var target = (cast (RpcPropDefaultInterfaceList::IService^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByref(target.GetValue(), _lc);
+                    }
+                    case rpcmethod_RpcPropDefaultInterfaceList__IService_SetValue:
+                    {
+                        var target = (cast (RpcPropDefaultInterfaceList::IService^) _lc.RefToPtr(ref));
+                        target.SetValue((cast (::RpcPropDefaultInterfaceList::IValue^[]) system::IRpcLifecycle::RpcUnboxByref((cast (system::RpcObjectReference) arguments[0]), _lc)));
+                        return null;
+                    }
+                    case rpcmethod_RpcPropDefaultInterfaceList__IService_Signal:
+                    {
+                        var target = (cast (RpcPropDefaultInterfaceList::IService^) _lc.RefToPtr(ref));
+                        target.Signal();
+                        return null;
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcPropDefaultInterfaceList__IService_GetValue:
-                {
-                    var target = (cast (RpcPropDefaultInterfaceList::IService^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByref(target.GetValue(), _lc);
-                }
-                case rpcmethod_RpcPropDefaultInterfaceList__IService_SetValue:
-                {
-                    var target = (cast (RpcPropDefaultInterfaceList::IService^) _lc.RefToPtr(ref));
-                    target.SetValue((cast (::RpcPropDefaultInterfaceList::IValue^[]) system::IRpcLifecycle::RpcUnboxByref((cast (system::RpcObjectReference) arguments[0]), _lc)));
-                    return null;
-                }
-                case rpcmethod_RpcPropDefaultInterfaceList__IService_Signal:
-                {
-                    var target = (cast (RpcPropDefaultInterfaceList::IService^) _lc.RefToPtr(ref));
-                    target.Signal();
-                    return null;
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -149,15 +165,19 @@ func rpcops_IRpcObjectEventOps(lc : system::IRpcLifecycle*) : (system::IRpcObjec
             var rpcEventExceptions : system::RpcException[int] = {};
             _lc.Controller.SetEventSuppressedFlag(ref, eventId, true);
             try
-            switch (eventId)
             {
-                case rpcevent_RpcPropDefaultInterfaceList__IService_ValueChanged:
+                switch (eventId)
                 {
-                    var target = (cast (RpcPropDefaultInterfaceList::IService^) _lc.RefToPtr(ref));
-                    target.ValueChanged();
+                    case rpcevent_RpcPropDefaultInterfaceList__IService_ValueChanged:
+                    {
+                        var target = (cast (RpcPropDefaultInterfaceList::IService^) _lc.RefToPtr(ref));
+                        target.ValueChanged();
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -250,7 +270,9 @@ func rpclistener_RpcPropDefaultInterfaceList__IService(lc : system::IRpcLifecycl
     attach(target.ValueChanged, func () : (void)
     {
         if (lc.Controller.GetEventSuppressedFlag(ref, rpcevent_RpcPropDefaultInterfaceList__IService_ValueChanged))
-        return;
+        {
+            return;
+        }
         ops.InvokeEvent_RpcPropDefaultInterfaceList__IService_ValueChanged(ref);
     });
 }
@@ -269,7 +291,9 @@ func rpclistener_Attach(typeId : int, lc : system::IRpcLifecycle*, ref : system:
             return;
         }
         default:
-        raise "Unknown RPC type id for listener attachment.";
+        {
+            raise "Unknown RPC type id for listener attachment.";
+        }
     }
 }
 
@@ -300,7 +324,9 @@ func rpcwrapper_RpcPropDefaultInterfaceList__IValue(lc : system::IRpcLifecycle*,
         override func GetValue() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcPropDefaultInterfaceList__IValue_GetValue(_ref);
         }
     };
@@ -344,7 +370,9 @@ func rpcwrapper_RpcPropDefaultInterfaceList__IService(lc : system::IRpcLifecycle
         override func GetValue() : (::RpcPropDefaultInterfaceList::IValue^[])
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             if (Value<Available>)
             {
                 return Value<Cached>;
@@ -357,14 +385,18 @@ func rpcwrapper_RpcPropDefaultInterfaceList__IService(lc : system::IRpcLifecycle
         override func SetValue(value : ::RpcPropDefaultInterfaceList::IValue^[]) : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcPropDefaultInterfaceList__IService_SetValue(_ref, value);
         }
 
         override func Signal() : (::system::Void)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             _ops.InvokeMethod_RpcPropDefaultInterfaceList__IService_Signal(_ref);
         }
     };
@@ -390,15 +422,21 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcPropDefaultInterfaceList__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcPropDefaultInterfaceList::IValue*))
-    return rpctype_RpcPropDefaultInterfaceList__IValue;
+    {
+        return rpctype_RpcPropDefaultInterfaceList__IValue;
+    }
     if (obj is (RpcPropDefaultInterfaceList::IService*))
-    return rpctype_RpcPropDefaultInterfaceList__IService;
+    {
+        return rpctype_RpcPropDefaultInterfaceList__IService;
+    }
     return -100;
 }

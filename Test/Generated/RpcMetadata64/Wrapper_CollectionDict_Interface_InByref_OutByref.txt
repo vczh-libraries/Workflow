@@ -24,15 +24,23 @@ func rpc_GetIds() : (int[string])
 func rpcwrapper_IsInterfaceTypeId(typeId : int) : (bool)
 {
     if (((typeId >= -7) and (typeId <= -1)))
-    return true;
+    {
+        return true;
+    }
     switch (typeId)
     {
         case rpctype_RpcCollectionDict__Interface__InByref__OutByref__IValue:
-        return true;
+        {
+            return true;
+        }
         case rpctype_RpcCollectionDict__Interface__InByref__OutByref__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -41,9 +49,13 @@ func rpcwrapper_IsCtorInterfaceTypeId(typeId : int) : (bool)
     switch (typeId)
     {
         case rpctype_RpcCollectionDict__Interface__InByref__OutByref__IService:
-        return true;
+        {
+            return true;
+        }
         default:
-        return false;
+        {
+            return false;
+        }
     }
 }
 
@@ -70,25 +82,29 @@ func rpcops_IRpcObjectOps(lc : system::IRpcLifecycle*) : (system::IRpcObjectOps^
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcCollectionDict__Interface__InByref__OutByref__IValue_GetValue:
+                switch (methodId)
                 {
-                    var target = (cast (RpcCollectionDict::Interface::InByref::OutByref::IValue^) _lc.RefToPtr(ref));
-                    return target.GetValue();
+                    case rpcmethod_RpcCollectionDict__Interface__InByref__OutByref__IValue_GetValue:
+                    {
+                        var target = (cast (RpcCollectionDict::Interface::InByref::OutByref::IValue^) _lc.RefToPtr(ref));
+                        return target.GetValue();
+                    }
+                    case rpcmethod_RpcCollectionDict__Interface__InByref__OutByref__IService_DoList:
+                    {
+                        var target = (cast (RpcCollectionDict::Interface::InByref::OutByref::IService^) _lc.RefToPtr(ref));
+                        return system::IRpcLifecycle::RpcBoxByref(target.DoList((cast (::RpcCollectionDict::Interface::InByref::OutByref::IValue^[::system::Int64]) system::IRpcLifecycle::RpcUnboxByref((cast (system::RpcObjectReference) arguments[0]), _lc))), _lc);
+                    }
+                    case rpcmethod_RpcCollectionDict__Interface__InByref__OutByref__IService_GetServiceResult:
+                    {
+                        var target = (cast (RpcCollectionDict::Interface::InByref::OutByref::IService^) _lc.RefToPtr(ref));
+                        return target.GetServiceResult();
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcCollectionDict__Interface__InByref__OutByref__IService_DoList:
-                {
-                    var target = (cast (RpcCollectionDict::Interface::InByref::OutByref::IService^) _lc.RefToPtr(ref));
-                    return system::IRpcLifecycle::RpcBoxByref(target.DoList((cast (::RpcCollectionDict::Interface::InByref::OutByref::IValue^[::system::Int64]) system::IRpcLifecycle::RpcUnboxByref((cast (system::RpcObjectReference) arguments[0]), _lc))), _lc);
-                }
-                case rpcmethod_RpcCollectionDict__Interface__InByref__OutByref__IService_GetServiceResult:
-                {
-                    var target = (cast (RpcCollectionDict::Interface::InByref::OutByref::IService^) _lc.RefToPtr(ref));
-                    return target.GetServiceResult();
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {
@@ -216,7 +232,9 @@ func rpcwrapper_RpcCollectionDict__Interface__InByref__OutByref__IValue(lc : sys
         override func GetValue() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcCollectionDict__Interface__InByref__OutByref__IValue_GetValue(_ref);
         }
     };
@@ -251,14 +269,18 @@ func rpcwrapper_RpcCollectionDict__Interface__InByref__OutByref__IService(lc : s
         override func DoList(xs : ::RpcCollectionDict::Interface::InByref::OutByref::IValue^[::system::Int64]) : (::RpcCollectionDict::Interface::InByref::OutByref::IValue^[::system::Int64])
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcCollectionDict__Interface__InByref__OutByref__IService_DoList(_ref, xs);
         }
 
         override func GetServiceResult() : (::system::String)
         {
             if (_lc is null)
-            raise "RPC wrapper has been disconnected from lifecycle.";
+            {
+                raise "RPC wrapper has been disconnected from lifecycle.";
+            }
             return _ops.InvokeMethod_RpcCollectionDict__Interface__InByref__OutByref__IService_GetServiceResult(_ref);
         }
     };
@@ -279,15 +301,21 @@ func rpcwrapper_Create(ref : system::RpcObjectReference, lc : system::IRpcLifecy
             return rpcwrapper_RpcCollectionDict__Interface__InByref__OutByref__IService(lc, ref, ops);
         }
         default:
-        raise "Unknown RPC type id for wrapper creation.";
+        {
+            raise "Unknown RPC type id for wrapper creation.";
+        }
     }
 }
 
 func rpcwrapper_GetTypeId(obj : object) : (int)
 {
     if (obj is (RpcCollectionDict::Interface::InByref::OutByref::IValue*))
-    return rpctype_RpcCollectionDict__Interface__InByref__OutByref__IValue;
+    {
+        return rpctype_RpcCollectionDict__Interface__InByref__OutByref__IValue;
+    }
     if (obj is (RpcCollectionDict::Interface::InByref::OutByref::IService*))
-    return rpctype_RpcCollectionDict__Interface__InByref__OutByref__IService;
+    {
+        return rpctype_RpcCollectionDict__Interface__InByref__OutByref__IService;
+    }
     return -100;
 }

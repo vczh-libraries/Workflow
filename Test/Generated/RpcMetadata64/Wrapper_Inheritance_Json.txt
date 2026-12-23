@@ -7,14 +7,16 @@ func rpcjson_Serialize(value : object) : (system::JsonNode^)
 
 func rpcjson_Deserialize(node : system::JsonNode^) : (object)
 {
-    var object = (node as (system::JsonObject^));
-    if (object is not null)
+    var jsonObject = (node as (system::JsonObject^));
+    if (jsonObject is not null)
     {
         var jsonFieldValue0 : system::JsonNode^ = null;
-        for (jsonField1 in object.fields)
+        for (jsonField1 in jsonObject.fields)
         {
             if ((jsonField1.name.value == "$"))
-            (jsonFieldValue0 = jsonField1.value);
+            {
+                (jsonFieldValue0 = jsonField1.value);
+            }
         }
         if (jsonFieldValue0 is not null)
         {
@@ -58,62 +60,66 @@ func rpcops_IRpcObjectOpsJson(lc : system::IRpcLifecycle*) : (system::IRpcObject
         {
             var unknownId : bool = false;
             try
-            switch (methodId)
             {
-                case rpcmethod_RpcInheritance__IValue_GetValue:
+                switch (methodId)
                 {
-                    var target = (cast (RpcInheritance::IValue^) _lc.RefToPtr(ref));
-                    var jsonString0 = new (system::JsonString^)();
-                    (jsonString0.content = {value : (cast (string) target.GetValue());});
-                    return jsonString0;
+                    case rpcmethod_RpcInheritance__IValue_GetValue:
+                    {
+                        var target = (cast (RpcInheritance::IValue^) _lc.RefToPtr(ref));
+                        var jsonString0 = new (system::JsonString^)();
+                        (jsonString0.content = {value : (cast (string) target.GetValue());});
+                        return jsonString0;
+                    }
+                    case rpcmethod_RpcInheritance__IOne_SetOneValue:
+                    {
+                        var target = (cast (RpcInheritance::IOne^) _lc.RefToPtr(ref));
+                        target.SetOneValue();
+                        var jsonLiteral0 = new (system::JsonLiteral^)();
+                        (jsonLiteral0.value = system::JsonLiteralValue::Null);
+                        return jsonLiteral0;
+                    }
+                    case rpcmethod_RpcInheritance__ITwo_SetTwoValue:
+                    {
+                        var target = (cast (RpcInheritance::ITwo^) _lc.RefToPtr(ref));
+                        target.SetTwoValue();
+                        var jsonLiteral0 = new (system::JsonLiteral^)();
+                        (jsonLiteral0.value = system::JsonLiteralValue::Null);
+                        return jsonLiteral0;
+                    }
+                    case rpcmethod_RpcInheritance__IDerived_SetDerivedValue:
+                    {
+                        var target = (cast (RpcInheritance::IDerived^) _lc.RefToPtr(ref));
+                        target.SetDerivedValue();
+                        var jsonLiteral0 = new (system::JsonLiteral^)();
+                        (jsonLiteral0.value = system::JsonLiteralValue::Null);
+                        return jsonLiteral0;
+                    }
+                    case rpcmethod_RpcInheritance__IService_CreateDerived:
+                    {
+                        var target = (cast (RpcInheritance::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = system::IRpcLifecycle::RpcBoxByval(target.CreateDerived(), _lc);
+                        var jsonNode1 = rpcjson_Serialize(jsonValue0);
+                        return jsonNode1;
+                    }
+                    case rpcmethod_RpcInheritance__IService_CreateOne:
+                    {
+                        var target = (cast (RpcInheritance::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = system::IRpcLifecycle::RpcBoxByval(target.CreateOne(), _lc);
+                        var jsonNode1 = rpcjson_Serialize(jsonValue0);
+                        return jsonNode1;
+                    }
+                    case rpcmethod_RpcInheritance__IService_CreateTwo:
+                    {
+                        var target = (cast (RpcInheritance::IService^) _lc.RefToPtr(ref));
+                        var jsonValue0 = system::IRpcLifecycle::RpcBoxByval(target.CreateTwo(), _lc);
+                        var jsonNode1 = rpcjson_Serialize(jsonValue0);
+                        return jsonNode1;
+                    }
+                    default:
+                    {
+                        (unknownId = true);
+                    }
                 }
-                case rpcmethod_RpcInheritance__IOne_SetOneValue:
-                {
-                    var target = (cast (RpcInheritance::IOne^) _lc.RefToPtr(ref));
-                    target.SetOneValue();
-                    var jsonLiteral0 = new (system::JsonLiteral^)();
-                    (jsonLiteral0.value = system::JsonLiteralValue::Null);
-                    return jsonLiteral0;
-                }
-                case rpcmethod_RpcInheritance__ITwo_SetTwoValue:
-                {
-                    var target = (cast (RpcInheritance::ITwo^) _lc.RefToPtr(ref));
-                    target.SetTwoValue();
-                    var jsonLiteral0 = new (system::JsonLiteral^)();
-                    (jsonLiteral0.value = system::JsonLiteralValue::Null);
-                    return jsonLiteral0;
-                }
-                case rpcmethod_RpcInheritance__IDerived_SetDerivedValue:
-                {
-                    var target = (cast (RpcInheritance::IDerived^) _lc.RefToPtr(ref));
-                    target.SetDerivedValue();
-                    var jsonLiteral0 = new (system::JsonLiteral^)();
-                    (jsonLiteral0.value = system::JsonLiteralValue::Null);
-                    return jsonLiteral0;
-                }
-                case rpcmethod_RpcInheritance__IService_CreateDerived:
-                {
-                    var target = (cast (RpcInheritance::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = system::IRpcLifecycle::RpcBoxByval(target.CreateDerived(), _lc);
-                    var jsonNode1 = rpcjson_Serialize(jsonValue0);
-                    return jsonNode1;
-                }
-                case rpcmethod_RpcInheritance__IService_CreateOne:
-                {
-                    var target = (cast (RpcInheritance::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = system::IRpcLifecycle::RpcBoxByval(target.CreateOne(), _lc);
-                    var jsonNode1 = rpcjson_Serialize(jsonValue0);
-                    return jsonNode1;
-                }
-                case rpcmethod_RpcInheritance__IService_CreateTwo:
-                {
-                    var target = (cast (RpcInheritance::IService^) _lc.RefToPtr(ref));
-                    var jsonValue0 = system::IRpcLifecycle::RpcBoxByval(target.CreateTwo(), _lc);
-                    var jsonNode1 = rpcjson_Serialize(jsonValue0);
-                    return jsonNode1;
-                }
-                default:
-                (unknownId = true);
             }
             catch (ex)
             {

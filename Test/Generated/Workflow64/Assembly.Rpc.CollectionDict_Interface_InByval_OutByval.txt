@@ -150,7 +150,7 @@ rpcjson_Deserialize (897 .. 960)
         node
     Captured Variables:
     Local Variables:
-        object
+        jsonObject
         jsonFieldValue0
         <for-enumerable>jsonField1
         <for-enumerator>jsonField1
@@ -2288,31 +2288,31 @@ Instructions:
 897  :     LoadLocalVar  : var = 0(node)
 //  (node as (system::JsonObject^))
 898  :     TryConvertToType: flag = SharedPtr, typeDescriptor = system::JsonObject
-//  var object = (node as (system::JsonObject^));
-899  :     StoreLocalVar : var = 1(object)
-//  object
-900  :     LoadLocalVar  : var = 1(object)
-//  object is not null
+//  var jsonObject = (node as (system::JsonObject^));
+899  :     StoreLocalVar : var = 1(jsonObject)
+//  jsonObject
+900  :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject is not null
 901  :     LoadValue     : value = <null>
-//  object is not null
+//  jsonObject is not null
 902  :     CompareReference
-//  object is not null
+//  jsonObject is not null
 903  :     OpNot         : type = Bool
-//  if (object is not null)
+//  if (jsonObject is not null)
 904  :     OpNot         : type = Bool
-//  if (object is not null)
+//  if (jsonObject is not null)
 905  :     JumpIf        : label = 952
 //  null
 906  :     LoadValue     : value = <null>
 //  var jsonFieldValue0 : system::JsonNode^ = null;
 907  :     StoreLocalVar : var = 2(jsonFieldValue0)
-//  object
-908  :     LoadLocalVar  : var = 1(object)
-//  object.fields
+//  jsonObject
+908  :     LoadLocalVar  : var = 1(jsonObject)
+//  jsonObject.fields
 909  :     GetProperty   : propertyInfo = fields<system::JsonObject>
-//  object.fields
+//  jsonObject.fields
 910  :     ConvertToType : flag = SharedPtr, typeDescriptor = system::Enumerable
-//  var <for-enumerable>jsonField1 = object.fields of (::system::Enumerable^);
+//  var <for-enumerable>jsonField1 = jsonObject.fields of (::system::Enumerable^);
 911  :     StoreLocalVar : var = 3(<for-enumerable>jsonField1)
 //  <for-enumerable>jsonField1
 912  :     LoadLocalVar  : var = 3(<for-enumerable>jsonField1)
@@ -2392,7 +2392,7 @@ Instructions:
 949  :     StoreLocalVar : var = 7(<switch>4)
 //  if (jsonFieldValue0 is not null)
 950  :     Jump          : label = 951
-//  if (object is not null)
+//  if (jsonObject is not null)
 951  :     Jump          : label = 952
 //  node
 952  :     LoadLocalVar  : var = 0(node)
