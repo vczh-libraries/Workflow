@@ -143,7 +143,7 @@ Replaced the probe with assertions and rebuilt with zero warnings and errors. Th
 
 # PROPOSALS
 
-- No.1 Give membership two primitive operands and print complete groups
+- No.1 Give membership two primitive operands and print complete groups [CONFIRMED]
 
 ## No.1 Give membership two primitive operands and print complete groups
 
@@ -158,3 +158,67 @@ The authored cases in `<Workflow repo>/Test/Resources` use names, ranges, calls 
 For the separate update to `<WebsiteSource repo>/packages/website-doc2/src/articles/workflow/lang/expr_precedences.xml`, remove the two precedence-1 entries and the paragraph that describes the collection as a full expression. Insert non-associative membership between postfix and prefix, with both operands at precedence 1. Show `x in xs and ready`, `x in (ok ? xs : ys)`, `(a in b) in flags` and `a in (b not in c)`. Parenthesize the result before applying a postfix operation to it. This investigation stays in Workflow.
 
 ### CODE CHANGE
+
+- In `<Workflow repo>/Source/Parser/Syntax/Syntax/Expressions.txt`, move the shared membership clause directly after the primitive forwarding clause in `_Exp0` and change the collection to `_ExpPrimitive`. From `<Workflow repo>` run `& (Resolve-Path ../Tools/Tools/GlrParserGen.exe).Path (Resolve-Path Source/Parser/Syntax/Parser.xml).Path`.
+- In `<Workflow repo>/Source/Parser/WfExpression.cpp`, write the opening and closing parentheses immediately inside the existing print hooks of the membership and conditional visitors.
+- In `<Workflow repo>/Test/UnitTest/CompilerTest_LoadAndCompile/TestSamples.cpp`, use generated builders for independent expected trees, check each positive and negative expression in both contexts, and verify both writers and their recorded positions. Register `<Workflow repo>/Test/Resources/Codegen/MembershipPrecedence.txt` in the index and compiler project. Include the generated files in the corresponding shared projects and filters after generation.
+
+The compiler produced a header and source pair for each target and merged them into `<Workflow repo>/Test/SourceCppGen`. The new sample declares no reflected type. Registered both merged files in `<Workflow repo>/Test/UnitTest/Generated_Cpp/Generated_Cpp.vcxitems` and its filters. Parsed both project files and both filters as XML and checked the six added references against existing files.
+
+#### Verification commands
+
+Resolve `$s = (Resolve-Path .github/Scripts).Path` and `$t = (Resolve-Path Test).Path` from `<Workflow repo>`. Run steps 1–4 from `<Workflow repo>/Test/UnitTest` with `$p` set to `Win32` and then `x64` for each build or project unless indicated.
+
+1. Run `& "$s/copilotBuild.ps1" -Configuration Debug -Platform $p` for the solution.
+2. Run `& "$s/copilotExecute.ps1" -Mode UnitTest -Executable $name -Configuration Debug -Platform $p` for LibraryTest, then CompilerTest_GenerateMetadata. Run the same command for CompilerTest_LoadAndCompile with `$p` set to `x64` only. Check both target passes and the C++ merge.
+3. Repeat the solution build after generating and registering the C++ files. Use the same execution wrapper for RuntimeTest, CppTest, CppTest_Metaonly and CppTest_Reflection.
+4. Run `& "$t/StartRpcStdio.ps1" "$t/StartRpcStdio_SharedMemspSkipList.txt" -Configuration Debug -Platform $p` for each matching pair.
+5. In `<Workflow repo>/Test/TypeScript`, run `& "$t/TypeScript/prepare.ps1"`, then `npm run build`.
+6. From `<Workflow repo>`, set `$build = (Resolve-Path ../Tools/Tools/Build.ps1).Path` and run `& $build -Project Workflow` without `-Fast`. Check the imported files, the generated parser and tests, and the release package.
+
+#### Debug results
+
+Both solution builds and both rebuilds finished with zero warnings and zero errors. Each unit test process exited 0 with no skipped files or memory leak reports. CompilerTest_LoadAndCompile ran on x64 and reported the two target suites separately.
+
+| Project | Win32 | x64 |
+| --- | ---: | ---: |
+| LibraryTest | 21/21 | 21/21 |
+| CompilerTest_GenerateMetadata | 2/2 | 2/2 |
+| CompilerTest_LoadAndCompile by target | 909/909 | 909/909 |
+| RuntimeTest | 290/290 | 290/290 |
+| CppTest | 255/255 | 255/255 |
+| CppTest_Metaonly | 255/255 | 255/255 |
+| CppTest_Reflection | 255/255 | 255/255 |
+| RpcStdioTest_Driver with matching service | 127/127 | 127/127 |
+
+Each stdio run skipped only the three listed shared-memory fixtures. The expected and actual results matched in order. TypeScript preparation and `tsc --noEmit` exited 0.
+
+#### Parser and printer review
+
+- The new clause is the only complete `SetTestingExpression` production. The partial operator alternatives still assign `In` and `NotIn`. The grouping rule, prefix alternatives and public expression entry are intact. The generator updated the compressed tables and state labels in `<Workflow repo>/Source/Parser/Generated/WorkflowParser.cpp`. In `<Workflow repo>/Source/Parser/Generated/WorkflowParser.h`, only the internal starting state for `_Exp0` moved from 225 to 220. The signatures, lexer, assembler, AST and generated visitors did not change.
+- The generated AST builders supply the expected node classes, enums, operand order and token values independently of the parser. The comparison retains node types and excludes both source range fields. All 27 expressions, including the two indexed fixtures, matched both directly and in the variable initializer. In particular the arithmetic case has two multiplications under addition, the left multiplication starts with the test, and the guard has a left-nested pair of `And` nodes. The explicitly grouped three-test control has multiplication at its root. The let declaration and body, forward loop and three variant extraction forms retain their own syntax.
+- All eleven rejections gave syntax diagnostics through both entry points. The chains stop at the second operator's first token, including the inner `in` of the nested reproducer. Bare cast and minus stop at `cast` and `-`. Both missing-left forms stop at `in`. Both missing-right forms report incomplete expression input or the unexpected module semicolon. No internal exception escaped.
+- Both writers matched all eight exact strings twice. Each original, unexpanded copy and pair of reparses had the same typed tree. The inclusive offsets of `(x in (ok ? xs : ys))` are 0–20 for the test and 6–19 for the conditional. In `(a in f)(b)`, the function covers 0–7 and the argument list starts at 8.
+
+#### Compatibility and emitted code
+
+- Each target retained the indexed semantic diagnostics for all 14 membership error cases. The first errors were A14 in seven cases, A18 in five and J1 in two. Each file had a membership node and reached analysis. Existing indexed executable results and the source samples did not need changes.
+- Compared every changed line of the existing `Parsing.*.txt` and `Assembly.*.txt` files under `<Workflow repo>/Test/Generated/Workflow32` and `<Workflow repo>/Test/Generated/Workflow64` against `63b1027a7`. All differences were insertions of balanced parentheses. Per target, the changed parsing logs cover 28 Codegen, 16 AnalyzerError, two Expression and two RPC cases. The 625 changed lines in 28 Codegen and two RPC assembly listings are all instruction comments. No instruction or existing AST dump changed. The analyzer test logs also print their input before logging it, so both their Original and Printed sections reflect the new grouping.
+- The generated state check in `CoRawCoroutine` now contains `(<co-state-before-pause> in range [3, 5])`. The recursive conditional in `NamedLambda` now has an outer pair around the entire conditional. Their instruction comments follow the new spelling. Their results stayed `[+0][-0][+1][-1][+2][-2][+3][-3][+4][-4][+Enough!][-5]` and `1, 1, 2, 3, 5`.
+- All eight Debug executions across the two platforms and four backends matched `ElementInSet` with `true, false, true, false, true, false, false, true, true, false` and `VariantSetMembership` with 61 checks, including both counters at 1 and then 2. Existing generated C++ changed only to register the added sample in each test driver.
+- All eight executions returned 14 for `MembershipPrecedence`. The four guard checks use pure operands. The VM uses two Boolean `OpAnd` instructions and C++ uses two `&&` operators. The range checks use `OpGE` and `OpLT` for both targets and equivalent comparisons in C++. The parsed upper boundary is exclusive and the upper endpoint misses. The existing range printer still closes this mixed interval with `]`, and the unary printer still writes `!` for `not`. Neither spelling is used to verify the parsed boundary or unary operator.
+- Each conditional call reset the counters. The true branch found 7 with one element call, one hit-list call and no miss-list call. The false branch missed 7 with one element call, no hit-list call and one miss-list call. Both VM listings branch between the two list calls and C++ passes the conditional to `InSet`. The merged pair uses the native integer type.
+
+#### Full Workflow build
+
+After Debug and TypeScript verification, `& $build -Project Workflow` completed in 12 minutes 16 seconds with exit 0. It imported Vlpp, VlppOS, VlppRegex, VlppReflection and VlppParser2, regenerated the Workflow parser and rebuilt the Release solution for Win32 and x64. All 14 Release unit test invocations succeeded. The script prepared, installed and compiled the TypeScript package. The Release x64 stdio driver matched 127 expected results with only the three shared-memory exclusions. CodePack packaged Workflow and the Release x86 CppMerge rebuild succeeded.
+
+- Compared SHA-256 hashes before and after the full build. All 19 generated parser files, 18 imported files and 169 new or changed generated test files matched the Debug inputs and outputs. Repeated the two target log checks after packaging. No reflection baseline, RPC metadata or TypeScript schema changed.
+- The only package differences were in `<Workflow repo>/Release/VlppWorkflowCompiler.cpp` and `<Workflow repo>/Release/VlppWorkflowCompiler.h`. The 648 added and 652 removed lines matched the changes in the corresponding generated parser and handwritten printer files exactly.
+- The separate `<VlppParser2 repo>/Test/Source/BuiltIn-Workflow` tree remained clean at tree ID `79ba8522e733456f22530e6868a90d8cfc68a816`. The 38 fixture files retained their content and modification times through the build. Its grammar still defines membership in `_ExpPrimitive` with `_Expression` as the collection.
+
+### CONFIRMED
+
+A membership expression can now receive a postfix operand on either side. It cannot serve as another bare operand or postfix receiver because only the grouping rule brings a complete test back into the primitive layer. Following arithmetic, Boolean and conditional operators therefore have a single place to attach in the tested inputs. Grouping the whole test and conditional during printing preserves both arrangements of the conditional as well as calls on a grouped test.
+
+Both original failures are resolved in Workflow through both public entry points. The arithmetic input produces the requested tree and the inner ungrouped chain reports a syntax error. The review found no further implementation changes. Retained this proposal and its regressions. The independent trace failure in the old grammar and the manual edit remain separate work.
