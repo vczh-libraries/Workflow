@@ -1108,25 +1108,25 @@ Instructions:
 201  :     LoadValue     : value = <enum: 2>
 //  (season == RpcPrimitiveTest::Season::Autumn)
 202  :     CompareValue  
-//  (season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong"
+//  ((season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong")
 203  :     JumpIf        : label = 206
 //  "Wrong"
 204  :     LoadValue     : value = <String, Wrong>
-//  (season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong"
+//  ((season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong")
 205  :     Jump          : label = 207
 //  "Autumn"
 206  :     LoadValue     : value = <String, Autumn>
-//  ((result & "[") & (season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong")
+//  ((result & "[") & ((season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong"))
 207  :     OpConcat      
 //  "]"
 208  :     LoadValue     : value = <String, ]>
-//  (((result & "[") & (season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong") & "]")
+//  (((result & "[") & ((season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong")) & "]")
 209  :     OpConcat      
-//  (result = (((result & "[") & (season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong") & "]"))
+//  (result = (((result & "[") & ((season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong")) & "]"))
 210  :     Duplicate     : stackPatternCount = 0
-//  (result = (((result & "[") & (season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong") & "]"))
+//  (result = (((result & "[") & ((season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong")) & "]"))
 211  :     StoreLocalVar : var = 3(result)
-//  (result = (((result & "[") & (season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong") & "]"));
+//  (result = (((result & "[") & ((season == RpcPrimitiveTest::Season::Autumn) ? "Autumn" : "Wrong")) & "]"));
 212  :     Pop           
 //  {x : 3; y : 7;}
 213  :     CreateStruct  : flag = BoxedValue, typeDescriptor = test::Point

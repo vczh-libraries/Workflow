@@ -458,17 +458,17 @@ Instructions:
 29   :     LoadValue     : value = <null>
 //  value is null
 30   :     CompareReference
-//  value is null ? "null" : (cast (string) value)
+//  (value is null ? "null" : (cast (string) value))
 31   :     JumpIf        : label = 35
 //  value
 32   :     LoadLocalVar  : var = 0(value)
 //  value
 33   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  value is null ? "null" : (cast (string) value)
+//  (value is null ? "null" : (cast (string) value))
 34   :     Jump          : label = 36
 //  "null"
 35   :     LoadValue     : value = <String, null>
-//  var nullableText = value is null ? "null" : (cast (string) value);
+//  var nullableText = (value is null ? "null" : (cast (string) value));
 36   :     StoreLocalVar : var = 2(nullableText)
 //  v
 37   :     LoadLocalVar  : var = 1(v)
@@ -476,17 +476,17 @@ Instructions:
 38   :     LoadValue     : value = <null>
 //  v is null
 39   :     CompareReference
-//  v is null ? "null" : v.Value
+//  (v is null ? "null" : v.Value)
 40   :     JumpIf        : label = 44
 //  v
 41   :     LoadLocalVar  : var = 1(v)
 //  v.Value
 42   :     InvokeMethod  : methodInfo = GetValue<RpcNullable::IValue>, stackPatternCount = 0
-//  v is null ? "null" : v.Value
+//  (v is null ? "null" : v.Value)
 43   :     Jump          : label = 45
 //  "null"
 44   :     LoadValue     : value = <String, null>
-//  var valueText = v is null ? "null" : v.Value;
+//  var valueText = (v is null ? "null" : v.Value);
 45   :     StoreLocalVar : var = 3(valueText)
 //  "["
 46   :     LoadValue     : value = <String, [>

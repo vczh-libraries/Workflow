@@ -331,21 +331,21 @@ Instructions:
 130  :     VUnbox        
 //  (value == number)
 131  :     CompareValue  
-//  (value == number) ? "n" : "t"
+//  ((value == number) ? "n" : "t")
 132  :     JumpIf        : label = 135
 //  "t"
 133  :     LoadValue     : value = <String, t>
-//  (value == number) ? "n" : "t"
+//  ((value == number) ? "n" : "t")
 134  :     Jump          : label = 136
 //  "n"
 135  :     LoadValue     : value = <String, n>
-//  (result & (value == number) ? "n" : "t")
+//  (result & ((value == number) ? "n" : "t"))
 136  :     OpConcat      
-//  (result = (result & (value == number) ? "n" : "t"))
+//  (result = (result & ((value == number) ? "n" : "t")))
 137  :     Duplicate     : stackPatternCount = 0
-//  (result = (result & (value == number) ? "n" : "t"))
+//  (result = (result & ((value == number) ? "n" : "t")))
 138  :     StoreLocalVar : var = 5(result)
-//  (result = (result & (value == number) ? "n" : "t"));
+//  (result = (result & ((value == number) ? "n" : "t")));
 139  :     Pop           
 //  while (<for-enumerator>value.Next())
 140  :     Jump          : label = 119

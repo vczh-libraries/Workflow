@@ -127,7 +127,7 @@ Instructions:
 49   :     CompareLiteral: type = I8
 //  (n <= 2)
 50   :     OpLE          
-//  (n <= 2) ? 1 : (Fib((n - 1)) + fib2((n - 2)))
+//  ((n <= 2) ? 1 : (Fib((n - 1)) + fib2((n - 2))))
 51   :     JumpIf        : label = 64
 //  n
 52   :     LoadLocalVar  : var = 0(n)
@@ -151,11 +151,11 @@ Instructions:
 61   :     InvokeProxy   : stackPatternCount = 1
 //  (Fib((n - 1)) + fib2((n - 2)))
 62   :     OpAdd         : type = I8
-//  (n <= 2) ? 1 : (Fib((n - 1)) + fib2((n - 2)))
+//  ((n <= 2) ? 1 : (Fib((n - 1)) + fib2((n - 2))))
 63   :     Jump          : label = 65
 //  1
 64   :     LoadValue     : value = <I8, 1>
-//  return (n <= 2) ? 1 : (Fib((n - 1)) + fib2((n - 2)));
+//  return ((n <= 2) ? 1 : (Fib((n - 1)) + fib2((n - 2))));
 65   :     Return        
 //  func Fib(n : int) : (int)
 66   :     LoadValue     : value = <null>

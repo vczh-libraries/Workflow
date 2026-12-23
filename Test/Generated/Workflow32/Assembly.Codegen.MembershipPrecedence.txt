@@ -1,0 +1,458 @@
+﻿========================================================
+Global Variables:
+========================================================
+checks
+elementCalls
+hitCalls
+missCalls
+
+========================================================
+Functions:
+========================================================
+Check (10 .. 24)
+    Arguments:
+        value
+    Captured Variables:
+    Local Variables:
+
+Guarded (25 .. 34)
+    Arguments:
+        ready
+        x
+        xs
+        enabled
+    Captured Variables:
+    Local Variables:
+
+NextElement (35 .. 44)
+    Arguments:
+    Captured Variables:
+    Local Variables:
+
+HitList (45 .. 55)
+    Arguments:
+    Captured Variables:
+    Local Variables:
+
+MissList (56 .. 66)
+    Arguments:
+    Captured Variables:
+    Local Variables:
+
+CheckConditional (67 .. 116)
+    Arguments:
+        ok
+    Captured Variables:
+    Local Variables:
+        result
+
+main (117 .. 196)
+    Arguments:
+    Captured Variables:
+    Local Variables:
+        xs
+        lo
+        hi
+        <anonymous-range-test>
+        <anonymous-range-test>
+
+<initialize> (0 .. 9)
+    Arguments:
+    Captured Variables:
+    Local Variables:
+
+========================================================
+Instructions:
+========================================================
+//  0
+0    :     LoadValue     : value = <I4, 0>
+//  var checks = 0;
+1    :     StoreGlobalVar: var = 0(checks)
+//  0
+2    :     LoadValue     : value = <I4, 0>
+//  var elementCalls = 0;
+3    :     StoreGlobalVar: var = 1(elementCalls)
+//  0
+4    :     LoadValue     : value = <I4, 0>
+//  var hitCalls = 0;
+5    :     StoreGlobalVar: var = 2(hitCalls)
+//  0
+6    :     LoadValue     : value = <I4, 0>
+//  var missCalls = 0;
+7    :     StoreGlobalVar: var = 3(missCalls)
+8    :     LoadValue     : value = <null>
+9    :     Return        
+//  value
+10   :     LoadLocalVar  : var = 0(value)
+//  (!value)
+11   :     OpNot         : type = Bool
+//  if ((!value))
+12   :     OpNot         : type = Bool
+//  if ((!value))
+13   :     JumpIf        : label = 17
+//  "Membership precedence check failed."
+14   :     LoadValue     : value = <String, Membership precedence check failed.>
+//  raise "Membership precedence check failed.";
+15   :     RaiseException
+//  if ((!value))
+16   :     Jump          : label = 17
+//  checks
+17   :     LoadGlobalVar : var = 0(checks)
+//  1
+18   :     LoadValue     : value = <I4, 1>
+//  (checks + 1)
+19   :     OpAdd         : type = I4
+//  (checks = (checks + 1))
+20   :     Duplicate     : stackPatternCount = 0
+//  (checks = (checks + 1))
+21   :     StoreGlobalVar: var = 0(checks)
+//  (checks = (checks + 1));
+22   :     Pop           
+//  func Check(value : bool) : (void)
+23   :     LoadValue     : value = <null>
+//  func Check(value : bool) : (void)
+24   :     Return        
+//  ready
+25   :     LoadLocalVar  : var = 0(ready)
+//  x
+26   :     LoadLocalVar  : var = 1(x)
+//  xs
+27   :     LoadLocalVar  : var = 2(xs)
+//  (x in xs)
+28   :     InvokeMethod  : methodInfo = Contains<system::ReadonlyList>, stackPatternCount = 1
+//  (ready and (x in xs))
+29   :     OpAnd         : type = Bool
+//  enabled
+30   :     LoadLocalVar  : var = 3(enabled)
+//  ((ready and (x in xs)) and enabled)
+31   :     OpAnd         : type = Bool
+//  return ((ready and (x in xs)) and enabled);
+32   :     Return        
+//  func Guarded(ready : bool, x : int, xs : int[], enabled : bool) : (bool)
+33   :     LoadValue     : value = <null>
+//  func Guarded(ready : bool, x : int, xs : int[], enabled : bool) : (bool)
+34   :     Return        
+//  elementCalls
+35   :     LoadGlobalVar : var = 1(elementCalls)
+//  1
+36   :     LoadValue     : value = <I4, 1>
+//  (elementCalls + 1)
+37   :     OpAdd         : type = I4
+//  (elementCalls = (elementCalls + 1))
+38   :     Duplicate     : stackPatternCount = 0
+//  (elementCalls = (elementCalls + 1))
+39   :     StoreGlobalVar: var = 1(elementCalls)
+//  (elementCalls = (elementCalls + 1));
+40   :     Pop           
+//  7
+41   :     LoadValue     : value = <I4, 7>
+//  return 7;
+42   :     Return        
+//  func NextElement() : (int)
+43   :     LoadValue     : value = <null>
+//  func NextElement() : (int)
+44   :     Return        
+//  hitCalls
+45   :     LoadGlobalVar : var = 2(hitCalls)
+//  1
+46   :     LoadValue     : value = <I4, 1>
+//  (hitCalls + 1)
+47   :     OpAdd         : type = I4
+//  (hitCalls = (hitCalls + 1))
+48   :     Duplicate     : stackPatternCount = 0
+//  (hitCalls = (hitCalls + 1))
+49   :     StoreGlobalVar: var = 2(hitCalls)
+//  (hitCalls = (hitCalls + 1));
+50   :     Pop           
+//  7
+51   :     LoadValue     : value = <I4, 7>
+//  {7;}
+52   :     NewList       : stackPatternCount = 1
+//  return {7;};
+53   :     Return        
+//  func HitList() : (int[])
+54   :     LoadValue     : value = <null>
+//  func HitList() : (int[])
+55   :     Return        
+//  missCalls
+56   :     LoadGlobalVar : var = 3(missCalls)
+//  1
+57   :     LoadValue     : value = <I4, 1>
+//  (missCalls + 1)
+58   :     OpAdd         : type = I4
+//  (missCalls = (missCalls + 1))
+59   :     Duplicate     : stackPatternCount = 0
+//  (missCalls = (missCalls + 1))
+60   :     StoreGlobalVar: var = 3(missCalls)
+//  (missCalls = (missCalls + 1));
+61   :     Pop           
+//  8
+62   :     LoadValue     : value = <I4, 8>
+//  {8;}
+63   :     NewList       : stackPatternCount = 1
+//  return {8;};
+64   :     Return        
+//  func MissList() : (int[])
+65   :     LoadValue     : value = <null>
+//  func MissList() : (int[])
+66   :     Return        
+//  0
+67   :     LoadValue     : value = <I4, 0>
+//  (elementCalls = 0)
+68   :     Duplicate     : stackPatternCount = 0
+//  (elementCalls = 0)
+69   :     StoreGlobalVar: var = 1(elementCalls)
+//  (elementCalls = 0);
+70   :     Pop           
+//  0
+71   :     LoadValue     : value = <I4, 0>
+//  (hitCalls = 0)
+72   :     Duplicate     : stackPatternCount = 0
+//  (hitCalls = 0)
+73   :     StoreGlobalVar: var = 2(hitCalls)
+//  (hitCalls = 0);
+74   :     Pop           
+//  0
+75   :     LoadValue     : value = <I4, 0>
+//  (missCalls = 0)
+76   :     Duplicate     : stackPatternCount = 0
+//  (missCalls = 0)
+77   :     StoreGlobalVar: var = 3(missCalls)
+//  (missCalls = 0);
+78   :     Pop           
+//  NextElement()
+79   :     Invoke        : func = 2(NextElement), stackPatternCount = 0
+//  ok
+80   :     LoadLocalVar  : var = 0(ok)
+//  (ok ? HitList() : MissList())
+81   :     JumpIf        : label = 84
+//  MissList()
+82   :     Invoke        : func = 4(MissList), stackPatternCount = 0
+//  (ok ? HitList() : MissList())
+83   :     Jump          : label = 85
+//  HitList()
+84   :     Invoke        : func = 3(HitList), stackPatternCount = 0
+//  (NextElement() in (ok ? HitList() : MissList()))
+85   :     InvokeMethod  : methodInfo = Contains<system::ReadonlyList>, stackPatternCount = 1
+//  var result = (NextElement() in (ok ? HitList() : MissList()));
+86   :     StoreLocalVar : var = 1(result)
+//  result
+87   :     LoadLocalVar  : var = 1(result)
+//  ok
+88   :     LoadLocalVar  : var = 0(ok)
+//  (result == ok)
+89   :     CompareValue  
+//  Check((result == ok))
+90   :     Invoke        : func = 0(Check), stackPatternCount = 1
+//  Check((result == ok));
+91   :     Pop           
+//  elementCalls
+92   :     LoadGlobalVar : var = 1(elementCalls)
+//  1
+93   :     LoadValue     : value = <I4, 1>
+//  (elementCalls == 1)
+94   :     CompareValue  
+//  Check((elementCalls == 1))
+95   :     Invoke        : func = 0(Check), stackPatternCount = 1
+//  Check((elementCalls == 1));
+96   :     Pop           
+//  hitCalls
+97   :     LoadGlobalVar : var = 2(hitCalls)
+//  ok
+98   :     LoadLocalVar  : var = 0(ok)
+//  (ok ? 1 : 0)
+99   :     JumpIf        : label = 102
+//  0
+100  :     LoadValue     : value = <I4, 0>
+//  (ok ? 1 : 0)
+101  :     Jump          : label = 103
+//  1
+102  :     LoadValue     : value = <I4, 1>
+//  (hitCalls == (ok ? 1 : 0))
+103  :     CompareValue  
+//  Check((hitCalls == (ok ? 1 : 0)))
+104  :     Invoke        : func = 0(Check), stackPatternCount = 1
+//  Check((hitCalls == (ok ? 1 : 0)));
+105  :     Pop           
+//  missCalls
+106  :     LoadGlobalVar : var = 3(missCalls)
+//  ok
+107  :     LoadLocalVar  : var = 0(ok)
+//  (ok ? 0 : 1)
+108  :     JumpIf        : label = 111
+//  1
+109  :     LoadValue     : value = <I4, 1>
+//  (ok ? 0 : 1)
+110  :     Jump          : label = 112
+//  0
+111  :     LoadValue     : value = <I4, 0>
+//  (missCalls == (ok ? 0 : 1))
+112  :     CompareValue  
+//  Check((missCalls == (ok ? 0 : 1)))
+113  :     Invoke        : func = 0(Check), stackPatternCount = 1
+//  Check((missCalls == (ok ? 0 : 1)));
+114  :     Pop           
+//  func CheckConditional(ok : bool) : (void)
+115  :     LoadValue     : value = <null>
+//  func CheckConditional(ok : bool) : (void)
+116  :     Return        
+//  7
+117  :     LoadValue     : value = <I4, 7>
+//  {7;}
+118  :     NewList       : stackPatternCount = 1
+//  var xs : int[] = {7;};
+119  :     StoreLocalVar : var = 0(xs)
+//  true
+120  :     LoadValue     : value = <Bool, true>
+//  7
+121  :     LoadValue     : value = <I4, 7>
+//  xs
+122  :     LoadLocalVar  : var = 0(xs)
+//  true
+123  :     LoadValue     : value = <Bool, true>
+//  Guarded(true, 7, xs, true)
+124  :     Invoke        : func = 1(Guarded), stackPatternCount = 4
+//  Check(Guarded(true, 7, xs, true))
+125  :     Invoke        : func = 0(Check), stackPatternCount = 1
+//  Check(Guarded(true, 7, xs, true));
+126  :     Pop           
+//  true
+127  :     LoadValue     : value = <Bool, true>
+//  8
+128  :     LoadValue     : value = <I4, 8>
+//  xs
+129  :     LoadLocalVar  : var = 0(xs)
+//  true
+130  :     LoadValue     : value = <Bool, true>
+//  Guarded(true, 8, xs, true)
+131  :     Invoke        : func = 1(Guarded), stackPatternCount = 4
+//  (!Guarded(true, 8, xs, true))
+132  :     OpNot         : type = Bool
+//  Check((!Guarded(true, 8, xs, true)))
+133  :     Invoke        : func = 0(Check), stackPatternCount = 1
+//  Check((!Guarded(true, 8, xs, true)));
+134  :     Pop           
+//  false
+135  :     LoadValue     : value = <Bool, false>
+//  7
+136  :     LoadValue     : value = <I4, 7>
+//  xs
+137  :     LoadLocalVar  : var = 0(xs)
+//  true
+138  :     LoadValue     : value = <Bool, true>
+//  Guarded(false, 7, xs, true)
+139  :     Invoke        : func = 1(Guarded), stackPatternCount = 4
+//  (!Guarded(false, 7, xs, true))
+140  :     OpNot         : type = Bool
+//  Check((!Guarded(false, 7, xs, true)))
+141  :     Invoke        : func = 0(Check), stackPatternCount = 1
+//  Check((!Guarded(false, 7, xs, true)));
+142  :     Pop           
+//  true
+143  :     LoadValue     : value = <Bool, true>
+//  7
+144  :     LoadValue     : value = <I4, 7>
+//  xs
+145  :     LoadLocalVar  : var = 0(xs)
+//  false
+146  :     LoadValue     : value = <Bool, false>
+//  Guarded(true, 7, xs, false)
+147  :     Invoke        : func = 1(Guarded), stackPatternCount = 4
+//  (!Guarded(true, 7, xs, false))
+148  :     OpNot         : type = Bool
+//  Check((!Guarded(true, 7, xs, false)))
+149  :     Invoke        : func = 0(Check), stackPatternCount = 1
+//  Check((!Guarded(true, 7, xs, false)));
+150  :     Pop           
+//  2
+151  :     LoadValue     : value = <I4, 2>
+//  var lo = 2;
+152  :     StoreLocalVar : var = 1(lo)
+//  5
+153  :     LoadValue     : value = <I4, 5>
+//  var hi = 5;
+154  :     StoreLocalVar : var = 2(hi)
+//  lo
+155  :     LoadLocalVar  : var = 1(lo)
+//  (lo in range [lo, hi])
+156  :     StoreLocalVar : var = 3(<anonymous-range-test>)
+//  (lo in range [lo, hi])
+157  :     LoadLocalVar  : var = 3(<anonymous-range-test>)
+//  lo
+158  :     LoadLocalVar  : var = 1(lo)
+//  (lo in range [lo, hi])
+159  :     CompareLiteral: type = I4
+//  (lo in range [lo, hi])
+160  :     OpGE          
+//  (lo in range [lo, hi])
+161  :     LoadLocalVar  : var = 3(<anonymous-range-test>)
+//  hi
+162  :     LoadLocalVar  : var = 2(hi)
+//  (lo in range [lo, hi])
+163  :     CompareLiteral: type = I4
+//  (lo in range [lo, hi])
+164  :     OpLT          
+//  (lo in range [lo, hi])
+165  :     OpAnd         : type = Bool
+//  (lo in range [lo, hi])
+166  :     LoadValue     : value = <null>
+//  (lo in range [lo, hi])
+167  :     StoreLocalVar : var = 3(<anonymous-range-test>)
+//  Check((lo in range [lo, hi]))
+168  :     Invoke        : func = 0(Check), stackPatternCount = 1
+//  Check((lo in range [lo, hi]));
+169  :     Pop           
+//  hi
+170  :     LoadLocalVar  : var = 2(hi)
+//  (hi not in range [lo, hi])
+171  :     StoreLocalVar : var = 4(<anonymous-range-test>)
+//  (hi not in range [lo, hi])
+172  :     LoadLocalVar  : var = 4(<anonymous-range-test>)
+//  lo
+173  :     LoadLocalVar  : var = 1(lo)
+//  (hi not in range [lo, hi])
+174  :     CompareLiteral: type = I4
+//  (hi not in range [lo, hi])
+175  :     OpGE          
+//  (hi not in range [lo, hi])
+176  :     LoadLocalVar  : var = 4(<anonymous-range-test>)
+//  hi
+177  :     LoadLocalVar  : var = 2(hi)
+//  (hi not in range [lo, hi])
+178  :     CompareLiteral: type = I4
+//  (hi not in range [lo, hi])
+179  :     OpLT          
+//  (hi not in range [lo, hi])
+180  :     OpAnd         : type = Bool
+//  (hi not in range [lo, hi])
+181  :     OpNot         : type = Bool
+//  (hi not in range [lo, hi])
+182  :     LoadValue     : value = <null>
+//  (hi not in range [lo, hi])
+183  :     StoreLocalVar : var = 4(<anonymous-range-test>)
+//  Check((hi not in range [lo, hi]))
+184  :     Invoke        : func = 0(Check), stackPatternCount = 1
+//  Check((hi not in range [lo, hi]));
+185  :     Pop           
+//  true
+186  :     LoadValue     : value = <Bool, true>
+//  CheckConditional(true)
+187  :     Invoke        : func = 5(CheckConditional), stackPatternCount = 1
+//  CheckConditional(true);
+188  :     Pop           
+//  false
+189  :     LoadValue     : value = <Bool, false>
+//  CheckConditional(false)
+190  :     Invoke        : func = 5(CheckConditional), stackPatternCount = 1
+//  CheckConditional(false);
+191  :     Pop           
+//  checks
+192  :     LoadGlobalVar : var = 0(checks)
+//  checks
+193  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
+//  return checks;
+194  :     Return        
+//  func main() : (string)
+195  :     LoadValue     : value = <null>
+//  func main() : (string)
+196  :     Return        

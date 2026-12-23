@@ -1,0 +1,1015 @@
+﻿========================================================
+Original
+========================================================
+module test;
+using system::*;
+
+var checks = 0;
+var elementCalls = 0;
+var hitCalls = 0;
+var missCalls = 0;
+
+func Check(value:bool):void
+{
+  if (not value) { raise "Membership precedence check failed."; }
+  checks = checks + 1;
+}
+
+func Guarded(ready:bool, x:int, xs:int[], enabled:bool):bool
+{
+  return ready and x in xs and enabled;
+}
+
+func NextElement():int
+{
+  elementCalls = elementCalls + 1;
+  return 7;
+}
+
+func HitList():int[]
+{
+  hitCalls = hitCalls + 1;
+  return {7};
+}
+
+func MissList():int[]
+{
+  missCalls = missCalls + 1;
+  return {8};
+}
+
+func CheckConditional(ok:bool):void
+{
+  elementCalls = 0;
+  hitCalls = 0;
+  missCalls = 0;
+  var result = NextElement() in (ok ? HitList() : MissList());
+  Check(result == ok);
+  Check(elementCalls == 1);
+  Check(hitCalls == (ok ? 1 : 0));
+  Check(missCalls == (ok ? 0 : 1));
+}
+
+func main():string
+{
+  var xs : int[] = {7};
+  Check(Guarded(true, 7, xs, true));
+  Check(not Guarded(true, 8, xs, true));
+  Check(not Guarded(false, 7, xs, true));
+  Check(not Guarded(true, 7, xs, false));
+
+  var lo = 2;
+  var hi = 5;
+  Check(lo in range [lo, hi));
+  Check(hi not in range [lo, hi));
+  CheckConditional(true);
+  CheckConditional(false);
+  return checks;
+}
+
+========================================================
+Printed
+========================================================
+module test;
+using system::*;
+
+var checks = 0;
+
+var elementCalls = 0;
+
+var hitCalls = 0;
+
+var missCalls = 0;
+
+func Check(value : bool) : (void)
+{
+    if ((!value))
+    {
+        raise "Membership precedence check failed.";
+    }
+    (checks = (checks + 1));
+}
+
+func Guarded(ready : bool, x : int, xs : int[], enabled : bool) : (bool)
+{
+    return ((ready and (x in xs)) and enabled);
+}
+
+func NextElement() : (int)
+{
+    (elementCalls = (elementCalls + 1));
+    return 7;
+}
+
+func HitList() : (int[])
+{
+    (hitCalls = (hitCalls + 1));
+    return {7;};
+}
+
+func MissList() : (int[])
+{
+    (missCalls = (missCalls + 1));
+    return {8;};
+}
+
+func CheckConditional(ok : bool) : (void)
+{
+    (elementCalls = 0);
+    (hitCalls = 0);
+    (missCalls = 0);
+    var result = (NextElement() in (ok ? HitList() : MissList()));
+    Check((result == ok));
+    Check((elementCalls == 1));
+    Check((hitCalls == (ok ? 1 : 0)));
+    Check((missCalls == (ok ? 0 : 1)));
+}
+
+func main() : (string)
+{
+    var xs : int[] = {7;};
+    Check(Guarded(true, 7, xs, true));
+    Check((!Guarded(true, 8, xs, true)));
+    Check((!Guarded(false, 7, xs, true)));
+    Check((!Guarded(true, 7, xs, false)));
+    var lo = 2;
+    var hi = 5;
+    Check((lo in range [lo, hi]));
+    Check((hi not in range [lo, hi]));
+    CheckConditional(true);
+    CheckConditional(false);
+    return checks;
+}
+
+========================================================
+AST
+========================================================
+{
+    "$ast": { "type": "Module", "codeRange": {"start": {"row": 0, "column": 0, "index": 0}, "end": {"row": 64, "column": 0, "index": 1262}, "codeIndex": 0}},
+    "declarations": [{
+        "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 3, "column": 0, "index": 34}, "end": {"row": 3, "column": 14, "index": 48}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "checks", "codeRange": {"start": {"row": 3, "column": 4, "index": 38}, "end": {"row": 3, "column": 9, "index": 43}, "codeIndex": -1}},
+        "expression": {
+            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 3, "column": 13, "index": 47}, "end": {"row": 3, "column": 13, "index": 47}, "codeIndex": -1}},
+            "value": { "value": "0", "codeRange": {"start": {"row": 3, "column": 13, "index": 47}, "end": {"row": 3, "column": 13, "index": 47}, "codeIndex": -1}}
+        },
+        "type": null
+    }, {
+        "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 4, "column": 0, "index": 51}, "end": {"row": 4, "column": 20, "index": 71}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "elementCalls", "codeRange": {"start": {"row": 4, "column": 4, "index": 55}, "end": {"row": 4, "column": 15, "index": 66}, "codeIndex": -1}},
+        "expression": {
+            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 4, "column": 19, "index": 70}, "end": {"row": 4, "column": 19, "index": 70}, "codeIndex": -1}},
+            "value": { "value": "0", "codeRange": {"start": {"row": 4, "column": 19, "index": 70}, "end": {"row": 4, "column": 19, "index": 70}, "codeIndex": -1}}
+        },
+        "type": null
+    }, {
+        "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 5, "column": 0, "index": 74}, "end": {"row": 5, "column": 16, "index": 90}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "hitCalls", "codeRange": {"start": {"row": 5, "column": 4, "index": 78}, "end": {"row": 5, "column": 11, "index": 85}, "codeIndex": -1}},
+        "expression": {
+            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 5, "column": 15, "index": 89}, "end": {"row": 5, "column": 15, "index": 89}, "codeIndex": -1}},
+            "value": { "value": "0", "codeRange": {"start": {"row": 5, "column": 15, "index": 89}, "end": {"row": 5, "column": 15, "index": 89}, "codeIndex": -1}}
+        },
+        "type": null
+    }, {
+        "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 6, "column": 0, "index": 93}, "end": {"row": 6, "column": 17, "index": 110}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "missCalls", "codeRange": {"start": {"row": 6, "column": 4, "index": 97}, "end": {"row": 6, "column": 12, "index": 105}, "codeIndex": -1}},
+        "expression": {
+            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 6, "column": 16, "index": 109}, "end": {"row": 6, "column": 16, "index": 109}, "codeIndex": -1}},
+            "value": { "value": "0", "codeRange": {"start": {"row": 6, "column": 16, "index": 109}, "end": {"row": 6, "column": 16, "index": 109}, "codeIndex": -1}}
+        },
+        "type": null
+    }, {
+        "$ast": { "type": "FunctionDeclaration", "codeRange": {"start": {"row": 8, "column": 0, "index": 115}, "end": {"row": 12, "column": 0, "index": 238}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "Check", "codeRange": {"start": {"row": 8, "column": 5, "index": 120}, "end": {"row": 8, "column": 9, "index": 124}, "codeIndex": -1}},
+        "anonymity": "Named",
+        "arguments": [{
+            "$ast": { "type": "FunctionArgument", "codeRange": {"start": {"row": 8, "column": 11, "index": 126}, "end": {"row": 8, "column": 20, "index": 135}, "codeIndex": -1}},
+            "attributes": [],
+            "name": { "value": "value", "codeRange": {"start": {"row": 8, "column": 11, "index": 126}, "end": {"row": 8, "column": 15, "index": 130}, "codeIndex": -1}},
+            "type": {
+                "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 8, "column": 17, "index": 132}, "end": {"row": 8, "column": 20, "index": 135}, "codeIndex": -1}},
+                "name": "Bool"
+            }
+        }],
+        "functionKind": "Normal",
+        "returnType": {
+            "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 8, "column": 23, "index": 138}, "end": {"row": 8, "column": 26, "index": 141}, "codeIndex": -1}},
+            "name": "Void"
+        },
+        "statement": {
+            "$ast": { "type": "BlockStatement", "codeRange": {"start": {"row": 9, "column": 0, "index": 144}, "end": {"row": 12, "column": 0, "index": 238}, "codeIndex": -1}},
+            "endLabel": { "value": "", "codeRange": {"start": {"row": -2, "column": -2, "index": -2}, "end": {"row": -2, "column": -2, "index": -2}, "codeIndex": -1}},
+            "statements": [{
+                "$ast": { "type": "IfStatement", "codeRange": {"start": {"row": 10, "column": 2, "index": 149}, "end": {"row": 10, "column": 64, "index": 211}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "UnaryExpression", "codeRange": {"start": {"row": 10, "column": 6, "index": 153}, "end": {"row": 10, "column": 14, "index": 161}, "codeIndex": -1}},
+                    "op": "Not",
+                    "operand": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 10, "column": 10, "index": 157}, "end": {"row": 10, "column": 14, "index": 161}, "codeIndex": -1}},
+                        "name": { "value": "value", "codeRange": {"start": {"row": 10, "column": 10, "index": 157}, "end": {"row": 10, "column": 14, "index": 161}, "codeIndex": -1}}
+                    }
+                },
+                "falseBranch": null,
+                "name": { "value": "", "codeRange": {"start": {"row": -2, "column": -2, "index": -2}, "end": {"row": -2, "column": -2, "index": -2}, "codeIndex": -1}},
+                "trueBranch": {
+                    "$ast": { "type": "BlockStatement", "codeRange": {"start": {"row": 10, "column": 17, "index": 164}, "end": {"row": 10, "column": 64, "index": 211}, "codeIndex": -1}},
+                    "endLabel": { "value": "", "codeRange": {"start": {"row": -2, "column": -2, "index": -2}, "end": {"row": -2, "column": -2, "index": -2}, "codeIndex": -1}},
+                    "statements": [{
+                        "$ast": { "type": "RaiseExceptionStatement", "codeRange": {"start": {"row": 10, "column": 19, "index": 166}, "end": {"row": 10, "column": 62, "index": 209}, "codeIndex": -1}},
+                        "expression": {
+                            "$ast": { "type": "StringExpression", "codeRange": {"start": {"row": 10, "column": 25, "index": 172}, "end": {"row": 10, "column": 61, "index": 208}, "codeIndex": -1}},
+                            "value": { "value": "Membership precedence check failed.", "codeRange": {"start": {"row": 10, "column": 25, "index": 172}, "end": {"row": 10, "column": 61, "index": 208}, "codeIndex": -1}},
+                            "valueRaw": { "value": "\"Membership precedence check failed.\"", "codeRange": {"start": {"row": 10, "column": 25, "index": 172}, "end": {"row": 10, "column": 61, "index": 208}, "codeIndex": -1}}
+                        }
+                    }]
+                },
+                "type": null
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 11, "column": 2, "index": 216}, "end": {"row": 11, "column": 21, "index": 235}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 11, "column": 2, "index": 216}, "end": {"row": 11, "column": 20, "index": 234}, "codeIndex": -1}},
+                    "first": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 11, "column": 2, "index": 216}, "end": {"row": 11, "column": 7, "index": 221}, "codeIndex": -1}},
+                        "name": { "value": "checks", "codeRange": {"start": {"row": 11, "column": 2, "index": 216}, "end": {"row": 11, "column": 7, "index": 221}, "codeIndex": -1}}
+                    },
+                    "op": "Assign",
+                    "second": {
+                        "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 11, "column": 11, "index": 225}, "end": {"row": 11, "column": 20, "index": 234}, "codeIndex": -1}},
+                        "first": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 11, "column": 11, "index": 225}, "end": {"row": 11, "column": 16, "index": 230}, "codeIndex": -1}},
+                            "name": { "value": "checks", "codeRange": {"start": {"row": 11, "column": 11, "index": 225}, "end": {"row": 11, "column": 16, "index": 230}, "codeIndex": -1}}
+                        },
+                        "op": "Add",
+                        "second": {
+                            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 11, "column": 20, "index": 234}, "end": {"row": 11, "column": 20, "index": 234}, "codeIndex": -1}},
+                            "value": { "value": "1", "codeRange": {"start": {"row": 11, "column": 20, "index": 234}, "end": {"row": 11, "column": 20, "index": 234}, "codeIndex": -1}}
+                        }
+                    }
+                }
+            }]
+        }
+    }, {
+        "$ast": { "type": "FunctionDeclaration", "codeRange": {"start": {"row": 14, "column": 0, "index": 243}, "end": {"row": 17, "column": 0, "index": 349}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "Guarded", "codeRange": {"start": {"row": 14, "column": 5, "index": 248}, "end": {"row": 14, "column": 11, "index": 254}, "codeIndex": -1}},
+        "anonymity": "Named",
+        "arguments": [{
+            "$ast": { "type": "FunctionArgument", "codeRange": {"start": {"row": 14, "column": 13, "index": 256}, "end": {"row": 14, "column": 22, "index": 265}, "codeIndex": -1}},
+            "attributes": [],
+            "name": { "value": "ready", "codeRange": {"start": {"row": 14, "column": 13, "index": 256}, "end": {"row": 14, "column": 17, "index": 260}, "codeIndex": -1}},
+            "type": {
+                "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 14, "column": 19, "index": 262}, "end": {"row": 14, "column": 22, "index": 265}, "codeIndex": -1}},
+                "name": "Bool"
+            }
+        }, {
+            "$ast": { "type": "FunctionArgument", "codeRange": {"start": {"row": 14, "column": 25, "index": 268}, "end": {"row": 14, "column": 29, "index": 272}, "codeIndex": -1}},
+            "attributes": [],
+            "name": { "value": "x", "codeRange": {"start": {"row": 14, "column": 25, "index": 268}, "end": {"row": 14, "column": 25, "index": 268}, "codeIndex": -1}},
+            "type": {
+                "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 14, "column": 27, "index": 270}, "end": {"row": 14, "column": 29, "index": 272}, "codeIndex": -1}},
+                "name": "Int"
+            }
+        }, {
+            "$ast": { "type": "FunctionArgument", "codeRange": {"start": {"row": 14, "column": 32, "index": 275}, "end": {"row": 14, "column": 39, "index": 282}, "codeIndex": -1}},
+            "attributes": [],
+            "name": { "value": "xs", "codeRange": {"start": {"row": 14, "column": 32, "index": 275}, "end": {"row": 14, "column": 33, "index": 276}, "codeIndex": -1}},
+            "type": {
+                "$ast": { "type": "MapType", "codeRange": {"start": {"row": 14, "column": 35, "index": 278}, "end": {"row": 14, "column": 39, "index": 282}, "codeIndex": -1}},
+                "key": null,
+                "value": {
+                    "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 14, "column": 35, "index": 278}, "end": {"row": 14, "column": 37, "index": 280}, "codeIndex": -1}},
+                    "name": "Int"
+                },
+                "writability": "Writable"
+            }
+        }, {
+            "$ast": { "type": "FunctionArgument", "codeRange": {"start": {"row": 14, "column": 42, "index": 285}, "end": {"row": 14, "column": 53, "index": 296}, "codeIndex": -1}},
+            "attributes": [],
+            "name": { "value": "enabled", "codeRange": {"start": {"row": 14, "column": 42, "index": 285}, "end": {"row": 14, "column": 48, "index": 291}, "codeIndex": -1}},
+            "type": {
+                "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 14, "column": 50, "index": 293}, "end": {"row": 14, "column": 53, "index": 296}, "codeIndex": -1}},
+                "name": "Bool"
+            }
+        }],
+        "functionKind": "Normal",
+        "returnType": {
+            "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 14, "column": 56, "index": 299}, "end": {"row": 14, "column": 59, "index": 302}, "codeIndex": -1}},
+            "name": "Bool"
+        },
+        "statement": {
+            "$ast": { "type": "BlockStatement", "codeRange": {"start": {"row": 15, "column": 0, "index": 305}, "end": {"row": 17, "column": 0, "index": 349}, "codeIndex": -1}},
+            "endLabel": { "value": "", "codeRange": {"start": {"row": -2, "column": -2, "index": -2}, "end": {"row": -2, "column": -2, "index": -2}, "codeIndex": -1}},
+            "statements": [{
+                "$ast": { "type": "ReturnStatement", "codeRange": {"start": {"row": 16, "column": 2, "index": 310}, "end": {"row": 16, "column": 38, "index": 346}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 16, "column": 9, "index": 317}, "end": {"row": 16, "column": 37, "index": 345}, "codeIndex": -1}},
+                    "first": {
+                        "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 16, "column": 9, "index": 317}, "end": {"row": 16, "column": 25, "index": 333}, "codeIndex": -1}},
+                        "first": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 16, "column": 9, "index": 317}, "end": {"row": 16, "column": 13, "index": 321}, "codeIndex": -1}},
+                            "name": { "value": "ready", "codeRange": {"start": {"row": 16, "column": 9, "index": 317}, "end": {"row": 16, "column": 13, "index": 321}, "codeIndex": -1}}
+                        },
+                        "op": "And",
+                        "second": {
+                            "$ast": { "type": "SetTestingExpression", "codeRange": {"start": {"row": 16, "column": 19, "index": 327}, "end": {"row": 16, "column": 25, "index": 333}, "codeIndex": -1}},
+                            "collection": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 16, "column": 24, "index": 332}, "end": {"row": 16, "column": 25, "index": 333}, "codeIndex": -1}},
+                                "name": { "value": "xs", "codeRange": {"start": {"row": 16, "column": 24, "index": 332}, "end": {"row": 16, "column": 25, "index": 333}, "codeIndex": -1}}
+                            },
+                            "element": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 16, "column": 19, "index": 327}, "end": {"row": 16, "column": 19, "index": 327}, "codeIndex": -1}},
+                                "name": { "value": "x", "codeRange": {"start": {"row": 16, "column": 19, "index": 327}, "end": {"row": 16, "column": 19, "index": 327}, "codeIndex": -1}}
+                            },
+                            "test": "In"
+                        }
+                    },
+                    "op": "And",
+                    "second": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 16, "column": 31, "index": 339}, "end": {"row": 16, "column": 37, "index": 345}, "codeIndex": -1}},
+                        "name": { "value": "enabled", "codeRange": {"start": {"row": 16, "column": 31, "index": 339}, "end": {"row": 16, "column": 37, "index": 345}, "codeIndex": -1}}
+                    }
+                }
+            }]
+        }
+    }, {
+        "$ast": { "type": "FunctionDeclaration", "codeRange": {"start": {"row": 19, "column": 0, "index": 354}, "end": {"row": 23, "column": 0, "index": 430}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "NextElement", "codeRange": {"start": {"row": 19, "column": 5, "index": 359}, "end": {"row": 19, "column": 15, "index": 369}, "codeIndex": -1}},
+        "anonymity": "Named",
+        "arguments": [],
+        "functionKind": "Normal",
+        "returnType": {
+            "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 19, "column": 19, "index": 373}, "end": {"row": 19, "column": 21, "index": 375}, "codeIndex": -1}},
+            "name": "Int"
+        },
+        "statement": {
+            "$ast": { "type": "BlockStatement", "codeRange": {"start": {"row": 20, "column": 0, "index": 378}, "end": {"row": 23, "column": 0, "index": 430}, "codeIndex": -1}},
+            "endLabel": { "value": "", "codeRange": {"start": {"row": -2, "column": -2, "index": -2}, "end": {"row": -2, "column": -2, "index": -2}, "codeIndex": -1}},
+            "statements": [{
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 21, "column": 2, "index": 383}, "end": {"row": 21, "column": 33, "index": 414}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 21, "column": 2, "index": 383}, "end": {"row": 21, "column": 32, "index": 413}, "codeIndex": -1}},
+                    "first": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 21, "column": 2, "index": 383}, "end": {"row": 21, "column": 13, "index": 394}, "codeIndex": -1}},
+                        "name": { "value": "elementCalls", "codeRange": {"start": {"row": 21, "column": 2, "index": 383}, "end": {"row": 21, "column": 13, "index": 394}, "codeIndex": -1}}
+                    },
+                    "op": "Assign",
+                    "second": {
+                        "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 21, "column": 17, "index": 398}, "end": {"row": 21, "column": 32, "index": 413}, "codeIndex": -1}},
+                        "first": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 21, "column": 17, "index": 398}, "end": {"row": 21, "column": 28, "index": 409}, "codeIndex": -1}},
+                            "name": { "value": "elementCalls", "codeRange": {"start": {"row": 21, "column": 17, "index": 398}, "end": {"row": 21, "column": 28, "index": 409}, "codeIndex": -1}}
+                        },
+                        "op": "Add",
+                        "second": {
+                            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 21, "column": 32, "index": 413}, "end": {"row": 21, "column": 32, "index": 413}, "codeIndex": -1}},
+                            "value": { "value": "1", "codeRange": {"start": {"row": 21, "column": 32, "index": 413}, "end": {"row": 21, "column": 32, "index": 413}, "codeIndex": -1}}
+                        }
+                    }
+                }
+            }, {
+                "$ast": { "type": "ReturnStatement", "codeRange": {"start": {"row": 22, "column": 2, "index": 419}, "end": {"row": 22, "column": 10, "index": 427}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 22, "column": 9, "index": 426}, "end": {"row": 22, "column": 9, "index": 426}, "codeIndex": -1}},
+                    "value": { "value": "7", "codeRange": {"start": {"row": 22, "column": 9, "index": 426}, "end": {"row": 22, "column": 9, "index": 426}, "codeIndex": -1}}
+                }
+            }]
+        }
+    }, {
+        "$ast": { "type": "FunctionDeclaration", "codeRange": {"start": {"row": 25, "column": 0, "index": 435}, "end": {"row": 29, "column": 0, "index": 503}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "HitList", "codeRange": {"start": {"row": 25, "column": 5, "index": 440}, "end": {"row": 25, "column": 11, "index": 446}, "codeIndex": -1}},
+        "anonymity": "Named",
+        "arguments": [],
+        "functionKind": "Normal",
+        "returnType": {
+            "$ast": { "type": "MapType", "codeRange": {"start": {"row": 25, "column": 15, "index": 450}, "end": {"row": 25, "column": 19, "index": 454}, "codeIndex": -1}},
+            "key": null,
+            "value": {
+                "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 25, "column": 15, "index": 450}, "end": {"row": 25, "column": 17, "index": 452}, "codeIndex": -1}},
+                "name": "Int"
+            },
+            "writability": "Writable"
+        },
+        "statement": {
+            "$ast": { "type": "BlockStatement", "codeRange": {"start": {"row": 26, "column": 0, "index": 457}, "end": {"row": 29, "column": 0, "index": 503}, "codeIndex": -1}},
+            "endLabel": { "value": "", "codeRange": {"start": {"row": -2, "column": -2, "index": -2}, "end": {"row": -2, "column": -2, "index": -2}, "codeIndex": -1}},
+            "statements": [{
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 27, "column": 2, "index": 462}, "end": {"row": 27, "column": 25, "index": 485}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 27, "column": 2, "index": 462}, "end": {"row": 27, "column": 24, "index": 484}, "codeIndex": -1}},
+                    "first": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 27, "column": 2, "index": 462}, "end": {"row": 27, "column": 9, "index": 469}, "codeIndex": -1}},
+                        "name": { "value": "hitCalls", "codeRange": {"start": {"row": 27, "column": 2, "index": 462}, "end": {"row": 27, "column": 9, "index": 469}, "codeIndex": -1}}
+                    },
+                    "op": "Assign",
+                    "second": {
+                        "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 27, "column": 13, "index": 473}, "end": {"row": 27, "column": 24, "index": 484}, "codeIndex": -1}},
+                        "first": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 27, "column": 13, "index": 473}, "end": {"row": 27, "column": 20, "index": 480}, "codeIndex": -1}},
+                            "name": { "value": "hitCalls", "codeRange": {"start": {"row": 27, "column": 13, "index": 473}, "end": {"row": 27, "column": 20, "index": 480}, "codeIndex": -1}}
+                        },
+                        "op": "Add",
+                        "second": {
+                            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 27, "column": 24, "index": 484}, "end": {"row": 27, "column": 24, "index": 484}, "codeIndex": -1}},
+                            "value": { "value": "1", "codeRange": {"start": {"row": 27, "column": 24, "index": 484}, "end": {"row": 27, "column": 24, "index": 484}, "codeIndex": -1}}
+                        }
+                    }
+                }
+            }, {
+                "$ast": { "type": "ReturnStatement", "codeRange": {"start": {"row": 28, "column": 2, "index": 490}, "end": {"row": 28, "column": 12, "index": 500}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "ConstructorExpression", "codeRange": {"start": {"row": 28, "column": 9, "index": 497}, "end": {"row": 28, "column": 11, "index": 499}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "ConstructorArgument", "codeRange": {"start": {"row": 28, "column": 10, "index": 498}, "end": {"row": 28, "column": 10, "index": 498}, "codeIndex": -1}},
+                        "key": {
+                            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 28, "column": 10, "index": 498}, "end": {"row": 28, "column": 10, "index": 498}, "codeIndex": -1}},
+                            "value": { "value": "7", "codeRange": {"start": {"row": 28, "column": 10, "index": 498}, "end": {"row": 28, "column": 10, "index": 498}, "codeIndex": -1}}
+                        },
+                        "value": null
+                    }]
+                }
+            }]
+        }
+    }, {
+        "$ast": { "type": "FunctionDeclaration", "codeRange": {"start": {"row": 31, "column": 0, "index": 508}, "end": {"row": 35, "column": 0, "index": 579}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "MissList", "codeRange": {"start": {"row": 31, "column": 5, "index": 513}, "end": {"row": 31, "column": 12, "index": 520}, "codeIndex": -1}},
+        "anonymity": "Named",
+        "arguments": [],
+        "functionKind": "Normal",
+        "returnType": {
+            "$ast": { "type": "MapType", "codeRange": {"start": {"row": 31, "column": 16, "index": 524}, "end": {"row": 31, "column": 20, "index": 528}, "codeIndex": -1}},
+            "key": null,
+            "value": {
+                "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 31, "column": 16, "index": 524}, "end": {"row": 31, "column": 18, "index": 526}, "codeIndex": -1}},
+                "name": "Int"
+            },
+            "writability": "Writable"
+        },
+        "statement": {
+            "$ast": { "type": "BlockStatement", "codeRange": {"start": {"row": 32, "column": 0, "index": 531}, "end": {"row": 35, "column": 0, "index": 579}, "codeIndex": -1}},
+            "endLabel": { "value": "", "codeRange": {"start": {"row": -2, "column": -2, "index": -2}, "end": {"row": -2, "column": -2, "index": -2}, "codeIndex": -1}},
+            "statements": [{
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 33, "column": 2, "index": 536}, "end": {"row": 33, "column": 27, "index": 561}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 33, "column": 2, "index": 536}, "end": {"row": 33, "column": 26, "index": 560}, "codeIndex": -1}},
+                    "first": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 33, "column": 2, "index": 536}, "end": {"row": 33, "column": 10, "index": 544}, "codeIndex": -1}},
+                        "name": { "value": "missCalls", "codeRange": {"start": {"row": 33, "column": 2, "index": 536}, "end": {"row": 33, "column": 10, "index": 544}, "codeIndex": -1}}
+                    },
+                    "op": "Assign",
+                    "second": {
+                        "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 33, "column": 14, "index": 548}, "end": {"row": 33, "column": 26, "index": 560}, "codeIndex": -1}},
+                        "first": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 33, "column": 14, "index": 548}, "end": {"row": 33, "column": 22, "index": 556}, "codeIndex": -1}},
+                            "name": { "value": "missCalls", "codeRange": {"start": {"row": 33, "column": 14, "index": 548}, "end": {"row": 33, "column": 22, "index": 556}, "codeIndex": -1}}
+                        },
+                        "op": "Add",
+                        "second": {
+                            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 33, "column": 26, "index": 560}, "end": {"row": 33, "column": 26, "index": 560}, "codeIndex": -1}},
+                            "value": { "value": "1", "codeRange": {"start": {"row": 33, "column": 26, "index": 560}, "end": {"row": 33, "column": 26, "index": 560}, "codeIndex": -1}}
+                        }
+                    }
+                }
+            }, {
+                "$ast": { "type": "ReturnStatement", "codeRange": {"start": {"row": 34, "column": 2, "index": 566}, "end": {"row": 34, "column": 12, "index": 576}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "ConstructorExpression", "codeRange": {"start": {"row": 34, "column": 9, "index": 573}, "end": {"row": 34, "column": 11, "index": 575}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "ConstructorArgument", "codeRange": {"start": {"row": 34, "column": 10, "index": 574}, "end": {"row": 34, "column": 10, "index": 574}, "codeIndex": -1}},
+                        "key": {
+                            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 34, "column": 10, "index": 574}, "end": {"row": 34, "column": 10, "index": 574}, "codeIndex": -1}},
+                            "value": { "value": "8", "codeRange": {"start": {"row": 34, "column": 10, "index": 574}, "end": {"row": 34, "column": 10, "index": 574}, "codeIndex": -1}}
+                        },
+                        "value": null
+                    }]
+                }
+            }]
+        }
+    }, {
+        "$ast": { "type": "FunctionDeclaration", "codeRange": {"start": {"row": 37, "column": 0, "index": 584}, "end": {"row": 47, "column": 0, "index": 870}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "CheckConditional", "codeRange": {"start": {"row": 37, "column": 5, "index": 589}, "end": {"row": 37, "column": 20, "index": 604}, "codeIndex": -1}},
+        "anonymity": "Named",
+        "arguments": [{
+            "$ast": { "type": "FunctionArgument", "codeRange": {"start": {"row": 37, "column": 22, "index": 606}, "end": {"row": 37, "column": 28, "index": 612}, "codeIndex": -1}},
+            "attributes": [],
+            "name": { "value": "ok", "codeRange": {"start": {"row": 37, "column": 22, "index": 606}, "end": {"row": 37, "column": 23, "index": 607}, "codeIndex": -1}},
+            "type": {
+                "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 37, "column": 25, "index": 609}, "end": {"row": 37, "column": 28, "index": 612}, "codeIndex": -1}},
+                "name": "Bool"
+            }
+        }],
+        "functionKind": "Normal",
+        "returnType": {
+            "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 37, "column": 31, "index": 615}, "end": {"row": 37, "column": 34, "index": 618}, "codeIndex": -1}},
+            "name": "Void"
+        },
+        "statement": {
+            "$ast": { "type": "BlockStatement", "codeRange": {"start": {"row": 38, "column": 0, "index": 621}, "end": {"row": 47, "column": 0, "index": 870}, "codeIndex": -1}},
+            "endLabel": { "value": "", "codeRange": {"start": {"row": -2, "column": -2, "index": -2}, "end": {"row": -2, "column": -2, "index": -2}, "codeIndex": -1}},
+            "statements": [{
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 39, "column": 2, "index": 626}, "end": {"row": 39, "column": 18, "index": 642}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 39, "column": 2, "index": 626}, "end": {"row": 39, "column": 17, "index": 641}, "codeIndex": -1}},
+                    "first": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 39, "column": 2, "index": 626}, "end": {"row": 39, "column": 13, "index": 637}, "codeIndex": -1}},
+                        "name": { "value": "elementCalls", "codeRange": {"start": {"row": 39, "column": 2, "index": 626}, "end": {"row": 39, "column": 13, "index": 637}, "codeIndex": -1}}
+                    },
+                    "op": "Assign",
+                    "second": {
+                        "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 39, "column": 17, "index": 641}, "end": {"row": 39, "column": 17, "index": 641}, "codeIndex": -1}},
+                        "value": { "value": "0", "codeRange": {"start": {"row": 39, "column": 17, "index": 641}, "end": {"row": 39, "column": 17, "index": 641}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 40, "column": 2, "index": 647}, "end": {"row": 40, "column": 14, "index": 659}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 40, "column": 2, "index": 647}, "end": {"row": 40, "column": 13, "index": 658}, "codeIndex": -1}},
+                    "first": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 40, "column": 2, "index": 647}, "end": {"row": 40, "column": 9, "index": 654}, "codeIndex": -1}},
+                        "name": { "value": "hitCalls", "codeRange": {"start": {"row": 40, "column": 2, "index": 647}, "end": {"row": 40, "column": 9, "index": 654}, "codeIndex": -1}}
+                    },
+                    "op": "Assign",
+                    "second": {
+                        "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 40, "column": 13, "index": 658}, "end": {"row": 40, "column": 13, "index": 658}, "codeIndex": -1}},
+                        "value": { "value": "0", "codeRange": {"start": {"row": 40, "column": 13, "index": 658}, "end": {"row": 40, "column": 13, "index": 658}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 41, "column": 2, "index": 664}, "end": {"row": 41, "column": 15, "index": 677}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 41, "column": 2, "index": 664}, "end": {"row": 41, "column": 14, "index": 676}, "codeIndex": -1}},
+                    "first": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 41, "column": 2, "index": 664}, "end": {"row": 41, "column": 10, "index": 672}, "codeIndex": -1}},
+                        "name": { "value": "missCalls", "codeRange": {"start": {"row": 41, "column": 2, "index": 664}, "end": {"row": 41, "column": 10, "index": 672}, "codeIndex": -1}}
+                    },
+                    "op": "Assign",
+                    "second": {
+                        "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 41, "column": 14, "index": 676}, "end": {"row": 41, "column": 14, "index": 676}, "codeIndex": -1}},
+                        "value": { "value": "0", "codeRange": {"start": {"row": 41, "column": 14, "index": 676}, "end": {"row": 41, "column": 14, "index": 676}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "VariableStatement", "codeRange": {"start": {"row": 42, "column": 2, "index": 682}, "end": {"row": 42, "column": 61, "index": 741}, "codeIndex": -1}},
+                "variable": {
+                    "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 42, "column": 2, "index": 682}, "end": {"row": 42, "column": 61, "index": 741}, "codeIndex": -1}},
+                    "attributes": [],
+                    "name": { "value": "result", "codeRange": {"start": {"row": 42, "column": 6, "index": 686}, "end": {"row": 42, "column": 11, "index": 691}, "codeIndex": -1}},
+                    "expression": {
+                        "$ast": { "type": "SetTestingExpression", "codeRange": {"start": {"row": 42, "column": 15, "index": 695}, "end": {"row": 42, "column": 60, "index": 740}, "codeIndex": -1}},
+                        "collection": {
+                            "$ast": { "type": "IfExpression", "codeRange": {"start": {"row": 42, "column": 32, "index": 712}, "end": {"row": 42, "column": 60, "index": 740}, "codeIndex": -1}},
+                            "condition": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 42, "column": 33, "index": 713}, "end": {"row": 42, "column": 34, "index": 714}, "codeIndex": -1}},
+                                "name": { "value": "ok", "codeRange": {"start": {"row": 42, "column": 33, "index": 713}, "end": {"row": 42, "column": 34, "index": 714}, "codeIndex": -1}}
+                            },
+                            "falseBranch": {
+                                "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 42, "column": 50, "index": 730}, "end": {"row": 42, "column": 59, "index": 739}, "codeIndex": -1}},
+                                "arguments": [],
+                                "function": {
+                                    "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 42, "column": 50, "index": 730}, "end": {"row": 42, "column": 57, "index": 737}, "codeIndex": -1}},
+                                    "name": { "value": "MissList", "codeRange": {"start": {"row": 42, "column": 50, "index": 730}, "end": {"row": 42, "column": 57, "index": 737}, "codeIndex": -1}}
+                                }
+                            },
+                            "trueBranch": {
+                                "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 42, "column": 38, "index": 718}, "end": {"row": 42, "column": 46, "index": 726}, "codeIndex": -1}},
+                                "arguments": [],
+                                "function": {
+                                    "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 42, "column": 38, "index": 718}, "end": {"row": 42, "column": 44, "index": 724}, "codeIndex": -1}},
+                                    "name": { "value": "HitList", "codeRange": {"start": {"row": 42, "column": 38, "index": 718}, "end": {"row": 42, "column": 44, "index": 724}, "codeIndex": -1}}
+                                }
+                            }
+                        },
+                        "element": {
+                            "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 42, "column": 15, "index": 695}, "end": {"row": 42, "column": 27, "index": 707}, "codeIndex": -1}},
+                            "arguments": [],
+                            "function": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 42, "column": 15, "index": 695}, "end": {"row": 42, "column": 25, "index": 705}, "codeIndex": -1}},
+                                "name": { "value": "NextElement", "codeRange": {"start": {"row": 42, "column": 15, "index": 695}, "end": {"row": 42, "column": 25, "index": 705}, "codeIndex": -1}}
+                            }
+                        },
+                        "test": "In"
+                    },
+                    "type": null
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 43, "column": 2, "index": 746}, "end": {"row": 43, "column": 21, "index": 765}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 43, "column": 2, "index": 746}, "end": {"row": 43, "column": 20, "index": 764}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 43, "column": 8, "index": 752}, "end": {"row": 43, "column": 19, "index": 763}, "codeIndex": -1}},
+                        "first": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 43, "column": 8, "index": 752}, "end": {"row": 43, "column": 13, "index": 757}, "codeIndex": -1}},
+                            "name": { "value": "result", "codeRange": {"start": {"row": 43, "column": 8, "index": 752}, "end": {"row": 43, "column": 13, "index": 757}, "codeIndex": -1}}
+                        },
+                        "op": "EQ",
+                        "second": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 43, "column": 18, "index": 762}, "end": {"row": 43, "column": 19, "index": 763}, "codeIndex": -1}},
+                            "name": { "value": "ok", "codeRange": {"start": {"row": 43, "column": 18, "index": 762}, "end": {"row": 43, "column": 19, "index": 763}, "codeIndex": -1}}
+                        }
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 43, "column": 2, "index": 746}, "end": {"row": 43, "column": 6, "index": 750}, "codeIndex": -1}},
+                        "name": { "value": "Check", "codeRange": {"start": {"row": 43, "column": 2, "index": 746}, "end": {"row": 43, "column": 6, "index": 750}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 44, "column": 2, "index": 770}, "end": {"row": 44, "column": 26, "index": 794}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 44, "column": 2, "index": 770}, "end": {"row": 44, "column": 25, "index": 793}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 44, "column": 8, "index": 776}, "end": {"row": 44, "column": 24, "index": 792}, "codeIndex": -1}},
+                        "first": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 44, "column": 8, "index": 776}, "end": {"row": 44, "column": 19, "index": 787}, "codeIndex": -1}},
+                            "name": { "value": "elementCalls", "codeRange": {"start": {"row": 44, "column": 8, "index": 776}, "end": {"row": 44, "column": 19, "index": 787}, "codeIndex": -1}}
+                        },
+                        "op": "EQ",
+                        "second": {
+                            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 44, "column": 24, "index": 792}, "end": {"row": 44, "column": 24, "index": 792}, "codeIndex": -1}},
+                            "value": { "value": "1", "codeRange": {"start": {"row": 44, "column": 24, "index": 792}, "end": {"row": 44, "column": 24, "index": 792}, "codeIndex": -1}}
+                        }
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 44, "column": 2, "index": 770}, "end": {"row": 44, "column": 6, "index": 774}, "codeIndex": -1}},
+                        "name": { "value": "Check", "codeRange": {"start": {"row": 44, "column": 2, "index": 770}, "end": {"row": 44, "column": 6, "index": 774}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 45, "column": 2, "index": 799}, "end": {"row": 45, "column": 33, "index": 830}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 45, "column": 2, "index": 799}, "end": {"row": 45, "column": 32, "index": 829}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 45, "column": 8, "index": 805}, "end": {"row": 45, "column": 31, "index": 828}, "codeIndex": -1}},
+                        "first": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 45, "column": 8, "index": 805}, "end": {"row": 45, "column": 15, "index": 812}, "codeIndex": -1}},
+                            "name": { "value": "hitCalls", "codeRange": {"start": {"row": 45, "column": 8, "index": 805}, "end": {"row": 45, "column": 15, "index": 812}, "codeIndex": -1}}
+                        },
+                        "op": "EQ",
+                        "second": {
+                            "$ast": { "type": "IfExpression", "codeRange": {"start": {"row": 45, "column": 20, "index": 817}, "end": {"row": 45, "column": 31, "index": 828}, "codeIndex": -1}},
+                            "condition": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 45, "column": 21, "index": 818}, "end": {"row": 45, "column": 22, "index": 819}, "codeIndex": -1}},
+                                "name": { "value": "ok", "codeRange": {"start": {"row": 45, "column": 21, "index": 818}, "end": {"row": 45, "column": 22, "index": 819}, "codeIndex": -1}}
+                            },
+                            "falseBranch": {
+                                "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 45, "column": 30, "index": 827}, "end": {"row": 45, "column": 30, "index": 827}, "codeIndex": -1}},
+                                "value": { "value": "0", "codeRange": {"start": {"row": 45, "column": 30, "index": 827}, "end": {"row": 45, "column": 30, "index": 827}, "codeIndex": -1}}
+                            },
+                            "trueBranch": {
+                                "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 45, "column": 26, "index": 823}, "end": {"row": 45, "column": 26, "index": 823}, "codeIndex": -1}},
+                                "value": { "value": "1", "codeRange": {"start": {"row": 45, "column": 26, "index": 823}, "end": {"row": 45, "column": 26, "index": 823}, "codeIndex": -1}}
+                            }
+                        }
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 45, "column": 2, "index": 799}, "end": {"row": 45, "column": 6, "index": 803}, "codeIndex": -1}},
+                        "name": { "value": "Check", "codeRange": {"start": {"row": 45, "column": 2, "index": 799}, "end": {"row": 45, "column": 6, "index": 803}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 46, "column": 2, "index": 835}, "end": {"row": 46, "column": 34, "index": 867}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 46, "column": 2, "index": 835}, "end": {"row": 46, "column": 33, "index": 866}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "BinaryExpression", "codeRange": {"start": {"row": 46, "column": 8, "index": 841}, "end": {"row": 46, "column": 32, "index": 865}, "codeIndex": -1}},
+                        "first": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 46, "column": 8, "index": 841}, "end": {"row": 46, "column": 16, "index": 849}, "codeIndex": -1}},
+                            "name": { "value": "missCalls", "codeRange": {"start": {"row": 46, "column": 8, "index": 841}, "end": {"row": 46, "column": 16, "index": 849}, "codeIndex": -1}}
+                        },
+                        "op": "EQ",
+                        "second": {
+                            "$ast": { "type": "IfExpression", "codeRange": {"start": {"row": 46, "column": 21, "index": 854}, "end": {"row": 46, "column": 32, "index": 865}, "codeIndex": -1}},
+                            "condition": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 46, "column": 22, "index": 855}, "end": {"row": 46, "column": 23, "index": 856}, "codeIndex": -1}},
+                                "name": { "value": "ok", "codeRange": {"start": {"row": 46, "column": 22, "index": 855}, "end": {"row": 46, "column": 23, "index": 856}, "codeIndex": -1}}
+                            },
+                            "falseBranch": {
+                                "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 46, "column": 31, "index": 864}, "end": {"row": 46, "column": 31, "index": 864}, "codeIndex": -1}},
+                                "value": { "value": "1", "codeRange": {"start": {"row": 46, "column": 31, "index": 864}, "end": {"row": 46, "column": 31, "index": 864}, "codeIndex": -1}}
+                            },
+                            "trueBranch": {
+                                "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 46, "column": 27, "index": 860}, "end": {"row": 46, "column": 27, "index": 860}, "codeIndex": -1}},
+                                "value": { "value": "0", "codeRange": {"start": {"row": 46, "column": 27, "index": 860}, "end": {"row": 46, "column": 27, "index": 860}, "codeIndex": -1}}
+                            }
+                        }
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 46, "column": 2, "index": 835}, "end": {"row": 46, "column": 6, "index": 839}, "codeIndex": -1}},
+                        "name": { "value": "Check", "codeRange": {"start": {"row": 46, "column": 2, "index": 835}, "end": {"row": 46, "column": 6, "index": 839}, "codeIndex": -1}}
+                    }
+                }
+            }]
+        }
+    }, {
+        "$ast": { "type": "FunctionDeclaration", "codeRange": {"start": {"row": 49, "column": 0, "index": 875}, "end": {"row": 64, "column": 0, "index": 1262}, "codeIndex": -1}},
+        "attributes": [],
+        "name": { "value": "main", "codeRange": {"start": {"row": 49, "column": 5, "index": 880}, "end": {"row": 49, "column": 8, "index": 883}, "codeIndex": -1}},
+        "anonymity": "Named",
+        "arguments": [],
+        "functionKind": "Normal",
+        "returnType": {
+            "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 49, "column": 12, "index": 887}, "end": {"row": 49, "column": 17, "index": 892}, "codeIndex": -1}},
+            "name": "String"
+        },
+        "statement": {
+            "$ast": { "type": "BlockStatement", "codeRange": {"start": {"row": 50, "column": 0, "index": 895}, "end": {"row": 64, "column": 0, "index": 1262}, "codeIndex": -1}},
+            "endLabel": { "value": "", "codeRange": {"start": {"row": -2, "column": -2, "index": -2}, "end": {"row": -2, "column": -2, "index": -2}, "codeIndex": -1}},
+            "statements": [{
+                "$ast": { "type": "VariableStatement", "codeRange": {"start": {"row": 51, "column": 2, "index": 900}, "end": {"row": 51, "column": 22, "index": 920}, "codeIndex": -1}},
+                "variable": {
+                    "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 51, "column": 2, "index": 900}, "end": {"row": 51, "column": 22, "index": 920}, "codeIndex": -1}},
+                    "attributes": [],
+                    "name": { "value": "xs", "codeRange": {"start": {"row": 51, "column": 6, "index": 904}, "end": {"row": 51, "column": 7, "index": 905}, "codeIndex": -1}},
+                    "expression": {
+                        "$ast": { "type": "ConstructorExpression", "codeRange": {"start": {"row": 51, "column": 19, "index": 917}, "end": {"row": 51, "column": 21, "index": 919}, "codeIndex": -1}},
+                        "arguments": [{
+                            "$ast": { "type": "ConstructorArgument", "codeRange": {"start": {"row": 51, "column": 20, "index": 918}, "end": {"row": 51, "column": 20, "index": 918}, "codeIndex": -1}},
+                            "key": {
+                                "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 51, "column": 20, "index": 918}, "end": {"row": 51, "column": 20, "index": 918}, "codeIndex": -1}},
+                                "value": { "value": "7", "codeRange": {"start": {"row": 51, "column": 20, "index": 918}, "end": {"row": 51, "column": 20, "index": 918}, "codeIndex": -1}}
+                            },
+                            "value": null
+                        }]
+                    },
+                    "type": {
+                        "$ast": { "type": "MapType", "codeRange": {"start": {"row": 51, "column": 11, "index": 909}, "end": {"row": 51, "column": 15, "index": 913}, "codeIndex": -1}},
+                        "key": null,
+                        "value": {
+                            "$ast": { "type": "PredefinedType", "codeRange": {"start": {"row": 51, "column": 11, "index": 909}, "end": {"row": 51, "column": 13, "index": 911}, "codeIndex": -1}},
+                            "name": "Int"
+                        },
+                        "writability": "Writable"
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 52, "column": 2, "index": 925}, "end": {"row": 52, "column": 35, "index": 958}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 52, "column": 2, "index": 925}, "end": {"row": 52, "column": 34, "index": 957}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 52, "column": 8, "index": 931}, "end": {"row": 52, "column": 33, "index": 956}, "codeIndex": -1}},
+                        "arguments": [{
+                            "$ast": { "type": "LiteralExpression", "codeRange": {"start": {"row": 52, "column": 16, "index": 939}, "end": {"row": 52, "column": 19, "index": 942}, "codeIndex": -1}},
+                            "value": "True"
+                        }, {
+                            "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 52, "column": 22, "index": 945}, "end": {"row": 52, "column": 22, "index": 945}, "codeIndex": -1}},
+                            "value": { "value": "7", "codeRange": {"start": {"row": 52, "column": 22, "index": 945}, "end": {"row": 52, "column": 22, "index": 945}, "codeIndex": -1}}
+                        }, {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 52, "column": 25, "index": 948}, "end": {"row": 52, "column": 26, "index": 949}, "codeIndex": -1}},
+                            "name": { "value": "xs", "codeRange": {"start": {"row": 52, "column": 25, "index": 948}, "end": {"row": 52, "column": 26, "index": 949}, "codeIndex": -1}}
+                        }, {
+                            "$ast": { "type": "LiteralExpression", "codeRange": {"start": {"row": 52, "column": 29, "index": 952}, "end": {"row": 52, "column": 32, "index": 955}, "codeIndex": -1}},
+                            "value": "True"
+                        }],
+                        "function": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 52, "column": 8, "index": 931}, "end": {"row": 52, "column": 14, "index": 937}, "codeIndex": -1}},
+                            "name": { "value": "Guarded", "codeRange": {"start": {"row": 52, "column": 8, "index": 931}, "end": {"row": 52, "column": 14, "index": 937}, "codeIndex": -1}}
+                        }
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 52, "column": 2, "index": 925}, "end": {"row": 52, "column": 6, "index": 929}, "codeIndex": -1}},
+                        "name": { "value": "Check", "codeRange": {"start": {"row": 52, "column": 2, "index": 925}, "end": {"row": 52, "column": 6, "index": 929}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 53, "column": 2, "index": 963}, "end": {"row": 53, "column": 39, "index": 1000}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 53, "column": 2, "index": 963}, "end": {"row": 53, "column": 38, "index": 999}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "UnaryExpression", "codeRange": {"start": {"row": 53, "column": 8, "index": 969}, "end": {"row": 53, "column": 37, "index": 998}, "codeIndex": -1}},
+                        "op": "Not",
+                        "operand": {
+                            "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 53, "column": 12, "index": 973}, "end": {"row": 53, "column": 37, "index": 998}, "codeIndex": -1}},
+                            "arguments": [{
+                                "$ast": { "type": "LiteralExpression", "codeRange": {"start": {"row": 53, "column": 20, "index": 981}, "end": {"row": 53, "column": 23, "index": 984}, "codeIndex": -1}},
+                                "value": "True"
+                            }, {
+                                "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 53, "column": 26, "index": 987}, "end": {"row": 53, "column": 26, "index": 987}, "codeIndex": -1}},
+                                "value": { "value": "8", "codeRange": {"start": {"row": 53, "column": 26, "index": 987}, "end": {"row": 53, "column": 26, "index": 987}, "codeIndex": -1}}
+                            }, {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 53, "column": 29, "index": 990}, "end": {"row": 53, "column": 30, "index": 991}, "codeIndex": -1}},
+                                "name": { "value": "xs", "codeRange": {"start": {"row": 53, "column": 29, "index": 990}, "end": {"row": 53, "column": 30, "index": 991}, "codeIndex": -1}}
+                            }, {
+                                "$ast": { "type": "LiteralExpression", "codeRange": {"start": {"row": 53, "column": 33, "index": 994}, "end": {"row": 53, "column": 36, "index": 997}, "codeIndex": -1}},
+                                "value": "True"
+                            }],
+                            "function": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 53, "column": 12, "index": 973}, "end": {"row": 53, "column": 18, "index": 979}, "codeIndex": -1}},
+                                "name": { "value": "Guarded", "codeRange": {"start": {"row": 53, "column": 12, "index": 973}, "end": {"row": 53, "column": 18, "index": 979}, "codeIndex": -1}}
+                            }
+                        }
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 53, "column": 2, "index": 963}, "end": {"row": 53, "column": 6, "index": 967}, "codeIndex": -1}},
+                        "name": { "value": "Check", "codeRange": {"start": {"row": 53, "column": 2, "index": 963}, "end": {"row": 53, "column": 6, "index": 967}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 54, "column": 2, "index": 1005}, "end": {"row": 54, "column": 40, "index": 1043}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 54, "column": 2, "index": 1005}, "end": {"row": 54, "column": 39, "index": 1042}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "UnaryExpression", "codeRange": {"start": {"row": 54, "column": 8, "index": 1011}, "end": {"row": 54, "column": 38, "index": 1041}, "codeIndex": -1}},
+                        "op": "Not",
+                        "operand": {
+                            "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 54, "column": 12, "index": 1015}, "end": {"row": 54, "column": 38, "index": 1041}, "codeIndex": -1}},
+                            "arguments": [{
+                                "$ast": { "type": "LiteralExpression", "codeRange": {"start": {"row": 54, "column": 20, "index": 1023}, "end": {"row": 54, "column": 24, "index": 1027}, "codeIndex": -1}},
+                                "value": "False"
+                            }, {
+                                "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 54, "column": 27, "index": 1030}, "end": {"row": 54, "column": 27, "index": 1030}, "codeIndex": -1}},
+                                "value": { "value": "7", "codeRange": {"start": {"row": 54, "column": 27, "index": 1030}, "end": {"row": 54, "column": 27, "index": 1030}, "codeIndex": -1}}
+                            }, {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 54, "column": 30, "index": 1033}, "end": {"row": 54, "column": 31, "index": 1034}, "codeIndex": -1}},
+                                "name": { "value": "xs", "codeRange": {"start": {"row": 54, "column": 30, "index": 1033}, "end": {"row": 54, "column": 31, "index": 1034}, "codeIndex": -1}}
+                            }, {
+                                "$ast": { "type": "LiteralExpression", "codeRange": {"start": {"row": 54, "column": 34, "index": 1037}, "end": {"row": 54, "column": 37, "index": 1040}, "codeIndex": -1}},
+                                "value": "True"
+                            }],
+                            "function": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 54, "column": 12, "index": 1015}, "end": {"row": 54, "column": 18, "index": 1021}, "codeIndex": -1}},
+                                "name": { "value": "Guarded", "codeRange": {"start": {"row": 54, "column": 12, "index": 1015}, "end": {"row": 54, "column": 18, "index": 1021}, "codeIndex": -1}}
+                            }
+                        }
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 54, "column": 2, "index": 1005}, "end": {"row": 54, "column": 6, "index": 1009}, "codeIndex": -1}},
+                        "name": { "value": "Check", "codeRange": {"start": {"row": 54, "column": 2, "index": 1005}, "end": {"row": 54, "column": 6, "index": 1009}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 55, "column": 2, "index": 1048}, "end": {"row": 55, "column": 40, "index": 1086}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 55, "column": 2, "index": 1048}, "end": {"row": 55, "column": 39, "index": 1085}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "UnaryExpression", "codeRange": {"start": {"row": 55, "column": 8, "index": 1054}, "end": {"row": 55, "column": 38, "index": 1084}, "codeIndex": -1}},
+                        "op": "Not",
+                        "operand": {
+                            "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 55, "column": 12, "index": 1058}, "end": {"row": 55, "column": 38, "index": 1084}, "codeIndex": -1}},
+                            "arguments": [{
+                                "$ast": { "type": "LiteralExpression", "codeRange": {"start": {"row": 55, "column": 20, "index": 1066}, "end": {"row": 55, "column": 23, "index": 1069}, "codeIndex": -1}},
+                                "value": "True"
+                            }, {
+                                "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 55, "column": 26, "index": 1072}, "end": {"row": 55, "column": 26, "index": 1072}, "codeIndex": -1}},
+                                "value": { "value": "7", "codeRange": {"start": {"row": 55, "column": 26, "index": 1072}, "end": {"row": 55, "column": 26, "index": 1072}, "codeIndex": -1}}
+                            }, {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 55, "column": 29, "index": 1075}, "end": {"row": 55, "column": 30, "index": 1076}, "codeIndex": -1}},
+                                "name": { "value": "xs", "codeRange": {"start": {"row": 55, "column": 29, "index": 1075}, "end": {"row": 55, "column": 30, "index": 1076}, "codeIndex": -1}}
+                            }, {
+                                "$ast": { "type": "LiteralExpression", "codeRange": {"start": {"row": 55, "column": 33, "index": 1079}, "end": {"row": 55, "column": 37, "index": 1083}, "codeIndex": -1}},
+                                "value": "False"
+                            }],
+                            "function": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 55, "column": 12, "index": 1058}, "end": {"row": 55, "column": 18, "index": 1064}, "codeIndex": -1}},
+                                "name": { "value": "Guarded", "codeRange": {"start": {"row": 55, "column": 12, "index": 1058}, "end": {"row": 55, "column": 18, "index": 1064}, "codeIndex": -1}}
+                            }
+                        }
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 55, "column": 2, "index": 1048}, "end": {"row": 55, "column": 6, "index": 1052}, "codeIndex": -1}},
+                        "name": { "value": "Check", "codeRange": {"start": {"row": 55, "column": 2, "index": 1048}, "end": {"row": 55, "column": 6, "index": 1052}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "VariableStatement", "codeRange": {"start": {"row": 57, "column": 2, "index": 1093}, "end": {"row": 57, "column": 12, "index": 1103}, "codeIndex": -1}},
+                "variable": {
+                    "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 57, "column": 2, "index": 1093}, "end": {"row": 57, "column": 12, "index": 1103}, "codeIndex": -1}},
+                    "attributes": [],
+                    "name": { "value": "lo", "codeRange": {"start": {"row": 57, "column": 6, "index": 1097}, "end": {"row": 57, "column": 7, "index": 1098}, "codeIndex": -1}},
+                    "expression": {
+                        "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 57, "column": 11, "index": 1102}, "end": {"row": 57, "column": 11, "index": 1102}, "codeIndex": -1}},
+                        "value": { "value": "2", "codeRange": {"start": {"row": 57, "column": 11, "index": 1102}, "end": {"row": 57, "column": 11, "index": 1102}, "codeIndex": -1}}
+                    },
+                    "type": null
+                }
+            }, {
+                "$ast": { "type": "VariableStatement", "codeRange": {"start": {"row": 58, "column": 2, "index": 1108}, "end": {"row": 58, "column": 12, "index": 1118}, "codeIndex": -1}},
+                "variable": {
+                    "$ast": { "type": "VariableDeclaration", "codeRange": {"start": {"row": 58, "column": 2, "index": 1108}, "end": {"row": 58, "column": 12, "index": 1118}, "codeIndex": -1}},
+                    "attributes": [],
+                    "name": { "value": "hi", "codeRange": {"start": {"row": 58, "column": 6, "index": 1112}, "end": {"row": 58, "column": 7, "index": 1113}, "codeIndex": -1}},
+                    "expression": {
+                        "$ast": { "type": "IntegerExpression", "codeRange": {"start": {"row": 58, "column": 11, "index": 1117}, "end": {"row": 58, "column": 11, "index": 1117}, "codeIndex": -1}},
+                        "value": { "value": "5", "codeRange": {"start": {"row": 58, "column": 11, "index": 1117}, "end": {"row": 58, "column": 11, "index": 1117}, "codeIndex": -1}}
+                    },
+                    "type": null
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 59, "column": 2, "index": 1123}, "end": {"row": 59, "column": 29, "index": 1150}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 59, "column": 2, "index": 1123}, "end": {"row": 59, "column": 28, "index": 1149}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "SetTestingExpression", "codeRange": {"start": {"row": 59, "column": 8, "index": 1129}, "end": {"row": 59, "column": 27, "index": 1148}, "codeIndex": -1}},
+                        "collection": {
+                            "$ast": { "type": "RangeExpression", "codeRange": {"start": {"row": 59, "column": 14, "index": 1135}, "end": {"row": 59, "column": 27, "index": 1148}, "codeIndex": -1}},
+                            "begin": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 59, "column": 21, "index": 1142}, "end": {"row": 59, "column": 22, "index": 1143}, "codeIndex": -1}},
+                                "name": { "value": "lo", "codeRange": {"start": {"row": 59, "column": 21, "index": 1142}, "end": {"row": 59, "column": 22, "index": 1143}, "codeIndex": -1}}
+                            },
+                            "beginBoundary": "Inclusive",
+                            "end": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 59, "column": 25, "index": 1146}, "end": {"row": 59, "column": 26, "index": 1147}, "codeIndex": -1}},
+                                "name": { "value": "hi", "codeRange": {"start": {"row": 59, "column": 25, "index": 1146}, "end": {"row": 59, "column": 26, "index": 1147}, "codeIndex": -1}}
+                            },
+                            "endBoundary": "Exclusive"
+                        },
+                        "element": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 59, "column": 8, "index": 1129}, "end": {"row": 59, "column": 9, "index": 1130}, "codeIndex": -1}},
+                            "name": { "value": "lo", "codeRange": {"start": {"row": 59, "column": 8, "index": 1129}, "end": {"row": 59, "column": 9, "index": 1130}, "codeIndex": -1}}
+                        },
+                        "test": "In"
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 59, "column": 2, "index": 1123}, "end": {"row": 59, "column": 6, "index": 1127}, "codeIndex": -1}},
+                        "name": { "value": "Check", "codeRange": {"start": {"row": 59, "column": 2, "index": 1123}, "end": {"row": 59, "column": 6, "index": 1127}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 60, "column": 2, "index": 1155}, "end": {"row": 60, "column": 33, "index": 1186}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 60, "column": 2, "index": 1155}, "end": {"row": 60, "column": 32, "index": 1185}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "SetTestingExpression", "codeRange": {"start": {"row": 60, "column": 8, "index": 1161}, "end": {"row": 60, "column": 31, "index": 1184}, "codeIndex": -1}},
+                        "collection": {
+                            "$ast": { "type": "RangeExpression", "codeRange": {"start": {"row": 60, "column": 18, "index": 1171}, "end": {"row": 60, "column": 31, "index": 1184}, "codeIndex": -1}},
+                            "begin": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 60, "column": 25, "index": 1178}, "end": {"row": 60, "column": 26, "index": 1179}, "codeIndex": -1}},
+                                "name": { "value": "lo", "codeRange": {"start": {"row": 60, "column": 25, "index": 1178}, "end": {"row": 60, "column": 26, "index": 1179}, "codeIndex": -1}}
+                            },
+                            "beginBoundary": "Inclusive",
+                            "end": {
+                                "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 60, "column": 29, "index": 1182}, "end": {"row": 60, "column": 30, "index": 1183}, "codeIndex": -1}},
+                                "name": { "value": "hi", "codeRange": {"start": {"row": 60, "column": 29, "index": 1182}, "end": {"row": 60, "column": 30, "index": 1183}, "codeIndex": -1}}
+                            },
+                            "endBoundary": "Exclusive"
+                        },
+                        "element": {
+                            "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 60, "column": 8, "index": 1161}, "end": {"row": 60, "column": 9, "index": 1162}, "codeIndex": -1}},
+                            "name": { "value": "hi", "codeRange": {"start": {"row": 60, "column": 8, "index": 1161}, "end": {"row": 60, "column": 9, "index": 1162}, "codeIndex": -1}}
+                        },
+                        "test": "NotIn"
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 60, "column": 2, "index": 1155}, "end": {"row": 60, "column": 6, "index": 1159}, "codeIndex": -1}},
+                        "name": { "value": "Check", "codeRange": {"start": {"row": 60, "column": 2, "index": 1155}, "end": {"row": 60, "column": 6, "index": 1159}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 61, "column": 2, "index": 1191}, "end": {"row": 61, "column": 24, "index": 1213}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 61, "column": 2, "index": 1191}, "end": {"row": 61, "column": 23, "index": 1212}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "LiteralExpression", "codeRange": {"start": {"row": 61, "column": 19, "index": 1208}, "end": {"row": 61, "column": 22, "index": 1211}, "codeIndex": -1}},
+                        "value": "True"
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 61, "column": 2, "index": 1191}, "end": {"row": 61, "column": 17, "index": 1206}, "codeIndex": -1}},
+                        "name": { "value": "CheckConditional", "codeRange": {"start": {"row": 61, "column": 2, "index": 1191}, "end": {"row": 61, "column": 17, "index": 1206}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ExpressionStatement", "codeRange": {"start": {"row": 62, "column": 2, "index": 1218}, "end": {"row": 62, "column": 25, "index": 1241}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "CallExpression", "codeRange": {"start": {"row": 62, "column": 2, "index": 1218}, "end": {"row": 62, "column": 24, "index": 1240}, "codeIndex": -1}},
+                    "arguments": [{
+                        "$ast": { "type": "LiteralExpression", "codeRange": {"start": {"row": 62, "column": 19, "index": 1235}, "end": {"row": 62, "column": 23, "index": 1239}, "codeIndex": -1}},
+                        "value": "False"
+                    }],
+                    "function": {
+                        "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 62, "column": 2, "index": 1218}, "end": {"row": 62, "column": 17, "index": 1233}, "codeIndex": -1}},
+                        "name": { "value": "CheckConditional", "codeRange": {"start": {"row": 62, "column": 2, "index": 1218}, "end": {"row": 62, "column": 17, "index": 1233}, "codeIndex": -1}}
+                    }
+                }
+            }, {
+                "$ast": { "type": "ReturnStatement", "codeRange": {"start": {"row": 63, "column": 2, "index": 1246}, "end": {"row": 63, "column": 15, "index": 1259}, "codeIndex": -1}},
+                "expression": {
+                    "$ast": { "type": "ReferenceExpression", "codeRange": {"start": {"row": 63, "column": 9, "index": 1253}, "end": {"row": 63, "column": 14, "index": 1258}, "codeIndex": -1}},
+                    "name": { "value": "checks", "codeRange": {"start": {"row": 63, "column": 9, "index": 1253}, "end": {"row": 63, "column": 14, "index": 1258}, "codeIndex": -1}}
+                }
+            }]
+        }
+    }],
+    "moduleType": "Module",
+    "name": { "value": "test", "codeRange": {"start": {"row": 0, "column": 7, "index": 7}, "end": {"row": 0, "column": 10, "index": 10}, "codeIndex": -1}},
+    "paths": [{
+        "$ast": { "type": "ModuleUsingPath", "codeRange": {"start": {"row": 1, "column": 0, "index": 14}, "end": {"row": 1, "column": 15, "index": 29}, "codeIndex": -1}},
+        "items": [{
+            "$ast": { "type": "ModuleUsingItem", "codeRange": {"start": {"row": 1, "column": 6, "index": 20}, "end": {"row": 1, "column": 11, "index": 25}, "codeIndex": -1}},
+            "fragments": [{
+                "$ast": { "type": "ModuleUsingNameFragment", "codeRange": {"start": {"row": 1, "column": 6, "index": 20}, "end": {"row": 1, "column": 11, "index": 25}, "codeIndex": -1}},
+                "name": { "value": "system", "codeRange": {"start": {"row": 1, "column": 6, "index": 20}, "end": {"row": 1, "column": 11, "index": 25}, "codeIndex": -1}}
+            }]
+        }, {
+            "$ast": { "type": "ModuleUsingItem", "codeRange": {"start": {"row": 1, "column": 14, "index": 28}, "end": {"row": 1, "column": 14, "index": 28}, "codeIndex": -1}},
+            "fragments": [{
+                "$ast": { "type": "ModuleUsingWildCardFragment", "codeRange": {"start": {"row": 1, "column": 14, "index": 28}, "end": {"row": 1, "column": 14, "index": 28}, "codeIndex": -1}}
+            }]
+        }]
+    }]
+}

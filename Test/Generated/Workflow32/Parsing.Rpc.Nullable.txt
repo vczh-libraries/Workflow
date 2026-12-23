@@ -95,8 +95,8 @@ func serviceMain(lc : IRpcLifecycle*) : (void)
     {
         override func Print(value : string?, v : RpcNullable::IValue^) : (string)
         {
-            var nullableText = value is null ? "null" : (cast (string) value);
-            var valueText = v is null ? "null" : v.Value;
+            var nullableText = (value is null ? "null" : (cast (string) value));
+            var valueText = (v is null ? "null" : v.Value);
             return (((("[" & nullableText) & "][") & valueText) & "]");
         }
     };

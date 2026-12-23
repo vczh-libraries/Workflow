@@ -98,7 +98,7 @@ func main() : (string)
     subscription.Open();
     attach(subscription.ValueChanged, func (value : object) : (void)
     {
-        (log = (((log & "[") & value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value)) & "]"));
+        (log = (((log & "[") & (value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value))) & "]"));
     });
     (provider.Value = 1 of (variant<int, string>));
     (provider.Value = "text" of (variant<int, string>));

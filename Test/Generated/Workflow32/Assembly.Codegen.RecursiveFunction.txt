@@ -34,7 +34,7 @@ Instructions:
 4    :     CompareLiteral: type = I4
 //  (n <= 2)
 5    :     OpLE          
-//  (n <= 2) ? 1 : (Fib((n - 1)) + Fib((n - 2)))
+//  ((n <= 2) ? 1 : (Fib((n - 1)) + Fib((n - 2))))
 6    :     JumpIf        : label = 17
 //  n
 7    :     LoadLocalVar  : var = 0(n)
@@ -54,11 +54,11 @@ Instructions:
 14   :     Invoke        : func = 0(Fib), stackPatternCount = 1
 //  (Fib((n - 1)) + Fib((n - 2)))
 15   :     OpAdd         : type = I4
-//  (n <= 2) ? 1 : (Fib((n - 1)) + Fib((n - 2)))
+//  ((n <= 2) ? 1 : (Fib((n - 1)) + Fib((n - 2))))
 16   :     Jump          : label = 18
 //  1
 17   :     LoadValue     : value = <I4, 1>
-//  return (n <= 2) ? 1 : (Fib((n - 1)) + Fib((n - 2)));
+//  return ((n <= 2) ? 1 : (Fib((n - 1)) + Fib((n - 2))));
 18   :     Return        
 //  func Fib(n : int) : (int)
 19   :     LoadValue     : value = <null>

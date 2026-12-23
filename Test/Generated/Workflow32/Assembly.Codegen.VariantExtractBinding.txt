@@ -414,13 +414,13 @@ Instructions:
 164  :     LoadLocalVar  : var = 0(value)
 //  value is (int)
 165  :     TestType      : flag = BoxedValue, typeDescriptor = system::Int32
-//  value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value)
+//  (value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value))
 166  :     JumpIf        : label = 170
 //  value
 167  :     LoadLocalVar  : var = 0(value)
 //  value
 168  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value)
+//  (value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value))
 169  :     Jump          : label = 173
 //  value
 170  :     LoadLocalVar  : var = 0(value)
@@ -428,17 +428,17 @@ Instructions:
 171  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::Int32
 //  (cast (int) value)
 172  :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  ((log & "[") & value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value))
+//  ((log & "[") & (value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value)))
 173  :     OpConcat      
 //  "]"
 174  :     LoadValue     : value = <String, ]>
-//  (((log & "[") & value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value)) & "]")
+//  (((log & "[") & (value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value))) & "]")
 175  :     OpConcat      
-//  (log = (((log & "[") & value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value)) & "]"))
+//  (log = (((log & "[") & (value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value))) & "]"))
 176  :     Duplicate     : stackPatternCount = 0
-//  (log = (((log & "[") & value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value)) & "]"))
+//  (log = (((log & "[") & (value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value))) & "]"))
 177  :     StoreGlobalVar: var = 0(log)
-//  (log = (((log & "[") & value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value)) & "]"));
+//  (log = (((log & "[") & (value is (int) ? (cast (string) (cast (int) value)) : (cast (string) value))) & "]"));
 178  :     Pop           
 //  func (value : object) : (void)
 179  :     LoadValue     : value = <null>

@@ -51,7 +51,7 @@ Instructions:
 12   :     LoadValue     : value = <null>
 //  nullable is null
 13   :     CompareReference
-//  nullable is null ? "null" : nullable.value
+//  (nullable is null ? "null" : nullable.value)
 14   :     JumpIf        : label = 19
 //  nullable
 15   :     LoadLocalVar  : var = 1(nullable)
@@ -59,11 +59,11 @@ Instructions:
 16   :     GetProperty   : propertyInfo = value<BoxedIntValue>
 //  nullable.value
 17   :     ConvertToType : flag = BoxedValue, typeDescriptor = system::String
-//  nullable is null ? "null" : nullable.value
+//  (nullable is null ? "null" : nullable.value)
 18   :     Jump          : label = 20
 //  "null"
 19   :     LoadValue     : value = <String, null>
-//  return nullable is null ? "null" : nullable.value;
+//  return (nullable is null ? "null" : nullable.value);
 20   :     Return        
 //  func ReadValue(value : object) : (string)
 21   :     LoadValue     : value = <null>
