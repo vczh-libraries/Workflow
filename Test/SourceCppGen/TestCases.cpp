@@ -55,6 +55,7 @@
 #include "LetIn.h"
 #include "ListProcessing.h"
 #include "MapProcessing.h"
+#include "MembershipPrecedence.h"
 #include "MethodClosure.h"
 #include "NamedLambda.h"
 #include "NestedLambdaReflection.h"
@@ -695,6 +696,15 @@ TEST_CASE(L"MapProcessing")
 {
 	WString expected = L"5, 1, 5, 6, 1, 6";
 	WString actual = ::vl_workflow_global::MapProcessing::Instance().main();
+	Console::WriteLine(L"    expected : " + expected);
+	Console::WriteLine(L"    actual   : " + actual);
+	TEST_ASSERT(actual == expected);
+});
+
+TEST_CASE(L"MembershipPrecedence")
+{
+	WString expected = L"14";
+	WString actual = ::vl_workflow_global::MembershipPrecedence::Instance().main();
 	Console::WriteLine(L"    expected : " + expected);
 	Console::WriteLine(L"    actual   : " + actual);
 	TEST_ASSERT(actual == expected);
