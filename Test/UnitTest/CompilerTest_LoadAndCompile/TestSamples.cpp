@@ -347,31 +347,37 @@ TEST_FILE
 		}
 	});
 
-	TEST_CATEGORY(L"Class and interface base lists")
+	TEST_CATEGORY(L"Base types and constructor initializers")
 	{
-		Pair<WString, vint> valid[] =
+		auto checkLists = [](const WString& prefix, const WString& first, const WString& second, auto verify)
 		{
-			{ L"{}", 0 },
-			{ L": B {}", 1 },
-			{ L": B, C {}", 2 },
-		};
-		for (WString prefix : { L"class A ", L"interface A ", L"interface A* " })
-		{
-			for (auto [suffix, count] : valid)
+			Pair<WString, vint> cases[] =
 			{
-				auto input = prefix + suffix;
+				{ L"{}", 0 },
+				{ L": " + first + L" {}", 1 },
+				{ L": " + first + L", " + second + L" {}", 2 },
+				{ L": {}", -1 },
+				{ L": , " + first + L" {}", -1 },
+				{ L": " + first + L", {}", -1 },
+				{ L": " + first + L",, " + second + L" {}", -1 },
+				{ L": " + first + L"; " + second + L" {}", -1 },
+			};
+			for (auto [suffix, count] : cases)
+			{
+				auto input = prefix + L" " + suffix;
 				TEST_CASE(input)
 				{
-					auto declaration = ParseSyntaxSample(input, ParseDeclaration);
-					auto classDecl = declaration.Cast<WfClassDeclaration>();
-					TEST_ASSERT(classDecl && classDecl->name.value == L"A" && classDecl->baseTypes.Count() == count);
-					for (auto [base, index] : indexed(classDecl->baseTypes))
+					auto moduleInput = L"module M; " + input;
+					if (count == -1)
 					{
-						auto reference = base.Cast<WfReferenceType>();
-						TEST_ASSERT(reference && reference->name.value == (index == 0 ? L"B" : L"C"));
+						ParseSyntaxSample(input, ParseDeclaration, false);
+						ParseSyntaxSample(moduleInput, ParseModule, false);
+						return;
 					}
 
-					auto module = ParseSyntaxSample(L"module M; " + input, ParseModule);
+					auto declaration = ParseSyntaxSample(input, ParseDeclaration);
+					verify(declaration, count);
+					auto module = ParseSyntaxSample(moduleInput, ParseModule);
 					TEST_ASSERT(module->declarations.Count() == 1);
 					auto tree = CompactAst(declaration);
 					TEST_ASSERT(CompactAst(module->declarations[0]) == tree);
@@ -382,15 +388,41 @@ TEST_FILE
 					TEST_ASSERT(CompactAst(ParseSyntaxSample(printedModule, ParseModule)) == moduleTree);
 				});
 			}
-			for (auto suffix : { L": {}", L": , B {}", L": B, {}", L": B,, C {}", L": B; C {}" })
+		};
+		auto checkBase = [](Ptr<WfType> type, vint index)
+		{
+			auto reference = type.Cast<WfReferenceType>();
+			TEST_ASSERT(reference && reference->name.value == (index == 0 ? L"B" : L"C"));
+		};
+		for (auto prefix : { L"class A", L"interface A", L"interface A*" })
+		{
+			checkLists(prefix, L"B", L"C", [&](Ptr<WfDeclaration> declaration, vint count)
 			{
-				auto input = prefix + suffix;
-				TEST_CASE(input)
+				auto classDecl = declaration.Cast<WfClassDeclaration>();
+				TEST_ASSERT(classDecl && classDecl->name.value == L"A" && classDecl->baseTypes.Count() == count);
+				for (auto [base, index] : indexed(classDecl->baseTypes))
 				{
-					ParseSyntaxSample(input, ParseDeclaration, false);
-					ParseSyntaxSample(L"module M; " + input, ParseModule, false);
-				});
-			}
+					checkBase(base, index);
+				}
+			});
+		}
+		Pair<WString, WfConstructorType> constructors[] =
+		{
+			{ L"new ()", WfConstructorType::SharedPtr },
+			{ L"new* ()", WfConstructorType::RawPtr },
+		};
+		for (auto [prefix, kind] : constructors)
+		{
+			checkLists(prefix, L"B()", L"C()", [&](Ptr<WfDeclaration> declaration, vint count)
+			{
+				auto ctor = declaration.Cast<WfConstructorDeclaration>();
+				TEST_ASSERT(ctor && ctor->constructorType == kind && ctor->baseConstructorCalls.Count() == count);
+				for (auto [call, index] : indexed(ctor->baseConstructorCalls))
+				{
+					TEST_ASSERT(call->arguments.Count() == 0);
+					checkBase(call->type, index);
+				}
+			});
 		}
 	});
 
