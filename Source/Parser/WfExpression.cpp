@@ -9,7 +9,7 @@ namespace vl
 		using namespace glr;
 
 /***********************************************************************
-Unescaping Functions
+Escaping and Unescaping Functions
 ***********************************************************************/
 
 		void UnescapeStringInternal(glr::ParsingToken& value, bool formatString)
@@ -56,7 +56,7 @@ Unescaping Functions
 			UnescapeStringInternal(value, false);
 		}
 
-		void EscapeString(const WString& text, ParsingWriter& writer)
+		void EscapeString(const WString& text, stream::TextWriter& writer)
 		{
 			writer.WriteChar(L'\"');
 			const wchar_t* reading = text.Buffer();
@@ -110,6 +110,49 @@ WorkflowUnescapeVisitor
 			WorkflowUnescapeVisitor(List<regex::RegexToken>& _tokens)
 				:tokens(_tokens)
 			{
+			}
+		};
+
+/***********************************************************************
+WorkflowEscapeVisitor
+***********************************************************************/
+
+		class WorkflowEscapeVisitor : public traverse_visitor::AstVisitor
+		{
+		protected:
+			List<Pair<glr::ParsingToken*, WString>>		originals;
+
+			void Escape(glr::ParsingToken& raw, const WString& text, bool formatString)
+			{
+				auto spelling = stream::GenerateToStream([&](stream::StreamWriter& writer)
+				{
+					if (formatString) writer.WriteChar(L'$');
+					EscapeString(text, writer);
+				});
+				if (raw.value != spelling)
+				{
+					originals.Add({ &raw, raw.value });
+					raw.value = spelling;
+				}
+			}
+
+			void Traverse(WfStringExpression* node) override
+			{
+				Escape(node->valueRaw, node->value.value, false);
+			}
+
+			void Traverse(WfFormatExpression* node) override
+			{
+				Escape(node->valueRaw, node->value.value, true);
+			}
+		public:
+			~WorkflowEscapeVisitor()
+			{
+				// ParsingWriter records the original nodes, so restore their source spellings in place.
+				for (auto&& [token, spelling] : originals)
+				{
+					token->value = spelling;
+				}
 			}
 		};
 
@@ -170,6 +213,17 @@ Parsing
 			WorkflowUnescapeVisitor(tokens).InspectInto(ast.Obj());
 			return ast;
 		}
+
+/***********************************************************************
+WfPrintInternal (Forward Declarations)
+***********************************************************************/
+
+		static void WfPrintInternal(Ptr<WfAttribute> node, const WString& indent, glr::ParsingWriter& writer);
+		static void WfPrintInternal(Ptr<WfType> node, const WString& indent, glr::ParsingWriter& writer);
+		static void WfPrintInternal(Ptr<WfExpression> node, const WString& indent, glr::ParsingWriter& writer);
+		static void WfPrintInternal(Ptr<WfStatement> node, const WString& indent, glr::ParsingWriter& writer);
+		static void WfPrintInternal(Ptr<WfDeclaration> node, const WString& indent, glr::ParsingWriter& writer);
+		static void WfPrintInternal(Ptr<WfModule> node, const WString& indent, glr::ParsingWriter& writer);
 
 /***********************************************************************
 Print (Type)
@@ -244,7 +298,7 @@ Print (Type)
 			void Visit(WfRawPointerType* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->element, indent, writer);
+				WfPrintInternal(node->element, indent, writer);
 				writer.WriteString(L"*");
 				writer.AfterPrint(node);
 			}
@@ -252,7 +306,7 @@ Print (Type)
 			void Visit(WfSharedPointerType* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->element, indent, writer);
+				WfPrintInternal(node->element, indent, writer);
 				writer.WriteString(L"^");
 				writer.AfterPrint(node);
 			}
@@ -260,7 +314,7 @@ Print (Type)
 			void Visit(WfNullableType* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->element, indent, writer);
+				WfPrintInternal(node->element, indent, writer);
 				writer.WriteString(L"?");
 				writer.AfterPrint(node);
 			}
@@ -268,7 +322,7 @@ Print (Type)
 			void Visit(WfEnumerableType* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->element, indent, writer);
+				WfPrintInternal(node->element, indent, writer);
 				writer.WriteString(L"{}");
 				writer.AfterPrint(node);
 			}
@@ -286,11 +340,11 @@ Print (Type)
 				default:
 					CHECK_FAIL(L"Internal error: Unknown value.");
 				}
-				WfPrint(node->value, indent, writer);
+				WfPrintInternal(node->value, indent, writer);
 				writer.WriteString(L"[");
 				if (node->key)
 				{
-					WfPrint(node->key, indent, writer);
+					WfPrintInternal(node->key, indent, writer);
 				}
 				writer.WriteString(L"]");
 				writer.AfterPrint(node);
@@ -300,7 +354,7 @@ Print (Type)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"observe ");
-				WfPrint(node->element, indent, writer);
+				WfPrintInternal(node->element, indent, writer);
 				writer.WriteString(L"[]");
 				writer.AfterPrint(node);
 			}
@@ -316,12 +370,12 @@ Print (Type)
 					{
 						writer.WriteString(L", ");
 					}
-					WfPrint(type, indent, writer);
+					WfPrintInternal(type, indent, writer);
 				}
 				writer.WriteString(L")");
 
 				writer.WriteString(L" : (");
-				WfPrint(node->result, indent, writer);
+				WfPrintInternal(node->result, indent, writer);
 				writer.WriteString(L"))");
 				writer.AfterPrint(node);
 			}
@@ -333,7 +387,7 @@ Print (Type)
 				for (vint i = 0; i < node->arguments.Count(); i++)
 				{
 					if (i > 0) writer.WriteString(L", ");
-					WfPrint(node->arguments[i], indent, writer);
+					WfPrintInternal(node->arguments[i], indent, writer);
 				}
 				writer.WriteString(L">");
 				writer.AfterPrint(node);
@@ -342,7 +396,7 @@ Print (Type)
 			void Visit(WfChildType* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->parent, indent, writer);
+				WfPrintInternal(node->parent, indent, writer);
 				writer.WriteString(L"::");
 				writer.WriteString(node->name.value);
 				writer.AfterPrint(node);
@@ -401,7 +455,7 @@ Print (Expression)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"[");
-				WfPrint(node->body, indent, writer);
+				WfPrintInternal(node->body, indent, writer);
 				writer.WriteString(L"]");
 				writer.AfterPrint(node);
 			}
@@ -409,7 +463,7 @@ Print (Expression)
 			void Visit(WfMemberExpression* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->parent, indent, writer);
+				WfPrintInternal(node->parent, indent, writer);
 				writer.WriteString(L".");
 				writer.WriteString(node->name.value);
 				writer.AfterPrint(node);
@@ -418,7 +472,7 @@ Print (Expression)
 			void Visit(WfChildExpression* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->parent, indent, writer);
+				WfPrintInternal(node->parent, indent, writer);
 				writer.WriteString(L"::");
 				writer.WriteString(node->name.value);
 				writer.AfterPrint(node);
@@ -461,7 +515,7 @@ Print (Expression)
 			void Visit(WfStringExpression* node)override
 			{
 				writer.BeforePrint(node);
-				EscapeString(node->value.value, writer);
+				writer.WriteString(node->valueRaw.value);
 				writer.AfterPrint(node);
 			}
 
@@ -486,7 +540,7 @@ Print (Expression)
 				default:
 					CHECK_FAIL(L"Internal error: Unknown value.");
 				}
-				WfPrint(node->operand, indent, writer);
+				WfPrintInternal(node->operand, indent, writer);
 				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
@@ -496,15 +550,15 @@ Print (Expression)
 				writer.BeforePrint(node);
 				if (node->op == WfBinaryOperator::Index)
 				{
-					WfPrint(node->first, indent, writer);
+					WfPrintInternal(node->first, indent, writer);
 					writer.WriteString(L"[");
-					WfPrint(node->second, indent, writer);
+					WfPrintInternal(node->second, indent, writer);
 					writer.WriteString(L"]");
 				}
 				else
 				{
 					writer.WriteString(L"(");
-					WfPrint(node->first, indent, writer);
+					WfPrintInternal(node->first, indent, writer);
 					switch (node->op)
 					{
 					case WfBinaryOperator::Assign:
@@ -573,7 +627,7 @@ Print (Expression)
 					default:
 						CHECK_FAIL(L"Internal error: Unknown value.");
 					}
-					WfPrint(node->second, indent, writer);
+					WfPrintInternal(node->second, indent, writer);
 					writer.WriteString(L")");
 				}
 				writer.AfterPrint(node);
@@ -592,11 +646,11 @@ Print (Expression)
 					writer.BeforePrint(var.Obj());
 					writer.WriteString(var->name.value);
 					writer.WriteString(L" = ");
-					WfPrint(var->value, indent, writer);
+					WfPrintInternal(var->value, indent, writer);
 					writer.AfterPrint(var.Obj());
 				}
 				writer.WriteString(L" in (");
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
@@ -604,11 +658,11 @@ Print (Expression)
 			void Visit(WfIfExpression* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->condition, indent, writer);
+				WfPrintInternal(node->condition, indent, writer);
 				writer.WriteString(L" ? ");
-				WfPrint(node->trueBranch, indent, writer);
+				WfPrintInternal(node->trueBranch, indent, writer);
 				writer.WriteString(L" : ");
-				WfPrint(node->falseBranch, indent, writer);
+				WfPrintInternal(node->falseBranch, indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -627,9 +681,9 @@ Print (Expression)
 				default:
 					CHECK_FAIL(L"Internal error: Unknown value.");
 				}
-				WfPrint(node->begin, indent, writer);
+				WfPrintInternal(node->begin, indent, writer);
 				writer.WriteString(L", ");
-				WfPrint(node->end, indent, writer);
+				WfPrintInternal(node->end, indent, writer);
 				switch (node->beginBoundary)
 				{
 				case WfRangeBoundary::Exclusive:
@@ -647,7 +701,7 @@ Print (Expression)
 			void Visit(WfSetTestingExpression* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->element, indent, writer);
+				WfPrintInternal(node->element, indent, writer);
 				switch (node->test)
 				{
 				case WfSetTesting::In:
@@ -659,7 +713,7 @@ Print (Expression)
 				default:
 					CHECK_FAIL(L"Internal error: Unknown value.");
 				}
-				WfPrint(node->collection, indent, writer);
+				WfPrintInternal(node->collection, indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -673,11 +727,11 @@ Print (Expression)
 					{
 						writer.WriteString(L" ");
 					}
-					WfPrint(argument->key, indent, writer);
+					WfPrintInternal(argument->key, indent, writer);
 					if (argument->value)
 					{
 						writer.WriteString(L" : ");
-						WfPrint(argument->value, indent, writer);
+						WfPrintInternal(argument->value, indent, writer);
 					}
 					writer.WriteString(L";");
 				}
@@ -688,9 +742,9 @@ Print (Expression)
 			void Visit(WfInferExpression* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				writer.WriteString(L" of (");
-				WfPrint(node->type, indent, writer);
+				WfPrintInternal(node->type, indent, writer);
 				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
@@ -702,16 +756,16 @@ Print (Expression)
 				{
 				case WfTypeCastingStrategy::Strong:
 					writer.WriteString(L"(cast (");
-					WfPrint(node->type, indent, writer);
+					WfPrintInternal(node->type, indent, writer);
 					writer.WriteString(L") ");
-					WfPrint(node->expression, indent, writer);
+					WfPrintInternal(node->expression, indent, writer);
 					writer.WriteString(L")");
 					break;
 				case WfTypeCastingStrategy::Weak:
 					writer.WriteString(L"(");
-					WfPrint(node->expression, indent, writer);
+					WfPrintInternal(node->expression, indent, writer);
 					writer.WriteString(L" as (");
-					WfPrint(node->type, indent, writer);
+					WfPrintInternal(node->type, indent, writer);
 					writer.WriteString(L"))");
 					break;
 				default:
@@ -723,17 +777,17 @@ Print (Expression)
 			void Visit(WfTypeTestingExpression* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				switch (node->test)
 				{
 				case WfTypeTesting::IsType:
 					writer.WriteString(L" is (");
-					WfPrint(node->type, indent, writer);
+					WfPrintInternal(node->type, indent, writer);
 					writer.WriteString(L")");
 					break;
 				case WfTypeTesting::IsNotType:
 					writer.WriteString(L" is not (");
-					WfPrint(node->type, indent, writer);
+					WfPrintInternal(node->type, indent, writer);
 					writer.WriteString(L")");
 					break;
 				case WfTypeTesting::IsNull:
@@ -752,7 +806,7 @@ Print (Expression)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"typeof(");
-				WfPrint(node->type, indent, writer);
+				WfPrintInternal(node->type, indent, writer);
 				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
@@ -761,7 +815,7 @@ Print (Expression)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"type(");
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
@@ -770,9 +824,9 @@ Print (Expression)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"attach(");
-				WfPrint(node->event, indent, writer);
+				WfPrintInternal(node->event, indent, writer);
 				writer.WriteString(L", ");
-				WfPrint(node->function, indent, writer);
+				WfPrintInternal(node->function, indent, writer);
 				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
@@ -781,9 +835,9 @@ Print (Expression)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"detach(");
-				WfPrint(node->event, indent, writer);
+				WfPrintInternal(node->event, indent, writer);
 				writer.WriteString(L", ");
-				WfPrint(node->handler, indent, writer);
+				WfPrintInternal(node->handler, indent, writer);
 				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
@@ -791,7 +845,7 @@ Print (Expression)
 			void Visit(WfObserveExpression* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->parent, indent, writer);
+				WfPrintInternal(node->parent, indent, writer);
 				writer.WriteString(L".observe");
 				switch (node->observeType)
 				{
@@ -805,7 +859,7 @@ Print (Expression)
 					CHECK_FAIL(L"Internal error: Unknown value.");
 				}
 				writer.WriteString(L"(");
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				if (node->events.Count() > 0)
 				{
 					writer.WriteString(L" on ");
@@ -815,7 +869,7 @@ Print (Expression)
 						{
 							writer.WriteString(L", ");
 						}
-						WfPrint(argument, indent, writer);
+						WfPrintInternal(argument, indent, writer);
 					}
 				}
 				writer.WriteString(L")");
@@ -825,7 +879,7 @@ Print (Expression)
 			void Visit(WfCallExpression* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->function, indent, writer);
+				WfPrintInternal(node->function, indent, writer);
 				writer.WriteString(L"(");
 				for (auto [argument, index] : indexed(node->arguments))
 				{
@@ -833,7 +887,7 @@ Print (Expression)
 					{
 						writer.WriteString(L", ");
 					}
-					WfPrint(argument, indent, writer);
+					WfPrintInternal(argument, indent, writer);
 				}
 				writer.WriteString(L")");
 				writer.AfterPrint(node);
@@ -842,7 +896,7 @@ Print (Expression)
 			void Visit(WfFunctionExpression* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(Ptr<WfDeclaration>(node->function), indent, writer);
+				WfPrintInternal(Ptr<WfDeclaration>(node->function), indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -850,7 +904,7 @@ Print (Expression)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"new (");
-				WfPrint(node->type, indent, writer);
+				WfPrintInternal(node->type, indent, writer);
 				writer.WriteString(L")");
 
 				writer.WriteString(L"(");
@@ -860,7 +914,7 @@ Print (Expression)
 					{
 						writer.WriteString(L", ");
 					}
-					WfPrint(argument, indent, writer);
+					WfPrintInternal(argument, indent, writer);
 				}
 				writer.WriteString(L")");
 
@@ -871,7 +925,7 @@ Print (Expression)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"new (");
-				WfPrint(node->type, indent, writer);
+				WfPrintInternal(node->type, indent, writer);
 				writer.WriteString(L")");
 
 				writer.WriteLine(L"");
@@ -885,7 +939,7 @@ Print (Expression)
 					}
 
 					writer.WriteString(indent + L"    ");
-					WfPrint(decl, indent + L"    ", writer);
+					WfPrintInternal(decl, indent + L"    ", writer);
 					writer.WriteLine(L"");
 				}
 				writer.WriteString(indent);
@@ -899,7 +953,7 @@ Print (Expression)
 				if (node->expandedExpression)
 				{
 					writer.BeforePrint(node);
-					WfPrint(node->expandedExpression, indent, writer);
+					WfPrintInternal(node->expandedExpression, indent, writer);
 					writer.AfterPrint(node);
 				}
 				else
@@ -911,8 +965,7 @@ Print (Expression)
 			void Visit(WfFormatExpression* node)override
 			{
 				writer.BeforePrint(node);
-				writer.WriteString(L"$");
-				EscapeString(node->value.value, writer);
+				writer.WriteString(node->valueRaw.value);
 				writer.AfterPrint(node);
 			}
 
@@ -921,7 +974,7 @@ Print (Expression)
 				if (node->expandedExpression)
 				{
 					writer.BeforePrint(node);
-					WfPrint(node->expandedExpression, indent, writer);
+					WfPrintInternal(node->expandedExpression, indent, writer);
 					writer.AfterPrint(node);
 				}
 				else
@@ -934,7 +987,7 @@ Print (Expression)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"bind(");
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
@@ -953,7 +1006,7 @@ Print (Expression)
 					writer.WriteLine(L")");
 				}
 				writer.WriteString(indent);
-				WfPrint(node->statement, indent, writer);
+				WfPrintInternal(node->statement, indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -961,11 +1014,11 @@ Print (Expression)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"new (");
-				WfPrint(node->type, indent, writer);
+				WfPrintInternal(node->type, indent, writer);
 				writer.WriteString(L")");
 
 				writer.WriteString(L"(using ");
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				writer.WriteString(L")");
 				writer.AfterPrint(node);
 			}
@@ -977,12 +1030,12 @@ Print (Expression)
 				{
 				case WfTypeCastingStrategy::Strong:
 					writer.WriteString(L"(cast * ");
-					WfPrint(node->expression, indent, writer);
+					WfPrintInternal(node->expression, indent, writer);
 					writer.WriteString(L")");
 					break;
 				case WfTypeCastingStrategy::Weak:
 					writer.WriteString(L"(");
-					WfPrint(node->expression, indent, writer);
+					WfPrintInternal(node->expression, indent, writer);
 					writer.WriteString(L" as *)");
 					break;
 				default:
@@ -1040,7 +1093,7 @@ Print (Statement)
 				if (node->expression)
 				{
 					writer.WriteString(L"return ");
-					WfPrint(node->expression, indent, writer);
+					WfPrintInternal(node->expression, indent, writer);
 					writer.WriteString(L";");
 				}
 				else
@@ -1054,7 +1107,7 @@ Print (Statement)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"delete ");
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				writer.WriteString(L";");
 				writer.AfterPrint(node);
 			}
@@ -1065,7 +1118,7 @@ Print (Statement)
 				if (node->expression)
 				{
 					writer.WriteString(L"raise ");
-					WfPrint(node->expression, indent, writer);
+					WfPrintInternal(node->expression, indent, writer);
 					writer.WriteString(L";");
 				}
 				else
@@ -1084,14 +1137,14 @@ Print (Statement)
 					writer.WriteString(L"var ");
 					writer.WriteString(node->name.value);
 					writer.WriteString(L" : ");
-					WfPrint(node->type, indent, writer);
+					WfPrintInternal(node->type, indent, writer);
 					writer.WriteString(L" = ");
 				}
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				writer.WriteLine(L")");
 
 				writer.WriteString(indent);
-				WfPrint(node->trueBranch, indent, writer);
+				WfPrintInternal(node->trueBranch, indent, writer);
 				if (node->falseBranch)
 				{
 					writer.WriteLine(L"");
@@ -1099,13 +1152,13 @@ Print (Statement)
 					if (node->falseBranch.Cast<WfIfStatement>())
 					{
 						writer.WriteString(L"else ");
-						WfPrint(node->falseBranch, indent, writer);
+						WfPrintInternal(node->falseBranch, indent, writer);
 					}
 					else
 					{
 						writer.WriteLine(L"else");
 						writer.WriteString(indent);
-						WfPrint(node->falseBranch, indent, writer);
+						WfPrintInternal(node->falseBranch, indent, writer);
 					}
 				}
 				writer.AfterPrint(node);
@@ -1115,10 +1168,10 @@ Print (Statement)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"while (");
-				WfPrint(node->condition, indent, writer);
+				WfPrintInternal(node->condition, indent, writer);
 				writer.WriteLine(L")");
 				writer.WriteString(indent);
-				WfPrint(node->statement, indent, writer);
+				WfPrintInternal(node->statement, indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -1127,7 +1180,7 @@ Print (Statement)
 				writer.BeforePrint(node);
 				writer.WriteLine(L"try");
 				writer.WriteString(indent);
-				WfPrint(node->protectedStatement, indent, writer);
+				WfPrintInternal(node->protectedStatement, indent, writer);
 
 				if (node->catchStatement)
 				{
@@ -1137,7 +1190,7 @@ Print (Statement)
 					writer.WriteString(node->name.value);
 					writer.WriteLine(L")");
 					writer.WriteString(indent);
-					WfPrint(node->catchStatement, indent, writer);
+					WfPrintInternal(node->catchStatement, indent, writer);
 				}
 
 				if (node->finallyStatement)
@@ -1146,7 +1199,7 @@ Print (Statement)
 					writer.WriteString(indent);
 					writer.WriteLine(L"finally");
 					writer.WriteString(indent);
-					WfPrint(node->finallyStatement, indent, writer);
+					WfPrintInternal(node->finallyStatement, indent, writer);
 				}
 				writer.AfterPrint(node);
 			}
@@ -1158,7 +1211,7 @@ Print (Statement)
 				for (auto statement : node->statements)
 				{
 					writer.WriteString(indent + L"    ");
-					WfPrint(statement, indent + L"    ", writer);
+					WfPrintInternal(statement, indent + L"    ", writer);
 					writer.WriteLine(L"");
 				}
 
@@ -1185,7 +1238,7 @@ Print (Statement)
 			void Visit(WfExpressionStatement* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				writer.WriteString(L";");
 				writer.AfterPrint(node);
 			}
@@ -1193,7 +1246,7 @@ Print (Statement)
 			void Visit(WfVariableStatement* node)override
 			{
 				writer.BeforePrint(node);
-				WfPrint(Ptr<WfDeclaration>(node->variable), indent, writer);
+				WfPrintInternal(Ptr<WfDeclaration>(node->variable), indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -1202,7 +1255,7 @@ Print (Statement)
 				if (node->expandedStatement)
 				{
 					writer.BeforePrint(node);
-					WfPrint(node->expandedStatement, indent, writer);
+					WfPrintInternal(node->expandedStatement, indent, writer);
 					writer.AfterPrint(node);
 				}
 				else
@@ -1215,7 +1268,7 @@ Print (Statement)
 			{
 				writer.BeforePrint(node);
 				writer.WriteString(L"switch (");
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				writer.WriteLine(L")");
 
 				writer.WriteString(indent);
@@ -1226,10 +1279,10 @@ Print (Statement)
 					writer.BeforePrint(switchCase.Obj());
 					writer.WriteString(indent);
 					writer.WriteString(L"    case ");
-					WfPrint(switchCase->expression, indent, writer);
+					WfPrintInternal(switchCase->expression, indent, writer);
 					writer.WriteLine(L":");
 					writer.WriteString(indent + L"    ");
-					WfPrint(switchCase->statement, indent + L"    ", writer);
+					WfPrintInternal(switchCase->statement, indent + L"    ", writer);
 					writer.AfterPrint(switchCase.Obj());
 					writer.WriteLine(L"");
 				}
@@ -1238,7 +1291,7 @@ Print (Statement)
 					writer.WriteString(indent);
 					writer.WriteLine(L"    default:");
 					writer.WriteString(indent + L"    ");
-					WfPrint(node->defaultBranch, indent + L"    ", writer);
+					WfPrintInternal(node->defaultBranch, indent + L"    ", writer);
 					writer.WriteLine(L"");
 				}
 
@@ -1263,10 +1316,10 @@ Print (Statement)
 				default:
 					CHECK_FAIL(L"Internal error: Unknown value.");
 				}
-				WfPrint(node->collection, indent, writer);
+				WfPrintInternal(node->collection, indent, writer);
 				writer.WriteLine(L")");
 				writer.WriteString(indent);
-				WfPrint(node->statement, indent, writer);
+				WfPrintInternal(node->statement, indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -1282,7 +1335,7 @@ Print (Statement)
 					writer.WriteString(node->name.value);
 					writer.WriteString(L" ");
 				}
-				WfPrint(node->statement, indent, writer);
+				WfPrintInternal(node->statement, indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -1298,7 +1351,7 @@ Print (Statement)
 				{
 					writer.WriteLine(L"$pause");
 					writer.WriteString(indent);
-					WfPrint(node->statement, indent, writer);
+					WfPrintInternal(node->statement, indent, writer);
 				}
 				else
 				{
@@ -1320,7 +1373,7 @@ Print (Statement)
 				for (auto [argument, index] : indexed(node->arguments))
 				{
 					writer.WriteString(index == 0 ? L" " : L", ");
-					WfPrint(argument, indent, writer);
+					WfPrintInternal(argument, indent, writer);
 				}
 				writer.WriteString(L";");
 			}
@@ -1374,7 +1427,7 @@ Print (Statement)
 					}
 					writer.WriteLine(L"):");
 					writer.WriteString(indent + L"    ");
-					WfPrint(switchCase->statement, indent + L"    ", writer);
+					WfPrintInternal(switchCase->statement, indent + L"    ", writer);
 					writer.AfterPrint(switchCase.Obj());
 					writer.WriteLine(L"");
 				}
@@ -1404,7 +1457,7 @@ Print (Statement)
 				for (auto [argument, index] : indexed(node->arguments))
 				{
 					if (index != 0) writer.WriteString(L", ");
-					WfPrint(argument, indent, writer);
+					WfPrintInternal(argument, indent, writer);
 				}
 				writer.WriteString(L");");
 				writer.AfterPrint(node);
@@ -1443,7 +1496,7 @@ Print (Declaration)
 						writer.WriteLine(L"");
 					}
 					writer.WriteString(indent + L"    ");
-					WfPrint(decl, indent + L"    ", writer);
+					WfPrintInternal(decl, indent + L"    ", writer);
 					writer.WriteLine(L"");
 				}
 				writer.WriteString(indent);
@@ -1490,25 +1543,25 @@ Print (Declaration)
 					writer.BeforePrint(argument.Obj());
 					for (auto attribute : argument->attributes)
 					{
-						WfPrint(attribute, indent, writer);
+						WfPrintInternal(attribute, indent, writer);
 						writer.WriteString(L" ");
 					}
 					writer.WriteString(argument->name.value);
 					writer.WriteString(L" : ");
-					WfPrint(argument->type, indent, writer);
+					WfPrintInternal(argument->type, indent, writer);
 					writer.AfterPrint(argument.Obj());
 				}
 				writer.WriteString(L")");
 
 				writer.WriteString(L" : (");
-				WfPrint(node->returnType, indent, writer);
+				WfPrintInternal(node->returnType, indent, writer);
 				writer.WriteString(L")");
 				if (node->statement)
 				{
 					writer.WriteLine(L"");
 
 					writer.WriteString(indent);
-					WfPrint(node->statement, indent, writer);
+					WfPrintInternal(node->statement, indent, writer);
 				}
 				else
 				{
@@ -1525,10 +1578,10 @@ Print (Declaration)
 				if (node->type)
 				{
 					writer.WriteString(L" : ");
-					WfPrint(node->type, indent, writer);
+					WfPrintInternal(node->type, indent, writer);
 				}
 				writer.WriteString(L" = ");
-				WfPrint(node->expression, indent, writer);
+				WfPrintInternal(node->expression, indent, writer);
 				writer.WriteString(L";");
 				writer.AfterPrint(node);
 			}
@@ -1545,7 +1598,7 @@ Print (Declaration)
 					{
 						writer.WriteString(L", ");
 					}
-					WfPrint(type, indent, writer);
+					WfPrintInternal(type, indent, writer);
 				}
 				writer.WriteString(L");");
 				writer.AfterPrint(node);
@@ -1557,7 +1610,7 @@ Print (Declaration)
 				writer.WriteString(L"prop ");
 				writer.WriteString(node->name.value);
 				writer.WriteString(L" : ");
-				WfPrint(node->type, indent, writer);
+				WfPrintInternal(node->type, indent, writer);
 				writer.WriteString(L"{");
 				writer.WriteString(node->getter.value);
 				if (node->setter.value != L"")
@@ -1579,7 +1632,7 @@ Print (Declaration)
 				writer.BeforePrint(node);
 				writer.WriteLine(L"static");
 				writer.WriteString(indent);
-				WfPrint(node->statement, indent, writer);
+				WfPrintInternal(node->statement, indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -1608,7 +1661,7 @@ Print (Declaration)
 					writer.BeforePrint(argument.Obj());
 					writer.WriteString(argument->name.value);
 					writer.WriteString(L" : ");
-					WfPrint(argument->type, indent, writer);
+					WfPrintInternal(argument->type, indent, writer);
 					writer.AfterPrint(argument.Obj());
 				}
 				writer.WriteString(L")");
@@ -1625,7 +1678,7 @@ Print (Declaration)
 						writer.WriteString(L",");
 					}
 					writer.BeforePrint(call.Obj());
-					WfPrint(call->type, indent + L"    ", writer);
+					WfPrintInternal(call->type, indent + L"    ", writer);
 					writer.WriteString(L"(");
 					for (auto [argument, argumentIndex] : indexed(call->arguments))
 					{
@@ -1633,7 +1686,7 @@ Print (Declaration)
 						{
 							writer.WriteString(L", ");
 						}
-						WfPrint(argument, indent + L"    ", writer);
+						WfPrintInternal(argument, indent + L"    ", writer);
 					}
 					writer.WriteString(L")");
 					writer.AfterPrint(call.Obj());
@@ -1641,7 +1694,7 @@ Print (Declaration)
 
 				writer.WriteLine(L"");
 				writer.WriteString(indent);
-				WfPrint(node->statement, indent, writer);
+				WfPrintInternal(node->statement, indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -1650,7 +1703,7 @@ Print (Declaration)
 				writer.BeforePrint(node);
 				writer.WriteLine(L"delete");
 				writer.WriteString(indent);
-				WfPrint(node->statement, indent, writer);
+				WfPrintInternal(node->statement, indent, writer);
 				writer.AfterPrint(node);
 			}
 
@@ -1704,7 +1757,7 @@ Print (Declaration)
 					{
 						writer.WriteString(L", ");
 					}
-					WfPrint(type, indent, writer);
+					WfPrintInternal(type, indent, writer);
 				}
 
 				writer.WriteLine(L"");
@@ -1718,7 +1771,7 @@ Print (Declaration)
 					}
 
 					writer.WriteString(indent + L"    ");
-					WfPrint(decl, indent + L"    ", writer);
+					WfPrintInternal(decl, indent + L"    ", writer);
 					writer.WriteLine(L"");
 				}
 
@@ -1750,7 +1803,7 @@ Print (Declaration)
 					for (auto attribute : item->attributes)
 					{
 						writer.WriteString(newIndent);
-						WfPrint(attribute, newIndent, writer);
+						WfPrintInternal(attribute, newIndent, writer);
 						writer.WriteLine(L"");
 					}
 					writer.WriteString(newIndent);
@@ -1793,13 +1846,13 @@ Print (Declaration)
 					for (auto attribute : member->attributes)
 					{
 						writer.WriteString(newIndent);
-						WfPrint(attribute, newIndent, writer);
+						WfPrintInternal(attribute, newIndent, writer);
 						writer.WriteLine(L"");
 					}
 					writer.WriteString(newIndent);
 					writer.WriteString(member->name.value);
 					writer.WriteString(L" : ");
-					WfPrint(member->type, newIndent, writer);
+					WfPrintInternal(member->type, newIndent, writer);
 					writer.WriteLine(L";");
 					writer.AfterPrint(member.Obj());
 				}
@@ -1817,7 +1870,7 @@ Print (Declaration)
 						writer.WriteLine(L"");
 						writer.WriteString(indent);
 					}
-					WfPrint(decl, indent, writer);
+					WfPrintInternal(decl, indent, writer);
 					if (index < decls.Count() - 1)
 					{
 						writer.WriteLine(L"");
@@ -1859,11 +1912,11 @@ Print (Declaration)
 				writer.WriteString(L"prop ");
 				writer.WriteString(node->name.value);
 				writer.WriteString(L" : ");
-				WfPrint(node->type, indent, writer);
+				WfPrintInternal(node->type, indent, writer);
 				if (node->expression)
 				{
 					writer.WriteString(L" = ");
-					WfPrint(node->expression, indent, writer);
+					WfPrintInternal(node->expression, indent, writer);
 				}
 				writer.WriteString(L" {");
 				switch (node->configConst)
@@ -1906,9 +1959,9 @@ Print (Declaration)
 				writer.WriteString(L"$interface ");
 				writer.WriteString(node->name.value);
 				writer.WriteString(L" : ");
-				WfPrint(node->baseType, indent, writer);
+				WfPrintInternal(node->baseType, indent, writer);
 				writer.WriteString(L"<");
-				WfPrint(node->elementType, indent, writer);
+				WfPrintInternal(node->elementType, indent, writer);
 				writer.WriteString(L">;");
 				writer.AfterPrint(node);
 			}
@@ -1950,7 +2003,7 @@ Print (Declaration)
 						writer.BeforePrint(argument.Obj());
 						writer.WriteString(argument->name.value);
 						writer.WriteString(L" : ");
-						WfPrint(argument->type, indent, writer);
+						WfPrintInternal(argument->type, indent, writer);
 						writer.AfterPrint(argument.Obj());
 					}
 					writer.WriteLine(L");");
@@ -1981,12 +2034,12 @@ Print (Declaration)
 						writer.BeforePrint(argument.Obj());
 						writer.WriteString(argument->name.value);
 						writer.WriteString(L" : ");
-						WfPrint(argument->type, indent, writer);
+						WfPrintInternal(argument->type, indent, writer);
 						writer.AfterPrint(argument.Obj());
 					}
 					writer.WriteLine(L")");
 					writer.WriteString(indent + L"    ");
-					WfPrint(state->statement, indent + L"    ", writer);
+					WfPrintInternal(state->statement, indent + L"    ", writer);
 					writer.AfterPrint(state.Obj());
 					writer.WriteLine(L"");
 				}
@@ -1997,10 +2050,10 @@ Print (Declaration)
 		};
 
 /***********************************************************************
-Print (Module)
+WfPrintInternal
 ***********************************************************************/
 
-		void WfPrint(Ptr<WfAttribute> node, const WString& indent, glr::ParsingWriter& writer)
+		static void WfPrintInternal(Ptr<WfAttribute> node, const WString& indent, glr::ParsingWriter& writer)
 		{
 			writer.BeforePrint(node.Obj());
 			writer.WriteString(L"@");
@@ -2010,35 +2063,35 @@ Print (Module)
 			if (node->value)
 			{
 				writer.WriteString(L"(");
-				WfPrint(node->value, indent, writer);
+				WfPrintInternal(node->value, indent, writer);
 				writer.WriteString(L")");
 			}
 			writer.AfterPrint(node.Obj());
 		}
 
-		void WfPrint(Ptr<WfType> node, const WString& indent, glr::ParsingWriter& writer)
+		static void WfPrintInternal(Ptr<WfType> node, const WString& indent, glr::ParsingWriter& writer)
 		{
 			PrintTypeVisitor visitor(indent, writer);
 			node->Accept(&visitor);
 		}
 
-		void WfPrint(Ptr<WfExpression> node, const WString& indent, glr::ParsingWriter& writer)
+		static void WfPrintInternal(Ptr<WfExpression> node, const WString& indent, glr::ParsingWriter& writer)
 		{
 			PrintExpressionVisitor visitor(indent, writer);
 			node->Accept(&visitor);
 		}
 
-		void WfPrint(Ptr<WfStatement> node, const WString& indent, glr::ParsingWriter& writer)
+		static void WfPrintInternal(Ptr<WfStatement> node, const WString& indent, glr::ParsingWriter& writer)
 		{
 			PrintStatementVisitor visitor(indent, writer);
 			node->Accept(&visitor);
 		}
 
-		void WfPrint(Ptr<WfDeclaration> node, const WString& indent, glr::ParsingWriter& writer)
+		static void WfPrintInternal(Ptr<WfDeclaration> node, const WString& indent, glr::ParsingWriter& writer)
 		{
 			for (auto attribute : node->attributes)
 			{
-				WfPrint(attribute, indent, writer);
+				WfPrintInternal(attribute, indent, writer);
 				writer.WriteLine(L"");
 				writer.WriteString(indent);
 			}
@@ -2047,7 +2100,7 @@ Print (Module)
 			node->Accept(&visitor);
 		}
 
-		void WfPrint(Ptr<WfModule> node, const WString& indent, glr::ParsingWriter& writer)
+		static void WfPrintInternal(Ptr<WfModule> node, const WString& indent, glr::ParsingWriter& writer)
 		{
 			writer.WriteString(indent);
 			switch (node->moduleType)
@@ -2091,14 +2144,56 @@ Print (Module)
 			{
 				writer.WriteLine(L"");
 				writer.WriteString(indent);
-				WfPrint(decl, indent, writer);
+				WfPrintInternal(decl, indent, writer);
 				writer.WriteLine(L"");
 			}
 		}
 
 /***********************************************************************
-Print (Module)
+WfPrint
 ***********************************************************************/
+
+		void WfPrint(Ptr<WfAttribute> node, const WString& indent, glr::ParsingWriter& writer)
+		{
+			WorkflowEscapeVisitor escape;
+			escape.InspectInto(node.Obj());
+			WfPrintInternal(node, indent, writer);
+		}
+
+		void WfPrint(Ptr<WfType> node, const WString& indent, glr::ParsingWriter& writer)
+		{
+			WorkflowEscapeVisitor escape;
+			escape.InspectInto(node.Obj());
+			WfPrintInternal(node, indent, writer);
+		}
+
+		void WfPrint(Ptr<WfExpression> node, const WString& indent, glr::ParsingWriter& writer)
+		{
+			WorkflowEscapeVisitor escape;
+			escape.InspectInto(node.Obj());
+			WfPrintInternal(node, indent, writer);
+		}
+
+		void WfPrint(Ptr<WfStatement> node, const WString& indent, glr::ParsingWriter& writer)
+		{
+			WorkflowEscapeVisitor escape;
+			escape.InspectInto(node.Obj());
+			WfPrintInternal(node, indent, writer);
+		}
+
+		void WfPrint(Ptr<WfDeclaration> node, const WString& indent, glr::ParsingWriter& writer)
+		{
+			WorkflowEscapeVisitor escape;
+			escape.InspectInto(node.Obj());
+			WfPrintInternal(node, indent, writer);
+		}
+
+		void WfPrint(Ptr<WfModule> node, const WString& indent, glr::ParsingWriter& writer)
+		{
+			WorkflowEscapeVisitor escape;
+			escape.InspectInto(node.Obj());
+			WfPrintInternal(node, indent, writer);
+		}
 
 		void WfPrint(Ptr<WfAttribute> node, const WString& indent, stream::TextWriter& writer)
 		{
