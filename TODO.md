@@ -2,6 +2,12 @@
 
 ## Known Issues
 
+The [compiler and parser task](TODO_TASK2.md) expands the first three issues into reproduction steps, regression tests and acceptance criteria.
+
+- Unary minus loses the expected numeric type of a literal in `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic_Expression.cpp`.
+  - On x64 Debug, `module M; using system::*; var x : Int8 = -7;` and `var x = (-7) of Int8;` both report A10 (`Int64` to `Int8`). The unary visitor checks the operand without an expected type. The same issue affects `var x : Single = -7.0;` (`Double` to `Single`).
+  - `var x : Int8 = 7;` and `var x = -7 of Int8;` compile. The latter means `-(7 of Int8)`, so `-128 of Int8` reports A13 on `128`. Check the signed value in an `Int8` context so `var x : Int8 = -128;` succeeds and `-129` still fails.
+  - `-7 as Int8` correctly reports A12. The weak cast `as` requires a pointer or nullable value type. Use `of` to test type inference.
 - Ambiguous `in` expressions can cause `vl::workflow::ParseExpression` and `vl::workflow::ParseModule` in `<Workflow repo>/Source/Parser/WfExpression.cpp` to propagate `vl::glr::automaton::TraceException`.
   - Pass either expression below to `ParseExpression` or use it as the initializer in `module M; var x = ...;` for `ParseModule`.
   - `a in b * c + d * e` triggers `Execution range starts past its end.`
