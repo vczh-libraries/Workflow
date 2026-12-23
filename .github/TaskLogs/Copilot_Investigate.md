@@ -128,3 +128,15 @@ In `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic.cpp`, conversion
 All ten binding inputs parsed on both targets. The five forms with observable `a` and the plain, direct and inner-let controls with stable `a` compiled. Both `bind(let X = Y in (F(X.a.b.c)))` and `bind((let X = Y in (F(X.a.b.c))) of int)` with stable `a` produced `F2: Symbol "X" does not exist in the current scope.` The original reference's symbol had a let creator in every case. The printed subscription assigned `<bind-cache>0 = (X.a ?? null of (::Parent^))` in `Open()`. Because only `b` and `c` have events, the first cached parent was `X.a`. No cache for `Y` existed to replace `X`. The next cache correctly read `<bind-cache>0.b`.
 
 The wrapper and opening order match `<GacUI repo>/Source/Compiler/GuiInstanceLoader_PredefinedInstanceBinders.cpp` and `<GacUI repo>/Source/Application/Controls/GuiInstanceRootObject.cpp`. No change outside Workflow is needed.
+
+# PROPOSALS
+
+- No.1 Resolve signed literals before emission and preserve let scope during binding expansion
+
+## No.1 Resolve signed literals before emission and preserve let scope during binding expansion
+
+Resolve a direct numeric operand in the signed or floating context of unary minus. Validate a signed integer using its signed decimal spelling, including the asymmetric endpoint, and normalize integer zero only for deserialization. Keep the parsed magnitude unchanged. Record the actual operand type once and let the ordinary expression resolver record the unary type. Keep the ordinary path for nonliteral operands, casts, inner inference expressions and unsigned operands. For minima, emit the signed value without first converting its magnitude to the resolved signed type. Generate compatible source on both targets and restore the result type after C++ promotion.
+
+During dependency collection associate references with initializers by resolved symbol, limited to lets inside the binding. Preserve existing cache hits and observation order. When copying a receiver outside its declaring let, follow an uncached alias to the initializer. Preserve references to variables retained in the copied let body and ordinary captures from outside the binding. Validate the generated scopes and subscriptions through both backends.
+
+### CODE CHANGE
