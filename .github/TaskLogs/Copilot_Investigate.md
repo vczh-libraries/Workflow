@@ -131,7 +131,7 @@ The wrapper and opening order match `<GacUI repo>/Source/Compiler/GuiInstanceLoa
 
 # PROPOSALS
 
-- No.1 Resolve signed literals before emission and preserve let scope during binding expansion
+- No.1 Resolve signed literals before emission and preserve let scope during binding expansion [CONFIRMED]
 
 ## No.1 Resolve signed literals before emission and preserve let scope during binding expansion
 
@@ -140,3 +140,68 @@ Resolve a direct numeric operand in the signed or floating context of unary minu
 During dependency collection associate references with initializers by resolved symbol, limited to lets inside the binding. Preserve existing cache hits and observation order. When copying a receiver outside its declaring let, follow an uncached alias to the initializer. Preserve references to variables retained in the copied let body and ordinary captures from outside the binding. Validate the generated scopes and subscriptions through both backends.
 
 ### CODE CHANGE
+
+- In `<Workflow repo>/Source/Analyzer/WfAnalyzer_ValidateSemantic_Expression.cpp` select a direct negative integer's type and validate the complete value with its serializer. Pass the floating context to the ordinary literal resolver. Report signed overflow on the whole unary expression through the A13 helper in `<Workflow repo>/Source/Analyzer/WfAnalyzer.h` and `<Workflow repo>/Source/Analyzer/WfAnalyzer_Errors.cpp`.
+- In `<Workflow repo>/Source/Emitter/WfEmitter_Expression.cpp` load signed minima directly. In `<Workflow repo>/Source/Cpp/WfCpp_Expression.cpp` place the negative value within a cast to the resolved type for boundary literals and protect narrow results against integer promotion. Use identical signed arithmetic for the native 32-bit boundary on both targets.
+- In `<Workflow repo>/Source/Analyzer/WfAnalyzer_ExpandBindExpression.cpp` use the original let symbols to find initializers, distinguish locals retained in each copy from free uses, and copy the defining expression on an uncached free use. Reuse the same visitor state during recursive copies.
+
+The x64 compiler emits a C++ source and header for each new case and the reflection pair for `BindLetProperty`. Register the merged pairs in the matching `Generated_Cpp` and `Generated_Reflection` shared items and filters under `<Workflow repo>/Test/UnitTest`. Both samples remain enabled in all four execution paths.
+
+#### Review refinements
+
+The first Debug pass succeeded on both platforms. Two additional decimal controls exercise the newly accepted integer-to-Single context. C++ would read `010` as octal and `18446744073709551616` exceeds its ordinary integer literal range. Emit decimal floating syntax for these operands, matching the floating deserializer. Keep native signed inference in an object context and avoid caching a floating unary result if resolving its operand failed.
+
+Check a nested let that binds a different `Y` inside the cached receiver. A textual substitution of the outer `Y` under the inner let risks name capture. If reproduced, retain the defining let around the copied receiver, outside its inner declarations, in dependency order. Verify the same callbacks and destination sequence.
+
+The nested control reproduced F3 on the generated `Open()` for `bind(let X = Y in (F((let Y = Z in (X.a)).b.c)))`. The first copy substituted `Y` inside the second let's body, where the new declaration and the outer local both matched. Collect each missing initializer once, after recursively copying any prerequisites. Wrap the receiver in a new let with these declarations, leaving references bound to their original names. A cache hit still takes precedence. This also avoids duplicating a repeated initializer within the same receiver.
+
+The let emitter in `<Workflow repo>/Source/Cpp/WfCpp_Expression.cpp` passes the variables of one let as sibling lambda arguments. To preserve the scope of dependent initializers, wrap the receiver once per missing declaration, starting with the last dependency discovered. Extend the nested control with another alias that reads the preceding one. This requires the outer reference, both aliases and the shadowing variable to retain distinct scopes through C++ generation.
+
+#### Verification procedure
+
+From `<Workflow repo>`, resolve the wrapper and test folders with `$s = (Resolve-Path .github/Scripts).Path` and `$t = (Resolve-Path Test).Path`. Run the Debug commands from `<Workflow repo>/Test/UnitTest`, with `$p` set to `Win32` then `x64` at each step.
+
+1. Run `& "$s/copilotBuild.ps1" -Configuration Debug -Platform $p` for the solution.
+2. Run `& "$s/copilotExecute.ps1" -Mode UnitTest -Executable $name -Configuration Debug -Platform $p` for LibraryTest then CompilerTest_GenerateMetadata. Use that same wrapper for CompilerTest_LoadAndCompile on the x64 host. Inspect both target summaries and the C++ merge.
+3. Repeat the solution build for both platforms. Use the execution wrapper for RuntimeTest, CppTest, CppTest_Metaonly and CppTest_Reflection in that order. Check each completed execution log for skipped files, mismatches and leak dumps.
+4. Run `& "$t/StartRpcStdio.ps1" "$t/StartRpcStdio_SharedMemspSkipList.txt" -Configuration Debug -Platform $p` with each matching pair.
+5. From `<Workflow repo>/Test/TypeScript`, run `& "$t/TypeScript/prepare.ps1"` followed by `npm run build`.
+6. From `<Workflow repo>`, resolve `$build = (Resolve-Path ../Tools/Tools/Build.ps1).Path` and run `& $build -Project Workflow` without `-Fast`. Compare the final outputs with the Debug generation and inspect release packaging.
+
+#### Debug results on the final implementation
+
+Both solution builds and both rebuilds completed with zero warnings and zero errors. The compiler ran on the x64 host and reported separate suites for its two targets. The other rows represent native execution on each platform. All unit test wrappers exited 0 with no skipped files or leak dumps.
+
+| Debug project | Win32 | x64 |
+| --- | ---: | ---: |
+| LibraryTest | 21/21 | 21/21 |
+| CompilerTest_GenerateMetadata | 2/2 | 2/2 |
+| CompilerTest_LoadAndCompile by target | 887/887 | 887/887 |
+| RuntimeTest | 289/289 | 289/289 |
+| CppTest | 254/254 | 254/254 |
+| CppTest_Metaonly | 254/254 | 254/254 |
+| CppTest_Reflection | 254/254 | 254/254 |
+| RpcStdioTest_Driver with matching service | 127/127 | 127/127 |
+
+Both stdio runs exited 0 and skipped only the three listed shared-memory fixtures. TypeScript preparation and `tsc --noEmit` passed. The following checks also passed.
+
+- On both targets, each successful direct negative literal retained a negative unary node, an unsigned magnitude token of the correct syntax kind and the intended type descriptor on both resolutions. The signed serializer checks the negative decimal text directly, avoiding the unrepresentable positive endpoint. Integer zero goes through the serializer as `0`. The operand of `-7 of Int8` remains an inference expression. The outer wrapper in `(-7) of Int8` still encloses the unary expression.
+- Each isolated rejection reported a single error. A13 identified `-129`, positive `128`, `-9223372036854775809` and the positive `128` in `-128 of Int8`. A16 identified `-(7 of UInt8)`, A12 identified the operand `7` of the weak cast, and A10 identified `-y` for an Int32 variable. F2 identified only the `X` in `return X;` at line 8, column 10.
+- Both VM listings have direct I1, I2, I4 and I8 loads for the four signed minima. The native `int` minimum on x86 uses the I4 load. On x64 it uses an I8 load of 2147483648 followed by negation. The merge produced `static_cast<::vl::vint>(-2147483648LL)` and retained the representable Int64 expression. The direct boxes contain Int8 casts. All eight executions of `OpNegativeLiteral` matched `-128, -32768, -2147483648, -9223372036854775808, -2147483648, -7, -128`. Both Single spellings, decimal `-010` and the large floating conversion passed.
+- Each target contains nine generated subscriptions. The observable chain caches `Y` first. The stable bare and property forms now compute cache 0 with `let X = Y in (X.a)`, then cache 1 from `<bind-cache>0.b`. The additional nested control computes `let X = Y in (let alias = X in (let Y = Z in (alias.a)))`. The callback detaches the previous leaf, refreshes the receiver, attaches the new leaf and invokes the activator. The getter-typed activator retains `of int`. Rebuilding the retained module and a copy also succeeded.
+- Both plain evaluations returned 11. Every trace was exactly `[11][12][13][14]` and the destination checks passed at 0, 11, 12, 13, 13, 14 and 14. Opening produced no callback. No additional update was needed, and neither the detached leaf nor a change after closing published a value. The nested control matched the property trace.
+- Existing `OpNegative`, `BindLet` and `BindChainedObserve` matched `-1, -2, -4, -8`, `[1][2][22][42][42][342][642]` and `[1][2][4][-1][3][6]/[1][2][4][4][-1][3][6]` respectively. No baseline changes were needed. The only edits to existing generated test sources were the two registrations in each test driver and the narrow result casts in `OpNegative`.
+
+#### Full build and release
+
+After the final Debug and TypeScript runs, `& $build -Project Workflow` completed with exit 0. The full script imported Vlpp, VlppOS, VlppRegex, VlppReflection and VlppParser2 and regenerated the parser from `<Workflow repo>/Source/Parser/Syntax/Parser.xml`. Imports and parser files had no tracked differences. No command regenerated or modified the separate parser or fixtures in VlppParser2.
+
+Both Release rebuilds succeeded. The script completed 14 unit test invocations, covering LibraryTest, CompilerTest_GenerateMetadata, CompilerTest_LoadAndCompile, CppTest, CppTest_Metaonly, CppTest_Reflection and RuntimeTest on Win32 and x64. TypeScript preparation, installation and compilation succeeded. The Release x64 stdio run returned 127 matching results and skipped the three shared-memory cases. CodePack packaged Workflow and the Release x86 CppMerge rebuild succeeded.
+
+The 48 new or changed files in `<Workflow repo>/Test/Generated` and `<Workflow repo>/Test/SourceCppGen` matched their Debug SHA-256 hashes. Both target checks for error locations, signed instructions, binding expansions and the merged literals passed again. The 175 added and 46 removed release lines in `<Workflow repo>/Release/VlppWorkflowCompiler.cpp` and `<Workflow repo>/Release/VlppWorkflowCompiler.h` matched the complete source line changes. No reflection baselines, RPC metadata, TypeScript schemas or parser snapshots were modified.
+
+### CONFIRMED
+
+The rejected narrow initializers now resolve in their intended types and the emitters preserve those values through the signed endpoints and boxing. Conversion checks still run on the unary expression, so independent type annotations, weak casts, unsigned negation and nonliteral narrowing keep their original rules.
+
+The F2 failure came from copying a receiver into a generated method without its let declaration. The copy now uses the original symbol to recover the necessary declarations in order. Existing cached receivers retain their subscriptions and the restored locals remain scoped to the copied expression. The out-of-scope control still reports F2. The two fixes and their regressions passed both acceptance stages and were retained. The corresponding entries in `<Workflow repo>/TODO.md` are marked resolved. The original request in `<Workflow repo>/TODO_TASK2.md` is unchanged.
