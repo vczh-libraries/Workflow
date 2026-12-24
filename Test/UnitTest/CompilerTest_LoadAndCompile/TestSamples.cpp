@@ -67,8 +67,8 @@ TEST_FILE
 			};
 			auto compact = CompactAst(node);
 			glr::json::Parser jsonParser;
-			auto json = glr::json::JsonParse(compact, jsonParser).Cast<glr::json::JsonObject>();
-			auto restored = json_reader::AstVisitor().ReadJson(json.Obj()).Cast<WfExpression>();
+			auto json = glr::json::JsonParse(compact, jsonParser).template Cast<glr::json::JsonObject>();
+			auto restored = json_reader::AstVisitor().ReadJson(json.Obj()).template Cast<WfExpression>();
 			TEST_ASSERT(restored);
 			auto restoredString = restored.template Cast<T>();
 			TEST_ASSERT(restoredString && restoredString->valueRaw.value == spelling && restoredString->value.value == decoded);
